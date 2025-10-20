@@ -1,20 +1,46 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { styles } from './styles/styles';
+import { 
+  View,
+  Text,
+} from 'react-native';
 
-export default function App() {
+const App = () => {
+  const [name, setName] = useState('John'); 
+  const [points, setPoints] = useState('5');
+  const [notificationCount, setNotificationCount] = useState(3); 
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
+    <SafeAreaView style={styles.container}>
+      <View style={styles.headerContainer}>
+        <View style={styles.topRow}>
+          <View>
+            <Text style={styles.welcomeText}>Welcome back,</Text>
+            <Text style={styles.nameText}>{name}!</Text>
+          </View>
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+          <View style={styles.notificationWrapper}>
+            <Text style={styles.bellIcon}>🔔</Text> 
+            {notificationCount > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{notificationCount}</Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+        <View style={styles.balanceCard}>
+          <Text style={styles.balanceLabelText}>Your Balance</Text>
+          <View style={styles.pointsContainer}>
+            <Text style={styles.pointsAmount}>{points}</Text>
+            <Text style={styles.uPointsText}>U-Points</Text>
+          </View>
+        </View>
+      
+      </View>
+    </SafeAreaView>
+  );
+};
+
+export default App;
