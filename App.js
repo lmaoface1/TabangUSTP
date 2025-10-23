@@ -16,7 +16,7 @@ const App = () => {
       <View style={styles.headerContainer}>
         <View style={styles.topRow}>
           <View>
-            <Text style={styles.welcomeText}>Welcome back,</Text>
+            <Text style={styles.welcomeText}>Welcome back, {name}</Text>
             <Text style={styles.nameText}>{name}!</Text>
           </View>
 
