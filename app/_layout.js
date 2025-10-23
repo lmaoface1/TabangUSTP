@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 export default function Layout() {
   return (
-    <Tabs screenOptions={{ headerShown: true }}>
+    <Tabs screenOptions={{ headerShown: false }}>
       <Tabs.Screen
         name="index"
         options={{
@@ -11,9 +11,15 @@ export default function Layout() {
         }}
       />
       <Tabs.Screen
-        name="settings"
+        name="browse"
         options={{
-          title: "Settings",
+          title: "Browse",
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
         }}
       />
     </Tabs>
