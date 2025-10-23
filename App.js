@@ -4,10 +4,12 @@ import { styles } from './styles/styles';
 import { 
   View,
   Text,
+  TextInput,
 } from 'react-native';
 
+
 const App = () => {
-  const [name, setName] = useState('John'); 
+  const [name, setName] = useState('John Roland'); 
   const [points, setPoints] = useState('5');
   const [notificationCount, setNotificationCount] = useState(3); 
 
@@ -16,7 +18,7 @@ const App = () => {
       <View style={styles.headerContainer}>
         <View style={styles.topRow}>
           <View>
-            <Text style={styles.welcomeText}>Welcome back,</Text>
+            <Text style={styles.welcomeText}>Hello,</Text>
             <Text style={styles.nameText}>{name}!</Text>
           </View>
 
@@ -37,8 +39,22 @@ const App = () => {
             <Text style={styles.uPointsText}>U-Points</Text>
           </View>
         </View>
-      
       </View>
+      
+      <View style = {styles.bodyContainer}> 
+        <TextInput 
+          style = {styles.input}
+          placeholder='Search skills or services'
+          />
+        
+        <Text style = {styles.bodySublabel}>Quick Actions</Text>
+        <View style={styles.quickActionsContainer}>
+          <View style={styles.actionCard}>
+  
+          </View>
+        </View>
+      </View>
+
     </SafeAreaView>
   );
 };

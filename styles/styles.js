@@ -7,29 +7,29 @@ export const styles = StyleSheet.create({
   },
     headerContainer: {
     backgroundColor: '#0051ff', 
-    padding: 20,
+    padding: 22,
     paddingBottom: 40, 
     borderBottomRightRadius: 24,
     borderBottomLeftRadius: 24,
+    marginBottom: 14,
     elevation: 1,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 30, 
+    marginBottom: 14, 
   },
   welcomeText: {
     color: 'white',
-    fontSize: 16,
+    fontSize: 30,
     fontWeight: '400',
   },
   nameText: {
     color: 'white',
-    fontSize: 28,
-    fontWeight: '800', 
+    fontSize: 30,
+    fontWeight: '600', 
   },
-
   notificationWrapper: {
     position: 'relative',
     padding: 5, 
@@ -61,8 +61,8 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.3)', 
     borderWidth: 0.3,
     borderColor:'#ffffff',
-    borderRadius: 10,
-    padding: 20,
+    borderRadius: 16,
+    padding: 14,
   },
   balanceLabelText: {
     color: 'white',
@@ -74,6 +74,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     marginTop: 5,
+    marginLeft: 16,
   },
   pointsAmount: {
     color: 'white',
@@ -81,7 +82,6 @@ export const styles = StyleSheet.create({
     fontWeight: '900',
     lineHeight: 50, 
   },
-
   uPointsText: {
     color: 'white',
     fontSize: 20,
@@ -89,4 +89,27 @@ export const styles = StyleSheet.create({
     marginLeft: 8,
     lineHeight: 34, 
   },
+  bodyContainer:{
+    paddingTop: 14,
+    paddingHorizontal: 24,
+  },
+  input:{
+    borderWidth: 1,
+    borderRadius: 12,
+    opacity: 0.3,
+    padding: 14,
+    fontSize: 16,
+    marginBottom: 16,
+  },
+  bodySublabel:{
+    fontSize: 20,
+    fontWeight: 500,
+  },
+  quickActionsContainer:{
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  
 });
