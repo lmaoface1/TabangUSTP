@@ -1,99 +1,99 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet } from "react-native";
 
-export const styles = StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f0f0f0', 
+    backgroundColor: "#f0f0f0",
   },
-    headerContainer: {
-    backgroundColor: '#0051ff', 
+  headerContainer: {
+    backgroundColor: "#0051ff",
     padding: 22,
-    paddingBottom: 40, 
+    paddingBottom: 40,
     borderBottomRightRadius: 24,
     borderBottomLeftRadius: 24,
     marginBottom: 14,
     elevation: 1,
   },
   topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14, 
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 14,
   },
   welcomeText: {
-    color: 'white',
+    color: "white",
     fontSize: 30,
-    fontWeight: '400',
+    fontWeight: "400",
   },
   nameText: {
-    color: 'white',
+    color: "white",
     fontSize: 30,
-    fontWeight: '600', 
+    fontWeight: "600",
   },
   notificationWrapper: {
-    position: 'relative',
-    padding: 5, 
-    top: 5, 
+    position: "relative",
+    padding: 5,
+    top: 5,
   },
   bellIcon: {
-    fontSize: 28, 
-    color: 'white', 
-   },
+    fontSize: 28,
+    color: "white",
+  },
   badge: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     right: 0,
-    backgroundColor: 'red',
+    backgroundColor: "red",
     borderRadius: 10,
     width: 20,
     height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     borderWidth: 2,
-    borderColor: '#0051ff', 
+    borderColor: "#0051ff",
   },
   badgeText: {
-    color: 'white',
+    color: "white",
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   balanceCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.3)', 
+    backgroundColor: "rgba(255, 255, 255, 0.3)",
     borderWidth: 0.3,
-    borderColor:'#ffffff',
+    borderColor: "#ffffff",
     borderRadius: 16,
     padding: 14,
   },
   balanceLabelText: {
-    color: 'white',
+    color: "white",
     fontSize: 14,
     opacity: 0.8,
     marginBottom: 5,
   },
   pointsContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
+    flexDirection: "row",
+    alignItems: "flex-end",
     marginTop: 5,
     marginLeft: 16,
   },
   pointsAmount: {
-    color: 'white',
-    fontSize: 48, 
-    fontWeight: '900',
-    lineHeight: 50, 
+    color: "white",
+    fontSize: 48,
+    fontWeight: "900",
+    lineHeight: 50,
   },
   uPointsText: {
-    color: 'white',
+    color: "white",
     fontSize: 20,
-    fontWeight: '500',
+    fontWeight: "500",
     marginLeft: 8,
-    lineHeight: 34, 
+    lineHeight: 34,
   },
-  bodyContainer:{
+  bodyContainer: {
     paddingTop: 14,
     paddingHorizontal: 24,
   },
-  input:{
+  input: {
     borderWidth: 1,
     borderRadius: 12,
     opacity: 0.3,
@@ -101,15 +101,16 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 16,
   },
-  bodySublabel:{
+  bodySublabel: {
     fontSize: 20,
     fontWeight: 500,
   },
-  quickActionsContainer:{
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  quickActionsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginTop: 16,
   },
-  
 });
+
+export default styles;
