@@ -17,6 +17,12 @@ export default function Layout() {
         }}
       />
       <Tabs.Screen
+        name="transact"
+        options={{
+          title: "Transcations",
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
