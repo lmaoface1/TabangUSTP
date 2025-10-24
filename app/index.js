@@ -24,15 +24,16 @@ const Home = () => {
               <Text style={styles.welcomeText}>Hello,</Text>
               <Text style={styles.nameText}>{name}!</Text>
             </View>
-
-            <View style={styles.notificationWrapper}>
-              <Text style={styles.bellIcon}>🔔</Text>
-              {notificationCount > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{notificationCount}</Text>
-                </View>
-              )}
-            </View>
+            <TouchableOpacity>
+              <View style={styles.notificationWrapper}>
+                <Text style={styles.bellIcon}>🔔</Text>
+                {notificationCount > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{notificationCount}</Text>
+                  </View>
+                )}
+              </View>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.balanceCard}>
@@ -54,7 +55,9 @@ const Home = () => {
               placeholder="Search skills or services"
               placeholderTextColor="#999"
             />
-            <Text style={styles.filterIcon}>⚙️</Text>
+            <TouchableOpacity>
+              <Text style={styles.filterIcon}>⚙️</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Quick Actions */}

@@ -25,12 +25,12 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   welcomeText: {
-    color: "white",
+    color: "#fff",
     fontSize: 30,
     fontWeight: "400",
   },
   nameText: {
-    color: "white",
+    color: "#fff",
     fontSize: 30,
     fontWeight: "600",
   },
@@ -41,13 +41,13 @@ const styles = StyleSheet.create({
   },
   bellIcon: {
     fontSize: 28,
-    color: "white",
+    color: "#fff",
   },
   badge: {
     position: "absolute",
     top: 0,
     right: 0,
-    backgroundColor: "red",
+    backgroundColor: "#ff0000",
     borderRadius: 10,
     width: 20,
     height: 20,
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     borderColor: "#0051ff",
   },
   badgeText: {
-    color: "white",
+    color: "#fff",
     fontSize: 12,
     fontWeight: "bold",
   },
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   balanceLabelText: {
-    color: "white",
+    color: "#fff",
     fontSize: 14,
     opacity: 0.8,
     marginBottom: 5,
@@ -81,13 +81,13 @@ const styles = StyleSheet.create({
     marginLeft: 16,
   },
   pointsAmount: {
-    color: "white",
+    color: "#fff",
     fontSize: 48,
     fontWeight: "900",
     lineHeight: 50,
   },
   uPointsText: {
-    color: "white",
+    color: "#fff",
     fontSize: 20,
     fontWeight: "500",
     marginLeft: 8,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
+    backgroundColor: "#fff",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -139,9 +139,9 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   actionCard: {
-    backgroundColor: "white",
+    backgroundColor: "#fff",
     borderRadius: 16,
-    padding: 16,
+    padding: 10,
     alignItems: "center",
     width: "31%",
     elevation: 2,
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 10,
+    marginBottom: 4,
   },
   actionIcon: {
     fontSize: 28,
@@ -168,11 +168,11 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   activityContainer: {
-    marginTop: 14,
+    marginTop: 12,
   },
   activityItem: {
     flexDirection: "row",
-    backgroundColor: "white",
+    backgroundColor: "#fff",
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   activityIconText: {
     fontSize: 24,
-    color: "white",
+    color: "#fff",
     fontWeight: "bold",
   },
   activityContent: {
