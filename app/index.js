@@ -17,6 +17,7 @@ const Home = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header */}
         <View style={styles.headerContainer}>
           <View style={styles.topRow}>
             <View>
@@ -43,7 +44,9 @@ const Home = () => {
           </View>
         </View>
 
+        {/* Body */}
         <View style={styles.bodyContainer}>
+          {/* Search */}
           <View style={styles.searchContainer}>
             <Text style={styles.searchIcon}>🔍</Text>
             <TextInput
@@ -54,6 +57,7 @@ const Home = () => {
             <Text style={styles.filterIcon}>⚙️</Text>
           </View>
 
+          {/* Quick Actions */}
           <Text style={styles.bodySublabel}>Quick Actions</Text>
           <View style={styles.quickActionsContainer}>
             <TouchableOpacity style={styles.actionCard}>
@@ -78,6 +82,7 @@ const Home = () => {
             </TouchableOpacity>
           </View>
 
+          {/* Recent Activity */}
           <Text style={styles.bodySublabel}>Recent Activity</Text>
           <View style={styles.activityContainer}>
             <View style={styles.activityItem}>
