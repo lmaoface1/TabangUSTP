@@ -155,7 +155,7 @@ const profileStyles = StyleSheet.create({
   workPlaceholderIcon: {
     fontSize: 40,
   },
-  
+
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
