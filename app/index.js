@@ -7,6 +7,7 @@ import {
   TextInput,
   ScrollView,
   TouchableOpacity,
+  StatusBar,
 } from "react-native";
 
 const Home = () => {
@@ -16,6 +17,7 @@ const Home = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#0051ff" />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.headerContainer}>
@@ -24,7 +26,7 @@ const Home = () => {
               <Text style={styles.welcomeText}>Hello,</Text>
               <Text style={styles.nameText}>{name}!</Text>
             </View>
-            <TouchableOpacity>
+            <TouchableOpacity style={styles.notificationButton}>
               <View style={styles.notificationWrapper}>
                 <Text style={styles.bellIcon}>🔔</Text>
                 {notificationCount > 0 && (
@@ -42,6 +44,7 @@ const Home = () => {
               <Text style={styles.pointsAmount}>{points}</Text>
               <Text style={styles.uPointsText}>Time Credits</Text>
             </View>
+            <View style={styles.balanceGlow} />
           </View>
         </View>
 
@@ -49,36 +52,40 @@ const Home = () => {
         <View style={styles.bodyContainer}>
           {/* Search */}
           <View style={styles.searchContainer}>
-            <Text style={styles.searchIcon}>🔍</Text>
+            <View style={styles.searchIconWrapper}>
+              <Text style={styles.searchIcon}>🔍</Text>
+            </View>
             <TextInput
               style={styles.input}
               placeholder="Search skills or services"
               placeholderTextColor="#999"
             />
-            <TouchableOpacity>
+            <TouchableOpacity style={styles.filterButton}>
               <Text style={styles.filterIcon}>⚙️</Text>
             </TouchableOpacity>
           </View>
 
           {/* Quick Actions */}
-          <Text style={styles.bodySublabel}>Quick Actions</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.bodySublabel}>Quick Actions</Text>
+          </View>
           <View style={styles.quickActionsContainer}>
             <TouchableOpacity style={styles.actionCard}>
-              <View style={styles.actionIconContainer}>
+              <View style={[styles.actionIconContainer, styles.iconBlue]}>
                 <Text style={styles.actionIcon}>📋</Text>
               </View>
               <Text style={styles.actionLabel}>Appointments</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.actionCard}>
-              <View style={styles.actionIconContainer}>
+              <View style={[styles.actionIconContainer, styles.iconPurple]}>
                 <Text style={styles.actionIcon}>📄</Text>
               </View>
-              <Text style={styles.actionLabel}>Post request</Text>
+              <Text style={styles.actionLabel}>Post Request</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.actionCard}>
-              <View style={styles.actionIconContainer}>
+              <View style={[styles.actionIconContainer, styles.iconOrange]}>
                 <Text style={styles.actionIcon}>⭐</Text>
               </View>
               <Text style={styles.actionLabel}>View Matches</Text>
@@ -86,10 +93,15 @@ const Home = () => {
           </View>
 
           {/* Recent Activity */}
-          <Text style={styles.bodySublabel}>Recent Activity</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.bodySublabel}>Recent Activity</Text>
+            <TouchableOpacity>
+              <Text style={styles.seeAllText}>See All →</Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.activityContainer}>
-            <View style={styles.activityItem}>
-              <View style={styles.activityIconWrapper}>
+            <TouchableOpacity style={styles.activityItem}>
+              <View style={[styles.activityIconWrapper, styles.successIcon]}>
                 <Text style={styles.activityIconText}>✓</Text>
               </View>
               <View style={styles.activityContent}>
@@ -99,10 +111,13 @@ const Home = () => {
                 </Text>
                 <Text style={styles.activityTime}>2 hours ago</Text>
               </View>
-            </View>
+              <View style={styles.activityArrow}>
+                <Text style={styles.arrowIcon}>›</Text>
+              </View>
+            </TouchableOpacity>
 
-            <View style={styles.activityItem}>
-              <View style={styles.activityIconWrapper}>
+            <TouchableOpacity style={styles.activityItem}>
+              <View style={[styles.activityIconWrapper, styles.newIcon]}>
                 <Text style={styles.activityIconText}>+</Text>
               </View>
               <View style={styles.activityContent}>
@@ -112,10 +127,13 @@ const Home = () => {
                 </Text>
                 <Text style={styles.activityTime}>5 hours ago</Text>
               </View>
-            </View>
+              <View style={styles.activityArrow}>
+                <Text style={styles.arrowIcon}>›</Text>
+              </View>
+            </TouchableOpacity>
 
-            <View style={styles.activityItem}>
-              <View style={styles.activityIconWrapper}>
+            <TouchableOpacity style={styles.activityItem}>
+              <View style={[styles.activityIconWrapper, styles.pendingIcon]}>
                 <Text style={styles.activityIconText}>🕐</Text>
               </View>
               <View style={styles.activityContent}>
@@ -125,7 +143,10 @@ const Home = () => {
                 </Text>
                 <Text style={styles.activityTime}>1 day ago</Text>
               </View>
-            </View>
+              <View style={styles.activityArrow}>
+                <Text style={styles.arrowIcon}>›</Text>
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
