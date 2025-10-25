@@ -102,7 +102,7 @@ const browseStyles = StyleSheet.create({
   tabText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#666",
+    color: "#505050",
   },
   activeTabText: {
     color: "#ffffff",
@@ -136,7 +136,7 @@ const browseStyles = StyleSheet.create({
   card: {
     backgroundColor: "#ffffff",
     borderRadius: 16,
-    padding: 16,
+    padding:  12,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: "#e8e8e8",
@@ -163,24 +163,24 @@ const browseStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: 10,
+    marginBottom: 8,
   },
   titleContainer: {
     flex: 1,
-    marginRight: 10,
   },
   cardTitle: {
     fontSize: 14,
-    color: "#666",
+    fontWeight: 600,
+    color: "#505050",
     marginBottom: 4,
   },
   cardName: {
-    fontSize: 17,
+    fontSize: 20,
     fontWeight: "700",
     color: "#1a1a1a",
   },
   creditsBadge: {
-    backgroundColor: "#e8e8e8",
+    backgroundColor: "#0051ff",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
@@ -188,11 +188,11 @@ const browseStyles = StyleSheet.create({
   creditsText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#1a1a1a",
+    color: "#fff",
   },
   cardDescription: {
     fontSize: 14,
-    color: "#666",
+    color: "#505050",
     lineHeight: 20,
   },
 });
