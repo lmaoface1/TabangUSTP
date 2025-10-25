@@ -11,7 +11,7 @@
   "dependencies": {
     "@react-native-vector-icons/evil-icons": "^12.3.0",
     "@react-native-vector-icons/fontawesome6": "^12.2.0",
-    "expo": "54.0.19",
+    "expo": "54.0.20",
     "expo-router": "~6.0.13",
     "expo-status-bar": "~3.0.8",
     "react": "19.1.0",
