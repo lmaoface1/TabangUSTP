@@ -2,11 +2,12 @@
 
 import React, { useState } from "react"
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native"
-import Messages from "../components/messages"
+import Messages from "../components/messages" // updated path to project-level components
 
 export default function Transact() {
   const [activeTab, setActiveTab] = useState("pending")
   const [showMessages, setShowMessages] = useState(false)
+  const [messageTarget, setMessageTarget] = useState(null) // <-- added
 
   const providerNames = ["John Samblacenio", "Jan Mark Torres", "James Patrick Olaivar", "Von Ivann Lagumabay"]
 
@@ -165,7 +166,14 @@ export default function Transact() {
           <>
             <Text style={styles.description}>{transaction.description}</Text>
             <View style={styles.buttonContainer}>
-              <TouchableOpacity style={styles.primaryButton} onPress={() => setShowMessages(true)}>
+              <TouchableOpacity
+                style={styles.primaryButton}
+                onPress={() => {
+                  // open messages overlay directly for this provider
+                  setMessageTarget(transaction.provider)
+                  setShowMessages(true)
+                }}
+              >
                 <Text style={styles.buttonText}>Send Message</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.cancelButton}>
@@ -251,12 +259,16 @@ export default function Transact() {
         )}
       </ScrollView>
 
-      {/* Messages overlay (not part of nav bar) */}
+      {/* Messages overlay */}
       {showMessages && (
         <Messages
-          onClose={() => setShowMessages(false)}
+          onClose={() => {
+            setShowMessages(false)
+            setMessageTarget(null)
+          }}
           users={providerNames}
           chats={allChats}
+          initialUser={messageTarget} // <-- pass initial user to open convo directly
         />
       )}
     </View>

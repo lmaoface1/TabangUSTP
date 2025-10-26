@@ -1,15 +1,22 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native"
 
-export default function Messages({ onClose, users = [], chats = [] }) {
+export default function Messages({ onClose, users = [], chats = [], initialUser = null }) {
   const [selectedUser, setSelectedUser] = useState(null)
+
+  // when initialUser prop is provided, open that convo immediately
+  useEffect(() => {
+    if (initialUser) {
+      setSelectedUser(initialUser)
+    }
+  }, [initialUser])
 
   // simple hard-coded convo for demo (no persistence)
   const getConvoFor = (name) => [
-    { id: 1, from: "them", text: `Hi ${name.split(" ")[0]}!` },
-    { id: 2, from: "me", text: "Hello!" },
+    { id: 1, from: "them", text: `Hi pogi!` },
+    { id: 2, from: "me", text: "Yow! What's up boi? Ginagawa mo boi?" },
   ]
 
   const chat = chats && chats.length > 0
@@ -23,44 +30,23 @@ export default function Messages({ onClose, users = [], chats = [] }) {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      {/* Header: only title + Close */}
       <View style={styles.header}>
-        {selectedUser ? (
-          <>
-            <TouchableOpacity onPress={() => setSelectedUser(null)}>
-              <Text style={styles.back}>Back</Text>
-            </TouchableOpacity>
-            <Text style={styles.title}>{selectedUser}</Text>
-            <TouchableOpacity onPress={onClose}>
-              <Text style={styles.close}>Close</Text>
-            </TouchableOpacity>
-          </>
-        ) : (
-          <>
-            <Text style={styles.title}>Messages</Text>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <TouchableOpacity onPress={onClose}>
-                <Text style={styles.close}>Close</Text>
-              </TouchableOpacity>
-            </View>
-          </>
-        )}
+        <Text style={styles.title}>{selectedUser ? selectedUser : "Messages"}</Text>
+        <TouchableOpacity onPress={onClose}>
+          <Text style={styles.close}>Close</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* List or Conversation */}
+      {/* If a user is selected show convo, otherwise show a single chat row */}
       {selectedUser ? (
-        <ScrollView style={styles.convo}>
+        <ScrollView style={styles.convo} contentContainerStyle={{ paddingBottom: 20 }}>
           {getConvoFor(selectedUser).map((m) => (
             <View
               key={m.id}
-              style={[
-                styles.bubble,
-                m.from === "me" ? styles.bubbleMe : styles.bubbleThem,
-              ]}
+              style={[styles.bubble, m.from === "me" ? styles.bubbleMe : styles.bubbleThem]}
             >
-              <Text style={m.from === "me" ? styles.textMe : styles.textThem}>
-                {m.text}
-              </Text>
+              <Text style={m.from === "me" ? styles.textMe : styles.textThem}>{m.text}</Text>
             </View>
           ))}
         </ScrollView>
@@ -69,7 +55,7 @@ export default function Messages({ onClose, users = [], chats = [] }) {
           style={styles.chatRow}
           onPress={() => {
             // open the specific user convo: prefer provider from chat, else first user
-            const name = (chat.provider && chat.provider.trim()) || users[0] || "User"
+            const name = (chat.provider && chat.provider.replace(/^with\s+/i, "").trim()) || users[0] || "User"
             setSelectedUser(name)
           }}
         >
@@ -110,7 +96,6 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 18, fontWeight: "700" },
   close: { color: "#2196F3", fontWeight: "600" },
-  back: { color: "#2196F3", fontWeight: "600", marginRight: 8 },
   chatRow: {
     flexDirection: "row",
     alignItems: "center",
