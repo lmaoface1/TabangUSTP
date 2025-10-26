@@ -6,90 +6,92 @@ import { useState } from "react"
 export default function Transact() {
   const [activeTab, setActiveTab] = useState("pending")
 
+  const providerNames = ["John Samblacenio", "Jan Mark Torres", "James Patrick Olaivar", "Von Ivann Lagumabay"]
+
   // Mock transaction data
   const transactions = {
     pending: [
       {
         id: 1,
         title: "Math Tutoring",
-        provider: "with Jan Mark Torres",
+        provider: `with ${providerNames[0]}`,
         description: "Waiting for James to confirm availability",
         status: "Pending",
-        icon: "⏱️",
+        icon: "🕐",
       },
       {
         id: 4,
         title: "Web Development Course",
-        provider: "with Sarah Johnson",
+        provider: `with ${providerNames[1]}`,
         description: "Awaiting payment confirmation",
         status: "Pending",
-        icon: "⏱️",
+        icon: "🕐",
       },
       {
         id: 7,
         title: "Photography Session",
-        provider: "with Mike Chen",
+        provider: `with ${providerNames[2]}`,
         description: "Waiting for date confirmation",
         status: "Pending",
-        icon: "⏱️",
+        icon: "🕐",
       },
     ],
     inProgress: [
       {
         id: 2,
         title: "Graphic Design Help",
-        provider: "with James Chalivar",
+        provider: `with ${providerNames[3]}`,
         progress: 60,
         status: "In progress",
-        icon: "→",
+        icon: "⚙️",
       },
       {
         id: 5,
         title: "Video Editing Project",
-        provider: "with Emma Wilson",
+        provider: `with ${providerNames[0]}`,
         progress: 35,
         status: "In progress",
-        icon: "→",
+        icon: "⚙️",
       },
       {
         id: 8,
         title: "UI/UX Design",
-        provider: "with Alex Rodriguez",
+        provider: `with ${providerNames[1]}`,
         progress: 75,
         status: "In progress",
-        icon: "→",
+        icon: "⚙️",
       },
     ],
     completed: [
       {
         id: 3,
         title: "Digital Art",
-        provider: "with Ara Colaite",
+        provider: `with ${providerNames[2]}`,
         completedDate: "Oct 19, 2025",
         credits: "2 Time Credits earned",
         rating: 4,
         status: "Completed",
-        icon: "✓",
+        icon: "✅",
       },
       {
         id: 6,
         title: "Logo Design",
-        provider: "with David Park",
+        provider: `with ${providerNames[3]}`,
         completedDate: "Oct 15, 2025",
         credits: "3 Time Credits earned",
         rating: 5,
         status: "Completed",
-        icon: "✓",
+        icon: "✅",
       },
       {
         id: 9,
         title: "Content Writing",
-        provider: "with Lisa Anderson",
+        provider: `with ${providerNames[0]}`,
         completedDate: "Oct 10, 2025",
         credits: "1 Time Credit earned",
         rating: 5,
         status: "Completed",
-        icon: "✓",
+        icon: "✅",
       },
     ],
   }
@@ -233,7 +235,9 @@ export default function Transact() {
 
       {/* Transaction Cards */}
       <ScrollView style={styles.cardsContainer}>
-        {getCurrentTransactions().map((transaction) => renderCard(transaction))}
+        {transactions[activeTab === "inProgress" ? "inProgress" : activeTab].map((transaction) =>
+          renderCard(transaction),
+        )}
       </ScrollView>
     </View>
   )
@@ -285,11 +289,16 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: "#fff",
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 15,
     borderWidth: 1,
     borderColor: "#e0e0e0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
   },
   cardHeader: {
     flexDirection: "row",
@@ -304,7 +313,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   icon: {
-    fontSize: 24,
+    fontSize: 28,
   },
   cardTitle: {
     fontSize: 16,
@@ -324,7 +333,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 12,
     color: "#fff",
-    fontWeight: "500",
+    fontWeight: "600",
   },
   description: {
     fontSize: 13,
@@ -338,32 +347,42 @@ const styles = StyleSheet.create({
   primaryButton: {
     flex: 1,
     backgroundColor: "#2196F3",
-    paddingVertical: 10,
-    borderRadius: 8,
+    paddingVertical: 12,
+    borderRadius: 16,
     alignItems: "center",
+    shadowColor: "#2196F3",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   buttonText: {
     color: "#fff",
-    fontSize: 13,
-    fontWeight: "500",
+    fontSize: 14,
+    fontWeight: "700",
   },
   cancelButton: {
     flex: 1,
-    backgroundColor: "#F44336",
-    paddingVertical: 10,
-    borderRadius: 8,
+    backgroundColor: "#E57373",
+    paddingVertical: 12,
+    borderRadius: 16,
     alignItems: "center",
+    shadowColor: "#E57373",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   cancelButtonText: {
     color: "#fff",
-    fontSize: 13,
-    fontWeight: "500",
+    fontSize: 14,
+    fontWeight: "700",
   },
   progressLabel: {
     fontSize: 13,
     color: "#666",
     marginBottom: 8,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   progressContainer: {
     height: 8,
@@ -385,13 +404,18 @@ const styles = StyleSheet.create({
   completeButton: {
     backgroundColor: "#4CAF50",
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 16,
     alignItems: "center",
+    shadowColor: "#4CAF50",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   completeButtonText: {
     color: "#fff",
-    fontSize: 13,
-    fontWeight: "600",
+    fontSize: 14,
+    fontWeight: "700",
   },
   completedInfo: {
     fontSize: 13,
@@ -402,7 +426,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#666",
     marginBottom: 8,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   starsContainer: {
     flexDirection: "row",
