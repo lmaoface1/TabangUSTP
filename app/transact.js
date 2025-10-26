@@ -1,14 +1,15 @@
 "use client"
 
+import React, { useState } from "react"
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native"
-import { useState } from "react"
+import Messages from "../components/messages"
 
 export default function Transact() {
   const [activeTab, setActiveTab] = useState("pending")
+  const [showMessages, setShowMessages] = useState(false)
 
   const providerNames = ["John Samblacenio", "Jan Mark Torres", "James Patrick Olaivar", "Von Ivann Lagumabay"]
 
-  // Mock transaction data
   const transactions = {
     pending: [
       {
@@ -96,7 +97,17 @@ export default function Transact() {
     ],
   }
 
-  // Get current transactions based on active tab
+
+  const allChats = Object.values(transactions)
+    .flat()
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      provider: t.provider,
+      lastMessage: t.description ?? (t.progress ? `${t.progress}% completed` : t.status),
+    }))
+
+  
   const getCurrentTransactions = () => {
     switch (activeTab) {
       case "pending":
@@ -154,7 +165,7 @@ export default function Transact() {
           <>
             <Text style={styles.description}>{transaction.description}</Text>
             <View style={styles.buttonContainer}>
-              <TouchableOpacity style={styles.primaryButton}>
+              <TouchableOpacity style={styles.primaryButton} onPress={() => setShowMessages(true)}>
                 <Text style={styles.buttonText}>Send Message</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.cancelButton}>
@@ -239,6 +250,15 @@ export default function Transact() {
           renderCard(transaction),
         )}
       </ScrollView>
+
+      {/* Messages overlay (not part of nav bar) */}
+      {showMessages && (
+        <Messages
+          onClose={() => setShowMessages(false)}
+          users={providerNames}
+          chats={allChats}
+        />
+      )}
     </View>
   )
 }
