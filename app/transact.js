@@ -259,6 +259,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 15,
     gap: 10,
+    justifyContent: "center",
+    alignItems: "center",
   },
   tab: {
     paddingHorizontal: 16,
