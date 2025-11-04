@@ -17,6 +17,12 @@ export default function Layout() {
         }}
       />
       <Tabs.Screen
+        name="createOfReq"
+        options={{
+          title: "Create",
+        }}
+      />
+      <Tabs.Screen
         name="transact"
         options={{
           title: "Transcations",
