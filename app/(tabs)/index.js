@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import styles from "../styles/styles";
+import styles from "../../styles/styles";
 import {
   View,
   Text,

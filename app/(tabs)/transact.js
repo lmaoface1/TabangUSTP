@@ -1,18 +1,33 @@
-"use client"
+"use client";
 
-import React, { useState } from "react"
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-native"
-import Messages from "../components/messages" 
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+} from "react-native";
+import Messages from "../../components/messages";
 
 export default function Transact() {
-  const [activeTab, setActiveTab] = useState("pending")
-  const [showMessages, setShowMessages] = useState(false)
-  const [messageTarget, setMessageTarget] = useState(null) 
+  const [activeTab, setActiveTab] = useState("pending");
+  const [showMessages, setShowMessages] = useState(false);
+  const [messageTarget, setMessageTarget] = useState(null);
 
   // rating popup state
-  const [ratingPopup, setRatingPopup] = useState({ visible: false, id: null, rating: 0 })
+  const [ratingPopup, setRatingPopup] = useState({
+    visible: false,
+    id: null,
+    rating: 0,
+  });
 
-  const providerNames = ["John Samblacenio", "Jan Mark Torres", "James Patrick Olaivar", "Von Ivann Lagumabay"]
+  const providerNames = [
+    "John Samblacenio",
+    "Jan Mark Torres",
+    "James Patrick Olaivar",
+    "Von Ivann Lagumabay",
+  ];
 
   // transactions moved to state para maka (cancel / complete) ta
   const [transactionsState, setTransactionsState] = useState({
@@ -100,40 +115,40 @@ export default function Transact() {
         icon: "✅",
       },
     ],
-  })
+  });
 
   // pang format sa date on completed items
   const formatDate = (d) => {
     try {
-      const options = { month: "short", day: "numeric", year: "numeric" }
-      return new Date(d).toLocaleDateString("en-US", options)
+      const options = { month: "short", day: "numeric", year: "numeric" };
+      return new Date(d).toLocaleDateString("en-US", options);
     } catch {
-      return ""
+      return "";
     }
-  }
+  };
 
   // cancel sa mga pending
   const cancelTransaction = (id) => {
     setTransactionsState((prev) => ({
       ...prev,
       pending: prev.pending.filter((t) => t.id !== id),
-    }))
-  }
+    }));
+  };
 
   // Show rating popup instead of immediately completing
   const promptCompleteRating = (id) => {
-    setRatingPopup({ visible: true, id, rating: 0 })
-  }
+    setRatingPopup({ visible: true, id, rating: 0 });
+  };
 
   // confirm rating and move transaction to completed
   const confirmRatingAndComplete = () => {
-    const { id, rating } = ratingPopup
-    if (!id) return
+    const { id, rating } = ratingPopup;
+    if (!id) return;
 
     setTransactionsState((prev) => {
-      const tx = prev.inProgress.find((t) => t.id === id)
-      if (!tx) return prev
-      const updatedInProgress = prev.inProgress.filter((t) => t.id !== id)
+      const tx = prev.inProgress.find((t) => t.id === id);
+      if (!tx) return prev;
+      const updatedInProgress = prev.inProgress.filter((t) => t.id !== id);
       const completedTx = {
         ...tx,
         completedDate: formatDate(new Date()),
@@ -141,18 +156,18 @@ export default function Transact() {
         rating: rating || 5,
         status: "Completed",
         icon: "✅",
-      }
+      };
       return {
         ...prev,
         inProgress: updatedInProgress,
         completed: [completedTx, ...prev.completed],
-      }
-    })
+      };
+    });
 
     // close popup and switch to completed tab so user sees it
-    setRatingPopup({ visible: false, id: null, rating: 0 })
-    setActiveTab("completed")
-  }
+    setRatingPopup({ visible: false, id: null, rating: 0 });
+    setActiveTab("completed");
+  };
 
   // build simple chat list for messages screen (flat from transactionsState)
   const allChats = Object.values(transactionsState)
@@ -161,21 +176,22 @@ export default function Transact() {
       id: t.id,
       title: t.title,
       provider: t.provider,
-      lastMessage: t.description ?? (t.progress ? `${t.progress}% completed` : t.status),
-    }))
+      lastMessage:
+        t.description ?? (t.progress ? `${t.progress}% completed` : t.status),
+    }));
 
   const getCurrentTransactions = () => {
     switch (activeTab) {
       case "pending":
-        return transactionsState.pending
+        return transactionsState.pending;
       case "inProgress":
-        return transactionsState.inProgress
+        return transactionsState.inProgress;
       case "completed":
-        return transactionsState.completed
+        return transactionsState.completed;
       default:
-        return []
+        return [];
     }
-  }
+  };
 
   const renderStars = (rating) => {
     return (
@@ -186,16 +202,16 @@ export default function Transact() {
           </Text>
         ))}
       </View>
-    )
-  }
+    );
+  };
 
   const renderProgressBar = (progress) => {
     return (
       <View style={styles.progressContainer}>
         <View style={[styles.progressBar, { width: `${progress}%` }]} />
       </View>
-    )
-  }
+    );
+  };
 
   // Render transaction card based sa status (para cancel/complete)
   const renderCard = (transaction) => {
@@ -209,7 +225,12 @@ export default function Transact() {
               <Text style={styles.provider}>{transaction.provider}</Text>
             </View>
           </View>
-          <View style={[styles.statusBadge, getStatusBadgeColor(transaction.status)]}>
+          <View
+            style={[
+              styles.statusBadge,
+              getStatusBadgeColor(transaction.status),
+            ]}
+          >
             <Text style={styles.statusText}>{transaction.status}</Text>
           </View>
         </View>
@@ -222,8 +243,8 @@ export default function Transact() {
               <TouchableOpacity
                 style={styles.primaryButton}
                 onPress={() => {
-                  setMessageTarget(transaction.provider)
-                  setShowMessages(true)
+                  setMessageTarget(transaction.provider);
+                  setShowMessages(true);
                 }}
               >
                 <Text style={styles.buttonText}>Send Message</Text>
@@ -264,21 +285,21 @@ export default function Transact() {
           </>
         )}
       </View>
-    )
-  }
+    );
+  };
 
   const getStatusBadgeColor = (status) => {
     switch (status) {
       case "Pending":
-        return { backgroundColor: "#FF9800" }
+        return { backgroundColor: "#FF9800" };
       case "In progress":
-        return { backgroundColor: "#2196F3" }
+        return { backgroundColor: "#2196F3" };
       case "Completed":
-        return { backgroundColor: "#4CAF50" }
+        return { backgroundColor: "#4CAF50" };
       default:
-        return { backgroundColor: "#999" }
+        return { backgroundColor: "#999" };
     }
-  }
+  };
 
   return (
     <View style={styles.container}>
@@ -293,35 +314,56 @@ export default function Transact() {
           style={[styles.tab, activeTab === "pending" && styles.activeTab]}
           onPress={() => setActiveTab("pending")}
         >
-          <Text style={[styles.tabText, activeTab === "pending" && styles.activeTabText]}>Pending</Text>
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === "pending" && styles.activeTabText,
+            ]}
+          >
+            Pending
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tab, activeTab === "inProgress" && styles.activeTab]}
           onPress={() => setActiveTab("inProgress")}
         >
-          <Text style={[styles.tabText, activeTab === "inProgress" && styles.activeTabText]}>In progress</Text>
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === "inProgress" && styles.activeTabText,
+            ]}
+          >
+            In progress
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tab, activeTab === "completed" && styles.activeTab]}
           onPress={() => setActiveTab("completed")}
         >
-          <Text style={[styles.tabText, activeTab === "completed" && styles.activeTabText]}>Complete</Text>
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === "completed" && styles.activeTabText,
+            ]}
+          >
+            Complete
+          </Text>
         </TouchableOpacity>
       </View>
 
       {/* Transaction Cards */}
       <ScrollView style={styles.cardsContainer}>
-        {transactionsState[activeTab === "inProgress" ? "inProgress" : activeTab].map((transaction) =>
-          renderCard(transaction),
-        )}
+        {transactionsState[
+          activeTab === "inProgress" ? "inProgress" : activeTab
+        ].map((transaction) => renderCard(transaction))}
       </ScrollView>
 
       {/* Messages overlay */}
       {showMessages && (
         <Messages
           onClose={() => {
-            setShowMessages(false)
-            setMessageTarget(null)
+            setShowMessages(false);
+            setMessageTarget(null);
           }}
           users={providerNames}
           chats={allChats}
@@ -336,13 +378,20 @@ export default function Transact() {
             <Text style={styles.ratingTitle}>Rate this transaction</Text>
 
             <View style={styles.ratingStarsRow}>
-              {[1,2,3,4,5].map((i) => (
+              {[1, 2, 3, 4, 5].map((i) => (
                 <TouchableOpacity
                   key={i}
                   onPress={() => setRatingPopup((p) => ({ ...p, rating: i }))}
                   style={styles.starTouch}
                 >
-                  <Text style={[styles.starBig, ratingPopup.rating >= i ? styles.starActive : styles.starInactive]}>
+                  <Text
+                    style={[
+                      styles.starBig,
+                      ratingPopup.rating >= i
+                        ? styles.starActive
+                        : styles.starInactive,
+                    ]}
+                  >
                     ★
                   </Text>
                 </TouchableOpacity>
@@ -352,13 +401,18 @@ export default function Transact() {
             <View style={styles.ratingButtons}>
               <TouchableOpacity
                 style={styles.cancelRatingBtn}
-                onPress={() => setRatingPopup({ visible: false, id: null, rating: 0 })}
+                onPress={() =>
+                  setRatingPopup({ visible: false, id: null, rating: 0 })
+                }
               >
                 <Text style={styles.cancelRatingText}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.submitRatingBtn, ratingPopup.rating === 0 && { opacity: 0.6 }]}
+                style={[
+                  styles.submitRatingBtn,
+                  ratingPopup.rating === 0 && { opacity: 0.6 },
+                ]}
                 onPress={confirmRatingAndComplete}
                 disabled={ratingPopup.rating === 0}
               >
@@ -369,7 +423,7 @@ export default function Transact() {
         </View>
       )}
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -627,4 +681,4 @@ const styles = StyleSheet.create({
     backgroundColor: "#2196F3",
   },
   submitRatingText: { color: "#fff", fontWeight: "700" },
-})
+});

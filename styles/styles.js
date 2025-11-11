@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   activityContainer: {
-    marginBottom: 20,
+    marginBottom: 12,
   },
   activityItem: {
     flexDirection: "row",
@@ -297,6 +297,15 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: "#FFC107",
     fontWeight: "600",
+  },
+  createButton: {
+    height: 60,
+    width: 60,
+    borderRadius: 30,
+    backgroundColor: "#FFC107",
+    marginBottom: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
 
