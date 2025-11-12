@@ -6,16 +6,25 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  StyleSheet,
+  useColorScheme,
 } from "react-native";
-import Messages from "../../components/messages";
+
+// correct relative imports to project-root components and styles folder
+import Messages from "../../components/messages.js";
+import {
+  createTransactStyles,
+  getStatusBadgeColor,
+  getColors,
+} from "../../styles/transactstyle.js";
 
 export default function Transact() {
+  const scheme = useColorScheme();
+  const colors = getColors(scheme); // picks DARK_PALETTE when scheme === "dark"
+  const styles = createTransactStyles(colors);
+
   const [activeTab, setActiveTab] = useState("pending");
   const [showMessages, setShowMessages] = useState(false);
   const [messageTarget, setMessageTarget] = useState(null);
-
-  // rating popup state
   const [ratingPopup, setRatingPopup] = useState({
     visible: false,
     id: null,
@@ -29,7 +38,6 @@ export default function Transact() {
     "Von Ivann Lagumabay",
   ];
 
-  // transactions moved to state para maka (cancel / complete) ta
   const [transactionsState, setTransactionsState] = useState({
     pending: [
       {
@@ -117,7 +125,6 @@ export default function Transact() {
     ],
   });
 
-  // pang format sa date on completed items
   const formatDate = (d) => {
     try {
       const options = { month: "short", day: "numeric", year: "numeric" };
@@ -127,7 +134,6 @@ export default function Transact() {
     }
   };
 
-  // cancel sa mga pending
   const cancelTransaction = (id) => {
     setTransactionsState((prev) => ({
       ...prev,
@@ -135,12 +141,10 @@ export default function Transact() {
     }));
   };
 
-  // Show rating popup instead of immediately completing
   const promptCompleteRating = (id) => {
     setRatingPopup({ visible: true, id, rating: 0 });
   };
 
-  // confirm rating and move transaction to completed
   const confirmRatingAndComplete = () => {
     const { id, rating } = ratingPopup;
     if (!id) return;
@@ -164,12 +168,10 @@ export default function Transact() {
       };
     });
 
-    // close popup and switch to completed tab so user sees it
     setRatingPopup({ visible: false, id: null, rating: 0 });
     setActiveTab("completed");
   };
 
-  // build simple chat list for messages screen (flat from transactionsState)
   const allChats = Object.values(transactionsState)
     .flat()
     .map((t) => ({
@@ -179,19 +181,6 @@ export default function Transact() {
       lastMessage:
         t.description ?? (t.progress ? `${t.progress}% completed` : t.status),
     }));
-
-  const getCurrentTransactions = () => {
-    switch (activeTab) {
-      case "pending":
-        return transactionsState.pending;
-      case "inProgress":
-        return transactionsState.inProgress;
-      case "completed":
-        return transactionsState.completed;
-      default:
-        return [];
-    }
-  };
 
   const renderStars = (rating) => {
     return (
@@ -213,7 +202,6 @@ export default function Transact() {
     );
   };
 
-  // Render transaction card based sa status (para cancel/complete)
   const renderCard = (transaction) => {
     return (
       <View key={transaction.id} style={styles.card}>
@@ -228,14 +216,13 @@ export default function Transact() {
           <View
             style={[
               styles.statusBadge,
-              getStatusBadgeColor(transaction.status),
+              getStatusBadgeColor(transaction.status, colors),
             ]}
           >
             <Text style={styles.statusText}>{transaction.status}</Text>
           </View>
         </View>
 
-        {/* Pending Card Content */}
         {transaction.status === "Pending" && (
           <>
             <Text style={styles.description}>{transaction.description}</Text>
@@ -259,7 +246,6 @@ export default function Transact() {
           </>
         )}
 
-        {/* In Progress Card Content */}
         {transaction.status === "In progress" && (
           <>
             <Text style={styles.progressLabel}>Progress</Text>
@@ -274,7 +260,6 @@ export default function Transact() {
           </>
         )}
 
-        {/* Completed Card Content */}
         {transaction.status === "Completed" && (
           <>
             <Text style={styles.completedInfo}>
@@ -288,27 +273,12 @@ export default function Transact() {
     );
   };
 
-  const getStatusBadgeColor = (status) => {
-    switch (status) {
-      case "Pending":
-        return { backgroundColor: "#FF9800" };
-      case "In progress":
-        return { backgroundColor: "#2196F3" };
-      case "Completed":
-        return { backgroundColor: "#4CAF50" };
-      default:
-        return { backgroundColor: "#999" };
-    }
-  };
-
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Transactions</Text>
       </View>
 
-      {/* Tab Navigation */}
       <View style={styles.tabContainer}>
         <TouchableOpacity
           style={[styles.tab, activeTab === "pending" && styles.activeTab]}
@@ -351,14 +321,12 @@ export default function Transact() {
         </TouchableOpacity>
       </View>
 
-      {/* Transaction Cards */}
       <ScrollView style={styles.cardsContainer}>
         {transactionsState[
           activeTab === "inProgress" ? "inProgress" : activeTab
         ].map((transaction) => renderCard(transaction))}
       </ScrollView>
 
-      {/* Messages overlay */}
       {showMessages && (
         <Messages
           onClose={() => {
@@ -371,7 +339,6 @@ export default function Transact() {
         />
       )}
 
-      {/* Rating popup overlay */}
       {ratingPopup.visible && (
         <View style={styles.ratingOverlay}>
           <View style={styles.ratingModal}>
@@ -425,260 +392,3 @@ export default function Transact() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f5f5f5",
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 10,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#000",
-  },
-  tabContainer: {
-    flexDirection: "row",
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    gap: 10,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  tab: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: "#e0e0e0",
-  },
-  activeTab: {
-    backgroundColor: "#333",
-  },
-  tabText: {
-    fontSize: 14,
-    color: "#666",
-    fontWeight: "500",
-  },
-  activeTabText: {
-    color: "#fff",
-  },
-  cardsContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 15,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 12,
-  },
-  titleSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-    gap: 12,
-  },
-  icon: {
-    fontSize: 28,
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#000",
-  },
-  provider: {
-    fontSize: 13,
-    color: "#666",
-    marginTop: 2,
-  },
-  statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  statusText: {
-    fontSize: 12,
-    color: "#fff",
-    fontWeight: "600",
-  },
-  description: {
-    fontSize: 13,
-    color: "#666",
-    marginBottom: 12,
-  },
-  buttonContainer: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  primaryButton: {
-    flex: 1,
-    backgroundColor: "#2196F3",
-    paddingVertical: 12,
-    borderRadius: 16,
-    alignItems: "center",
-    shadowColor: "#2196F3",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  cancelButton: {
-    flex: 1,
-    backgroundColor: "#E57373",
-    paddingVertical: 12,
-    borderRadius: 16,
-    alignItems: "center",
-    shadowColor: "#E57373",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  cancelButtonText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  progressLabel: {
-    fontSize: 13,
-    color: "#666",
-    marginBottom: 8,
-    fontWeight: "600",
-  },
-  progressContainer: {
-    height: 8,
-    backgroundColor: "#e0e0e0",
-    borderRadius: 4,
-    overflow: "hidden",
-    marginBottom: 8,
-  },
-  progressBar: {
-    height: "100%",
-    backgroundColor: "#2196F3",
-    borderRadius: 4,
-  },
-  progressText: {
-    fontSize: 12,
-    color: "#666",
-    marginBottom: 12,
-  },
-  completeButton: {
-    backgroundColor: "#4CAF50",
-    paddingVertical: 12,
-    borderRadius: 16,
-    alignItems: "center",
-    shadowColor: "#4CAF50",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  completeButtonText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  completedInfo: {
-    fontSize: 13,
-    color: "#666",
-    marginBottom: 12,
-  },
-  ratingLabel: {
-    fontSize: 13,
-    color: "#666",
-    marginBottom: 8,
-    fontWeight: "600",
-  },
-  starsContainer: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  star: {
-    fontSize: 18,
-  },
-
-  /* Rating popup styles */
-  ratingOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.35)",
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 9999,
-  },
-  ratingModal: {
-    width: "86%",
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    padding: 18,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
-  ratingTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    marginBottom: 12,
-  },
-  ratingStarsRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginBottom: 16,
-  },
-  starBig: { fontSize: 32, marginHorizontal: 6 },
-  starActive: { color: "#ffb400" },
-  starInactive: { color: "#d6d6d6" },
-  starTouch: { padding: 6 },
-  ratingButtons: {
-    flexDirection: "row",
-    width: "100%",
-    justifyContent: "space-between",
-    marginTop: 6,
-  },
-  cancelRatingBtn: {
-    flex: 1,
-    marginRight: 8,
-    paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: "center",
-    backgroundColor: "#f0f0f0",
-  },
-  cancelRatingText: { color: "#444", fontWeight: "600" },
-  submitRatingBtn: {
-    flex: 1,
-    marginLeft: 8,
-    paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: "center",
-    backgroundColor: "#2196F3",
-  },
-  submitRatingText: { color: "#fff", fontWeight: "700" },
-});
