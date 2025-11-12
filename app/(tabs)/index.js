@@ -9,11 +9,15 @@ import {
   TouchableOpacity,
   StatusBar,
 } from "react-native";
+import PostRequest from "../../components/postrequest.js"; // correct relative path to component
 
 const Home = () => {
   const [name, setName] = useState("John Roland");
   const [points, setPoints] = useState("5");
   const [notificationCount, setNotificationCount] = useState(3);
+
+  // new state to show/hide PostRequest screen
+  const [showPostRequest, setShowPostRequest] = useState(false);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -77,7 +81,13 @@ const Home = () => {
               <Text style={styles.actionLabel}>Appointments</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionCard}>
+            <TouchableOpacity
+              onPress={() => {
+                console.log("Post Request pressed");
+                setShowPostRequest(true);
+              }}
+              style={styles.actionCard}
+            >
               <View style={[styles.actionIconContainer, styles.iconPurple]}>
                 <Text style={styles.actionIcon}>📄</Text>
               </View>
@@ -149,6 +159,11 @@ const Home = () => {
             </TouchableOpacity>
           </View>
         </View>
+
+        {/* render PostRequest as an overlay/modal-like component */}
+        {showPostRequest && (
+          <PostRequest onClose={() => setShowPostRequest(false)} />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
