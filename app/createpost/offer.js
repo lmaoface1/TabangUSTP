@@ -23,11 +23,6 @@ export default function offer() {
     <SafeAreaView style={offerStyles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#19191D" />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={offerStyles.header}>
-          <Text style={offerStyles.headerTitle}>Offer Your Skills</Text>
-        </View>
-
         <View style={offerStyles.formContainer}>
           {/* Skill Title */}
           <View style={offerStyles.inputGroup}>

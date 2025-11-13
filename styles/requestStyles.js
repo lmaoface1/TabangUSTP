@@ -5,21 +5,9 @@ const requestStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#19191D",
   },
-  header: {
-    paddingHorizontal: 24,
-    paddingVertical: 20,
-    backgroundColor: "#19191D",
-    borderBottomWidth: 1,
-    borderBottomColor: "#2A2A2E",
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: "#FFF",
-  },
   formContainer: {
     paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingTop: 5,
     paddingBottom: 40,
   },
   inputGroup: {

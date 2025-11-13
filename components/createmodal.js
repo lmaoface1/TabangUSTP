@@ -18,16 +18,14 @@ const CreateModal = ({ visible, onClose, onPressOffer, onPressRequest }) => {
           <Text style={styles.modalTitle}>What would you like to post?</Text>
 
           <View style={styles.buttonContainer}>
-            {/* Main Button 1: Create Offer */}
-            <TouchableOpacity
+            <TouchableOpacity //Posting Offer Button
               style={[styles.mainButton, styles.mainButtonColor]}
               onPress={onPressOffer}
             >
               <Text style={styles.buttonText}>Post your Offer</Text>
             </TouchableOpacity>
 
-            {/* Main Button 2: Create Request */}
-            <TouchableOpacity
+            <TouchableOpacity //Posting Request Button
               style={[styles.mainButton, styles.mainButtonColor]}
               onPress={onPressRequest}
             >

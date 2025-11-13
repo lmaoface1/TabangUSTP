@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   StatusBar,
 } from "react-native";
-import PostRequest from "../../components/postrequest.js"; // correct relative path to component
 
 const Home = () => {
   const [name, setName] = useState("John Roland");
@@ -81,13 +80,7 @@ const Home = () => {
               <Text style={styles.actionLabel}>Appointments</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() => {
-                console.log("Post Request pressed");
-                setShowPostRequest(true);
-              }}
-              style={styles.actionCard}
-            >
+            <TouchableOpacity style={styles.actionCard}>
               <View style={[styles.actionIconContainer, styles.iconPurple]}>
                 <Text style={styles.actionIcon}>📄</Text>
               </View>

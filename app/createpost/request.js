@@ -21,11 +21,6 @@ export default function request() {
     <SafeAreaView style={postStyles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={postStyles.header}>
-          <Text style={postStyles.headerTitle}>Post a Request</Text>
-        </View>
-
         <View style={postStyles.formContainer}>
           {/* Title */}
           <View style={postStyles.inputGroup}>

@@ -80,7 +80,7 @@ export default function Layout() {
           }}
         />
         <Tabs.Screen
-          name="createOfReq"
+          name="_modal"
           options={{
             tabBarButton: (props) => (
               <TouchableOpacity
