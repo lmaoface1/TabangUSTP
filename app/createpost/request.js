@@ -9,7 +9,7 @@ import {
   StatusBar,
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
-import postStyles from "../../styles/postStyles";
+import postStyles from "../../styles/requestStyles";
 
 export default function request() {
   const [title, setTitle] = useState("");

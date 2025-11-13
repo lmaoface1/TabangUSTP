@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-const postStyles = StyleSheet.create({
+const offerStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#19191D",
@@ -15,7 +15,7 @@ const postStyles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#FFF",
+    color: "#FFFFFF",
   },
   formContainer: {
     paddingHorizontal: 24,
@@ -58,33 +58,21 @@ const postStyles = StyleSheet.create({
     color: "#FFFFFF",
     marginHorizontal: 8,
   },
-  previewContainer: {
-    marginTop: 8,
-    marginBottom: 24,
-  },
-  previewLabel: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#FFC107",
-    marginBottom: 12,
-  },
-  previewCard: {
+  toggleContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     backgroundColor: "#2A2A2E",
     borderRadius: 12,
-    padding: 16,
+    padding: 18,
+    marginBottom: 32,
     borderWidth: 1.5,
     borderColor: "#3A3A3E",
   },
-  previewTitle: {
+  toggleLabel: {
     fontSize: 16,
-    fontWeight: "700",
-    color: "#FFF",
-    marginBottom: 6,
-  },
-  previewSubtitle: {
-    fontSize: 14,
-    fontWeight: "400",
-    color: "#A9A9A9",
+    fontWeight: "600",
+    color: "#FFC107",
   },
   submitButton: {
     backgroundColor: "#FFC107",
@@ -105,4 +93,4 @@ const postStyles = StyleSheet.create({
   },
 });
 
-export default postStyles;
+export default offerStyles;
