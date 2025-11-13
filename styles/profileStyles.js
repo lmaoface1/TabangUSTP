@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 const profileStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#19191D", // dark background like index body
   },
   header: {
     flexDirection: "row",
@@ -11,7 +11,7 @@ const profileStyles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 16,
-    backgroundColor: "#0051ff",
+    backgroundColor: "#19191D", // match container background
   },
   headerTitle: {
     fontSize: 28,
@@ -76,7 +76,7 @@ const profileStyles = StyleSheet.create({
   nameText: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#1a1a1a",
+    color: "#ffffff",
     textAlign: "center",
   },
   section: {
@@ -86,11 +86,11 @@ const profileStyles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1a1a1a",
+    color: "#ffffff",
     marginBottom: 14,
   },
   aboutCard: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#2A2A2E",
     borderRadius: 16,
     padding: 18,
     elevation: 2,
@@ -101,7 +101,7 @@ const profileStyles = StyleSheet.create({
   },
   aboutText: {
     fontSize: 15,
-    color: "#4a4a4a",
+    color: "#ffffff",
     lineHeight: 22,
     marginBottom: 16,
   },
@@ -111,16 +111,16 @@ const profileStyles = StyleSheet.create({
     gap: 10,
   },
   skillBadge: {
-    backgroundColor: "#e6f0ff",
+    backgroundColor: "#19191D",
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#0051ff",
+    borderColor: "#FFC107",
   },
   skillText: {
     fontSize: 13,
-    color: "#0051ff",
+    color: "#ffffff",
     fontWeight: "600",
   },
   worksScrollContainer: {

@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 const browseStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0e0e0e", // dark background like index body
+    backgroundColor: "#19191D", // dark background like index body
   },
   headerWrapper: {
     backgroundColor: "#2a2a2a", // changed to a darker shade
@@ -132,7 +132,7 @@ const browseStyles = StyleSheet.create({
     color: "#ffffff",
   },
   cardsWrapper: {
-    backgroundColor: "#0e0e0e",
+    backgroundColor: "#19191D",
   },
   flatListContent: {
     paddingHorizontal: 24,
