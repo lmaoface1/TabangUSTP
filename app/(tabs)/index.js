@@ -9,8 +9,13 @@ import {
   TouchableOpacity,
   StatusBar,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 const Home = () => {
+  const router = useRouter();
+  const openPostRequest = () => {
+    router.push("/createpost/request");
+  };
   const [name, setName] = useState("John Roland");
   const [points, setPoints] = useState("5");
   const [notificationCount, setNotificationCount] = useState(3);
@@ -80,7 +85,10 @@ const Home = () => {
               <Text style={styles.actionLabel}>Appointments</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionCard}>
+            <TouchableOpacity
+              style={styles.actionCard}
+              onPress={openPostRequest}
+            >
               <View style={[styles.actionIconContainer, styles.iconPurple]}>
                 <Text style={styles.actionIcon}>📄</Text>
               </View>
