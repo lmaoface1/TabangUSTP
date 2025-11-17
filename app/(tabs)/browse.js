@@ -43,9 +43,6 @@ const Browse = () => {
         <View style={browseStyles.headerWrapper}>
           <View style={browseStyles.header}>
             <Text style={browseStyles.headerTitle}>Browse</Text>
-            <TouchableOpacity style={browseStyles.addButton}>
-              <Text style={browseStyles.addButtonText}>+</Text>
-            </TouchableOpacity>
           </View>
 
           {/* Search Bar */}
