@@ -1,12 +1,12 @@
 import { StyleSheet } from "react-native"
 
-/* internal const palettes (not directly exported) */
+
 const DARK_PALETTE = {
-  background: "#262626",   // paler black (less contrast)
+  background: "#262626",   
   card: "#1b1b1f",
-  headerText: "#F5E6C8",   // pale / off-white for good contrast
+  headerText: "#F5E6C8",   
   muted: "#9aa4b2",
-  accent: "#FFB400",       // yellow accent to match index.js
+  accent: "#FFB400",      
   danger: "#ef4444",
   success: "#10B981",
   pending: "#FF9800",
@@ -31,19 +31,16 @@ const LIGHT_PALETTE = {
   shadowLight: "rgba(2,6,23,0.06)",
 }
 
-/* exported helper to pick palette based on scheme */
 export function getColors(scheme) {
-  // Force the black & yellow theme to match the other tabs.
-  // Always return the DARK_PALETTE regardless of system scheme.
   return DARK_PALETTE
 }
 
 export function createTransactStyles(colors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    // increase top padding so header content clears the phone status bar/clock
+    
     header: { paddingHorizontal: 20, paddingTop: 36, paddingBottom: 14, backgroundColor: colors.card },
-    // larger header title for "Transactions"
+    
     headerTitle: { fontSize: 24, fontWeight: "700", color: colors.headerText },
 
     tabContainer: { flexDirection: "row", paddingHorizontal: 20, paddingVertical: 12, justifyContent: "center", gap: 12, backgroundColor: colors.card },
@@ -52,7 +49,7 @@ export function createTransactStyles(colors) {
     tabText: { fontSize: 13, color: colors.muted, fontWeight: "600" },
     activeTabText: { color: "#fff" },
 
-    // add top padding to separate content from the header
+    
     cardsContainer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, backgroundColor: colors.background },
 
     card: {
