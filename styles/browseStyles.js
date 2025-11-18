@@ -49,21 +49,12 @@ const browseStyles = StyleSheet.create({
   },
   searchIcon: {
     fontSize: 18,
-    marginRight: 10,
+    marginRight: 5,
     color: "#cccccc",
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: "#ffffff",
-  },
-  filterButton: {
-    padding: 4,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderRadius: 10,
-  },
-  filterIcon: {
-    fontSize: 18,
     color: "#ffffff",
   },
   tabsContainer: {

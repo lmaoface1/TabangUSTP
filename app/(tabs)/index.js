@@ -60,17 +60,14 @@ const Home = () => {
         <View style={styles.bodyContainer}>
           {/* Search */}
           <View style={styles.searchContainer}>
-            <View style={styles.searchIconWrapper}>
-              <Text style={styles.searchIcon}>🔍</Text>
-            </View>
             <TextInput
               style={styles.input}
               placeholder="Search skills or services"
               placeholderTextColor="#999"
             />
-            <TouchableOpacity style={styles.filterButton}>
-              <Text style={styles.filterIcon}>⚙️</Text>
-            </TouchableOpacity>
+            <View style={styles.searchIconWrapper}>
+              <Text style={styles.searchIcon}>🔍</Text>
+            </View>
           </View>
 
           {/* Quick Actions */}

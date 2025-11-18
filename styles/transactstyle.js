@@ -1,12 +1,11 @@
-import { StyleSheet } from "react-native"
-
+import { StyleSheet } from "react-native";
 
 const DARK_PALETTE = {
-  background: "#262626",   
+  background: "#262626",
   card: "#1b1b1f",
-  headerText: "#F5E6C8",   
+  headerText: "#F5E6C8",
   muted: "#9aa4b2",
-  accent: "#FFB400",      
+  accent: "#FFB400",
   danger: "#ef4444",
   success: "#10B981",
   pending: "#FF9800",
@@ -14,7 +13,7 @@ const DARK_PALETTE = {
   progressTrack: "#0b202f",
   overlay: "rgba(2,6,23,0.45)",
   shadow: "rgba(0,0,0,0.36)",
-}
+};
 
 const LIGHT_PALETTE = {
   background: "#f7f8fb",
@@ -29,28 +28,49 @@ const LIGHT_PALETTE = {
   progressTrack: "#e6eefc",
   overlay: "rgba(0,0,0,0.35)",
   shadowLight: "rgba(2,6,23,0.06)",
-}
+};
 
 export function getColors(scheme) {
-  return DARK_PALETTE
+  return DARK_PALETTE;
 }
 
 export function createTransactStyles(colors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    
-    header: { paddingHorizontal: 20, paddingTop: 36, paddingBottom: 14, backgroundColor: colors.card },
-    
-    headerTitle: { fontSize: 24, fontWeight: "700", color: colors.headerText },
 
-    tabContainer: { flexDirection: "row", paddingHorizontal: 20, paddingVertical: 12, justifyContent: "center", gap: 12, backgroundColor: colors.card },
-    tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: colors.border },
+    header: {
+      paddingHorizontal: 20,
+      paddingTop: 36,
+      paddingBottom: 14,
+      backgroundColor: colors.card,
+    },
+
+    headerTitle: { fontSize: 32, fontWeight: "700", color: colors.headerText },
+
+    tabContainer: {
+      flexDirection: "row",
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+      justifyContent: "center",
+      gap: 12,
+      backgroundColor: colors.card,
+    },
+    tab: {
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 18,
+      backgroundColor: colors.border,
+    },
     activeTab: { backgroundColor: colors.accent },
     tabText: { fontSize: 13, color: colors.muted, fontWeight: "600" },
     activeTabText: { color: "#fff" },
 
-    
-    cardsContainer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, backgroundColor: colors.background },
+    cardsContainer: {
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 24,
+      backgroundColor: colors.background,
+    },
 
     card: {
       backgroundColor: colors.card,
@@ -64,28 +84,74 @@ export function createTransactStyles(colors) {
       shadowRadius: 8,
       elevation: 3,
     },
-    cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 },
-    titleSection: { flexDirection: "row", alignItems: "center", flex: 1, gap: 10 },
+    cardHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      marginBottom: 10,
+    },
+    titleSection: {
+      flexDirection: "row",
+      alignItems: "center",
+      flex: 1,
+      gap: 10,
+    },
     icon: { fontSize: 24, color: colors.headerText },
     cardTitle: { fontSize: 16, fontWeight: "700", color: colors.headerText },
     provider: { fontSize: 13, color: colors.muted, marginTop: 2 },
-    statusBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 },
+    statusBadge: {
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 14,
+    },
     statusText: { fontSize: 12, color: "#fff", fontWeight: "700" },
 
     description: { fontSize: 13, color: colors.muted, marginBottom: 12 },
     buttonContainer: { flexDirection: "row", gap: 10 },
 
-    primaryButton: { flex: 1, backgroundColor: colors.accent, paddingVertical: 12, borderRadius: 12, alignItems: "center" },
+    primaryButton: {
+      flex: 1,
+      backgroundColor: colors.accent,
+      paddingVertical: 12,
+      borderRadius: 12,
+      alignItems: "center",
+    },
     buttonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
-    cancelButton: { flex: 1, backgroundColor: colors.danger, paddingVertical: 12, borderRadius: 12, alignItems: "center" },
+    cancelButton: {
+      flex: 1,
+      backgroundColor: colors.danger,
+      paddingVertical: 12,
+      borderRadius: 12,
+      alignItems: "center",
+    },
     cancelButtonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
 
-    progressLabel: { fontSize: 13, color: colors.muted, marginBottom: 8, fontWeight: "600" },
-    progressContainer: { height: 8, backgroundColor: colors.progressTrack || "#e6eefc", borderRadius: 6, overflow: "hidden", marginBottom: 8 },
-    progressBar: { height: "100%", backgroundColor: colors.accent, borderRadius: 6 },
+    progressLabel: {
+      fontSize: 13,
+      color: colors.muted,
+      marginBottom: 8,
+      fontWeight: "600",
+    },
+    progressContainer: {
+      height: 8,
+      backgroundColor: colors.progressTrack || "#e6eefc",
+      borderRadius: 6,
+      overflow: "hidden",
+      marginBottom: 8,
+    },
+    progressBar: {
+      height: "100%",
+      backgroundColor: colors.accent,
+      borderRadius: 6,
+    },
     progressText: { fontSize: 12, color: colors.muted, marginBottom: 12 },
 
-    completeButton: { backgroundColor: colors.success, paddingVertical: 12, borderRadius: 12, alignItems: "center" },
+    completeButton: {
+      backgroundColor: colors.success,
+      paddingVertical: 12,
+      borderRadius: 12,
+      alignItems: "center",
+    },
     completeButtonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
 
     completedInfo: { fontSize: 13, color: colors.muted, marginBottom: 8 },
@@ -94,25 +160,75 @@ export function createTransactStyles(colors) {
     starsContainer: { flexDirection: "row", gap: 6 },
     star: { fontSize: 16 },
 
-    ratingOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay || "rgba(2,6,23,0.45)", justifyContent: "center", alignItems: "center", zIndex: 9999 },
-    ratingModal: { width: "86%", backgroundColor: colors.card, borderRadius: 14, padding: 18, alignItems: "center", shadowColor: colors.shadow || colors.shadowLight, shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
-    ratingTitle: { fontSize: 16, fontWeight: "700", marginBottom: 12, color: colors.headerText },
-    ratingStarsRow: { flexDirection: "row", justifyContent: "center", marginBottom: 16 },
+    ratingOverlay: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.overlay || "rgba(2,6,23,0.45)",
+      justifyContent: "center",
+      alignItems: "center",
+      zIndex: 9999,
+    },
+    ratingModal: {
+      width: "86%",
+      backgroundColor: colors.card,
+      borderRadius: 14,
+      padding: 18,
+      alignItems: "center",
+      shadowColor: colors.shadow || colors.shadowLight,
+      shadowOpacity: 0.16,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 8,
+    },
+    ratingTitle: {
+      fontSize: 16,
+      fontWeight: "700",
+      marginBottom: 12,
+      color: colors.headerText,
+    },
+    ratingStarsRow: {
+      flexDirection: "row",
+      justifyContent: "center",
+      marginBottom: 16,
+    },
     starBig: { fontSize: 32, marginHorizontal: 6 },
     starActive: { color: colors.accent },
     starInactive: { color: colors.muted },
     starTouch: { padding: 6 },
-    ratingButtons: { flexDirection: "row", width: "100%", justifyContent: "space-between", marginTop: 6 },
-    cancelRatingBtn: { flex: 1, marginRight: 8, paddingVertical: 10, borderRadius: 10, alignItems: "center", backgroundColor: colors.border },
+    ratingButtons: {
+      flexDirection: "row",
+      width: "100%",
+      justifyContent: "space-between",
+      marginTop: 6,
+    },
+    cancelRatingBtn: {
+      flex: 1,
+      marginRight: 8,
+      paddingVertical: 10,
+      borderRadius: 10,
+      alignItems: "center",
+      backgroundColor: colors.border,
+    },
     cancelRatingText: { color: colors.headerText, fontWeight: "600" },
-    submitRatingBtn: { flex: 1, marginLeft: 8, paddingVertical: 10, borderRadius: 10, alignItems: "center", backgroundColor: colors.accent },
+    submitRatingBtn: {
+      flex: 1,
+      marginLeft: 8,
+      paddingVertical: 10,
+      borderRadius: 10,
+      alignItems: "center",
+      backgroundColor: colors.accent,
+    },
     submitRatingText: { color: "#fff", fontWeight: "700" },
-  })
+  });
 }
 
 export function getStatusBadgeColor(status, colors) {
-  if (status === "Pending") return { backgroundColor: colors.pending || "#FF9800" }
-  if (status === "In progress") return { backgroundColor: colors.accent }
-  if (status === "Completed") return { backgroundColor: colors.success }
-  return { backgroundColor: "#999" }
+  if (status === "Pending")
+    return { backgroundColor: colors.pending || "#FF9800" };
+  if (status === "In progress") return { backgroundColor: colors.accent };
+  if (status === "Completed") return { backgroundColor: colors.success };
+  return { backgroundColor: "#999" };
 }

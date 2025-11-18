@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     borderColor: "#3A3A3E",
   },
   searchIconWrapper: {
-    marginRight: 12,
+    marginRight: 5,
   },
   searchIcon: {
     fontSize: 20,
@@ -147,20 +147,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#FFFFFF",
     fontWeight: "500",
-  },
-  filterButton: {
-    width: 36,
-    height: 36,
-    backgroundColor: "rgba(255, 193, 7, 0.1)",
-    borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255, 193, 7, 0.3)",
-  },
-  filterIcon: {
-    fontSize: 18,
   },
   sectionHeader: {
     flexDirection: "row",

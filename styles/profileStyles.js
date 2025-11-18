@@ -14,7 +14,7 @@ const profileStyles = StyleSheet.create({
     backgroundColor: "#19191D", // match container background
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: "700",
     color: "#ffffff",
   },

@@ -35,7 +35,10 @@ const Browse = () => {
   const renderRequestCard = ({ item }) => (
     <TouchableOpacity style={browseStyles.card}>
       <View style={browseStyles.cardContent}>
-        <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
+        <Image
+          source={{ uri: item.avatar }}
+          style={browseStyles.profileImage}
+        />
         <View style={browseStyles.cardInfo}>
           <View style={browseStyles.cardHeader}>
             <View style={browseStyles.titleContainer}>
@@ -43,7 +46,9 @@ const Browse = () => {
               <Text style={browseStyles.cardName}>{item.name}</Text>
             </View>
             <View style={browseStyles.creditsBadge}>
-              <Text style={browseStyles.creditsText}>{item.credits} credits</Text>
+              <Text style={browseStyles.creditsText}>
+                {item.credits} credits
+              </Text>
             </View>
           </View>
           <Text style={browseStyles.cardDescription}>{item.description}</Text>
@@ -54,7 +59,10 @@ const Browse = () => {
 
   return (
     <SafeAreaView style={browseStyles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={[0]}
+      >
         {/* Header */}
         <View style={browseStyles.headerWrapper}>
           <View style={browseStyles.header}>
@@ -63,21 +71,21 @@ const Browse = () => {
 
           {/* Search Bar */}
           <View style={browseStyles.searchContainer}>
-            <Text style={browseStyles.searchIcon}>🔍</Text>
             <TextInput
               style={browseStyles.searchInput}
               placeholder="Search requests or offers..."
               placeholderTextColor="#999"
             />
-            <TouchableOpacity style={browseStyles.filterButton}>
-              <Text style={browseStyles.filterIcon}>⚙️</Text>
-            </TouchableOpacity>
+            <Text style={browseStyles.searchIcon}>🔍</Text>
           </View>
 
           {/* Tabs */}
           <View style={browseStyles.tabsContainer}>
             <TouchableOpacity
-              style={[browseStyles.tab, activeTab === "Requests" && browseStyles.activeTab]}
+              style={[
+                browseStyles.tab,
+                activeTab === "Requests" && browseStyles.activeTab,
+              ]}
               onPress={() => setActiveTab("Requests")}
             >
               <Text
@@ -91,7 +99,10 @@ const Browse = () => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[browseStyles.tab, activeTab === "Offers" && browseStyles.activeTab]}
+              style={[
+                browseStyles.tab,
+                activeTab === "Offers" && browseStyles.activeTab,
+              ]}
               onPress={() => setActiveTab("Offers")}
             >
               <Text
