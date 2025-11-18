@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   View,
@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
+  Modal,
 } from "react-native";
 import browseStyles from "../../styles/browseStyles";
 import { requests } from "../../components/requestsData";
@@ -15,6 +16,21 @@ import { offers } from "../../components/offersData";
 
 const Browse = () => {
   const [activeTab, setActiveTab] = useState("Requests");
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+
+  const allCategories = useMemo(() => {
+    const categories = new Set();
+    requests.forEach((req) => categories.add(req.title));
+    offers.forEach((offer) => categories.add(offer.title));
+    return ["All", ...Array.from(categories)];
+  }, []);
+
+  const filteredData = useMemo(() => {
+    const data = activeTab === "Requests" ? requests : offers;
+    if (!selectedCategory || selectedCategory === "All") return data;
+    return data.filter((item) => item.title === selectedCategory);
+  }, [activeTab, selectedCategory]);
 
   const renderRequestCard = ({ item }) => (
     <TouchableOpacity style={browseStyles.card}>
@@ -88,8 +104,11 @@ const Browse = () => {
               </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={browseStyles.filterTab}>
-              <Text style={browseStyles.filterTabIcon}>🔽</Text>
+            <TouchableOpacity
+              style={browseStyles.filterTab}
+              onPress={() => setFilterModalVisible(true)}
+            >
+              <Text style={browseStyles.filterTabIcon}>▼</Text>
               <Text style={browseStyles.filterTabText}>Filter</Text>
             </TouchableOpacity>
           </View>
@@ -98,13 +117,57 @@ const Browse = () => {
         {/* FlatList */}
         <View style={browseStyles.cardsWrapper}>
           <FlatList
-            data={activeTab === "Requests" ? requests : offers}
+            data={filteredData}
             renderItem={renderRequestCard}
             keyExtractor={(item) => item.id.toString()}
             scrollEnabled={false}
             contentContainerStyle={browseStyles.flatListContent}
           />
         </View>
+
+        {/* Filter Modal */}
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={filterModalVisible}
+          onRequestClose={() => setFilterModalVisible(false)}
+        >
+          <TouchableOpacity
+            style={browseStyles.modalOverlay}
+            activeOpacity={1}
+            onPressOut={() => setFilterModalVisible(false)}
+          >
+            <View style={browseStyles.modalContent}>
+              <Text style={browseStyles.modalTitle}>Filter by Category</Text>
+              <ScrollView>
+                {allCategories.map((category, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={[
+                      browseStyles.modalOption,
+                      selectedCategory === category &&
+                        browseStyles.modalOptionSelected,
+                    ]}
+                    onPress={() => {
+                      setSelectedCategory(category);
+                      setFilterModalVisible(false);
+                    }}
+                  >
+                    <Text
+                      style={[
+                        browseStyles.modalOptionText,
+                        selectedCategory === category &&
+                          browseStyles.modalOptionTextSelected,
+                      ]}
+                    >
+                      {category}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          </TouchableOpacity>
+        </Modal>
       </ScrollView>
     </SafeAreaView>
   );

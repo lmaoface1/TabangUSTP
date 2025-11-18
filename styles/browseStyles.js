@@ -79,19 +79,21 @@ const browseStyles = StyleSheet.create({
   tab: {
     paddingVertical: 10,
     paddingHorizontal: 20,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    borderRadius: 22,
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#FFC107",
   },
   activeTab: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#FFC107",
   },
   tabText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#e0e0e0",
+    color: "#FFC107",
   },
   activeTabText: {
-    color: "#0051ff",
+    color: "#ffffff",
   },
   filterTab: {
     flexDirection: "row",
@@ -99,19 +101,19 @@ const browseStyles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderWidth: 1,
-    borderColor: "#2a2a2a",
+    backgroundColor: "rgba(255, 193, 7, 0.15)",
+    borderWidth: 1.5,
+    borderColor: "rgba(255, 193, 7, 0.4)",
     gap: 6,
   },
   filterTabIcon: {
     fontSize: 12,
-    color: "#ffffff",
+    color: "#FFC107",
   },
   filterTabText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#ffffff",
+    color: "#FFC107",
   },
   cardsWrapper: {
     backgroundColor: "#19191D",
@@ -181,6 +183,54 @@ const browseStyles = StyleSheet.create({
     fontSize: 14,
     color: "#aaaaaa",
     lineHeight: 20,
+  },
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalContent: {
+    backgroundColor: "#2a2a2a",
+    borderRadius: 16,
+    width: "85%",
+    maxHeight: "70%",
+    padding: 20,
+    elevation: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#ffffff",
+    marginBottom: 16,
+    textAlign: "center",
+  },
+  modalOption: {
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    marginBottom: 8,
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "#FFC107",
+  },
+  modalOptionSelected: {
+    backgroundColor: "#FFC107",
+    borderColor: "#FFC107",
+  },
+  modalOptionText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#e0e0e0",
+    textAlign: "center",
+  },
+  modalOptionTextSelected: {
+    color: "#ffffff",
   },
 });
 
