@@ -223,6 +223,171 @@ const browseStyles = StyleSheet.create({
   modalOptionTextSelected: {
     color: "#ffffff",
   },
+    /* ============================
+     NEW FILTER MODAL STYLES BELOW
+     ============================ */
+
+  filterModalContent: {
+    backgroundColor: "#2a2a2a",
+    borderRadius: 16,
+    width: "85%",
+    maxHeight: "75%",
+    padding: 20,
+    elevation: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+  },
+
+  sectionWrapper: {
+    marginBottom: 16,
+    backgroundColor: "#1c1c1e",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#333",
+  },
+
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: 14,
+  },
+
+  sectionTitle: {
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+
+  sectionArrow: {
+    color: "#FFC107",
+    fontSize: 14,
+  },
+
+  sectionContent: {
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+  },
+
+  /* --- CHECKBOXES --- */
+  checkboxRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+
+  checkbox: {
+    width: 18,
+    height: 18,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: "#FFC107",
+    marginRight: 10,
+  },
+
+  checkboxSelected: {
+    backgroundColor: "#FFC107",
+  },
+
+  checkboxLabel: {
+    color: "#ffffff",
+    fontSize: 15,
+  },
+
+  /* --- RATING OPTIONS --- */
+  ratingRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 8,
+  },
+
+  ratingOption: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#FFC107",
+  },
+
+  ratingOptionSelected: {
+    backgroundColor: "#FFC107",
+  },
+
+  ratingText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  /* --- PROVIDER ROW --- */
+  providerRow: {
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#333",
+    marginBottom: 8,
+    backgroundColor: "#1c1c1e",
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+
+  providerSelected: {
+    borderColor: "#FFC107",
+    backgroundColor: "rgba(255,193,7,0.1)",
+  },
+
+  providerName: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  providerRating: {
+    color: "#FFC107",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+
+  /* --- PRICE RANGE --- */
+  priceLabel: {
+    color: "#ffffff",
+    marginTop: 10,
+    marginBottom: 4,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  /* --- APPLY BUTTON --- */
+  applyButton: {
+    marginTop: 18,
+    backgroundColor: "#FFC107",
+    paddingVertical: 12,
+    borderRadius: 14,
+    alignItems: "center",
+  },
+
+  applyButtonText: {
+    color: "#000000",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+
+  inputBox: {
+    borderWidth: 1,
+    borderColor: "#666",
+    padding: 8,
+    borderRadius: 8,
+    marginBottom: 10,
+    color: "white",
+  },
+  inputLabel: {
+    color: "#ccc",
+    marginBottom: 4,
+    fontSize: 14,
+  },
+
 });
 
 export default browseStyles;
