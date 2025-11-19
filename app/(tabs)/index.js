@@ -8,6 +8,7 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
+  Keyboard,
 } from "react-native";
 import { useRouter } from "expo-router";
 
@@ -22,11 +23,22 @@ const Home = () => {
     router.push("/settings/notifs");
   };
 
+  const [searchQuery, setSearchQuery] = useState("");
   const [name, setName] = useState("John Roland");
   const [points, setPoints] = useState("5");
   const [notificationCount, setNotificationCount] = useState(3);
 
-  // new state to show/hide PostRequest screen
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      router.push({
+        pathname: "/browse/search-results",
+        params: { query: searchQuery, tab: "All" }, 
+      });
+      Keyboard.dismiss();
+      setSearchQuery(""); 
+    }
+  };
+
   const [showPostRequest, setShowPostRequest] = useState(false);
 
   return (
@@ -73,6 +85,9 @@ const Home = () => {
               style={styles.input}
               placeholder="Search skills or services"
               placeholderTextColor="#999"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onSubmitEditing={handleSearch}
             />
             <View style={styles.searchIconWrapper}>
               <Text style={styles.searchIcon}>🔍</Text>

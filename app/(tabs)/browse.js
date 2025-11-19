@@ -9,21 +9,26 @@ import {
   Image,
   ScrollView,
   Modal,
+  Keyboard, 
 } from "react-native";
+import { useRouter } from "expo-router"; 
+
 import browseStyles from "../../styles/browseStyles";
-import { requests } from "../../components/requestsData";
-import { offers } from "../../components/offersData";
+import { requests } from "../browse/requestsData.js";
+import { offers } from "../browse/offersData.js";
 
 const Browse = () => {
   const [activeTab, setActiveTab] = useState("Requests");
+  const router = useRouter(); 
+  const [searchQuery, setSearchQuery] = useState(""); 
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  // --- NEW filter-specific states (only used inside modal / appliedFilters) ---
-  const [tempSelectedCategories, setTempSelectedCategories] = useState([]); // checkboxes in modal
+  
+  const [tempSelectedCategories, setTempSelectedCategories] = useState([]); 
   const [tempMinRating, setTempMinRating] = useState(null);
   const [tempSelectedProviders, setTempSelectedProviders] = useState([]);
-  // Time Credit Cost defaults per your request (min = 1, max = 20)
+  
   const [tempPriceMin, setTempPriceMin] = useState(1);
   const [tempPriceMax, setTempPriceMax] = useState(20);
 
@@ -35,7 +40,7 @@ const Browse = () => {
     priceMax: 20,
   });
 
-  // Collapsible control for modal sections (categories, rating, provider, timeCost)
+  
   const [openSections, setOpenSections] = useState({
     categories: true,
     rating: true,
@@ -50,7 +55,7 @@ const Browse = () => {
     }));
   };
 
-  // used before (keeps your original logic accessible)
+  
   const allCategories = useMemo(() => {
     const categories = new Set();
     requests.forEach((req) => categories.add(req.title));
@@ -58,7 +63,6 @@ const Browse = () => {
     return ["All", ...Array.from(categories)];
   }, []);
 
-  // derive provider list for modal (unique names)
   const allProviders = useMemo(() => {
     const p = new Set();
     requests.forEach((r) => p.add(r.name));
@@ -66,11 +70,10 @@ const Browse = () => {
     return Array.from(p);
   }, []);
 
-  // Filtering logic: uses appliedFilters when set, otherwise falls back to selectedCategory (original simple behavior)
+ 
   const filteredData = useMemo(() => {
     const data = activeTab === "Requests" ? requests : offers;
 
-    // if no applied filters (default) behave like original: single selectedCategory or all
     const usingApplied = Boolean(
       appliedFilters &&
         ((appliedFilters.categories && appliedFilters.categories.length > 0) ||
@@ -85,7 +88,6 @@ const Browse = () => {
       return data.filter((item) => item.title === selectedCategory);
     }
 
-    // Apply filters
     return data.filter((item) => {
       // category check
       const categoryMatch =
@@ -93,17 +95,14 @@ const Browse = () => {
         appliedFilters.categories.includes("All") ||
         appliedFilters.categories.includes(item.title);
 
-      // rating (items may not have rating; fallback to 0)
       const itemRating = item.rating || 0;
       const ratingMatch =
         !appliedFilters.minRating || itemRating >= appliedFilters.minRating;
 
-      // provider
       const providerMatch =
         appliedFilters.providers.length === 0 ||
         appliedFilters.providers.includes(item.name);
 
-      // time credit cost vs credits (use credits as price proxy)
       const itemPrice = item.credits || 0;
       const priceMatch =
         itemPrice >= appliedFilters.priceMin &&
@@ -133,7 +132,16 @@ const Browse = () => {
     </TouchableOpacity>
   );
 
-  // Helper toggles for modal temporary selections
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      router.push({
+        pathname: "/browse/search-results", 
+        params: { query: searchQuery, tab: activeTab }, 
+      });
+      Keyboard.dismiss();
+      setSearchQuery(""); 
+    }
+  };
   const toggleTempCategory = (cat) => {
     if (tempSelectedCategories.includes(cat)) {
       setTempSelectedCategories(tempSelectedCategories.filter((c) => c !== cat));
@@ -150,7 +158,6 @@ const Browse = () => {
     }
   };
 
-  // When user presses Apply in modal
   const applyFilters = () => {
     setAppliedFilters({
       categories: tempSelectedCategories,
@@ -162,7 +169,6 @@ const Browse = () => {
     setFilterModalVisible(false);
   };
 
-  // Reset temp values when opening modal to reflect current appliedFilters
   const openFilterModal = () => {
     setTempSelectedCategories(appliedFilters.categories || []);
     setTempMinRating(appliedFilters.minRating || null);
@@ -187,6 +193,9 @@ const Browse = () => {
               style={browseStyles.searchInput}
               placeholder="Search requests or offers..."
               placeholderTextColor="#999"
+              value={searchQuery} 
+              onChangeText={setSearchQuery} 
+              onSubmitEditing={handleSearch} 
             />
             <Text style={browseStyles.searchIcon}>🔍</Text>
           </View>
@@ -317,13 +326,12 @@ const Browse = () => {
                         keyboardType="number-pad"
                         value={String(tempPriceMin)}
                         onChangeText={(val) => {
-                          // parse integer, clamp between 1 and 20
+
                           let n = parseInt(val, 10);
                           if (isNaN(n)) n = 1;
                           if (n < 1) n = 1;
                           if (n > 20) n = 20;
-                          // Option B: auto-correct max if min > max
-                          // if (n > tempPriceMax) setTempPriceMax(n);
+
                           setTempPriceMin(n);
                         }}
                       />
@@ -338,8 +346,7 @@ const Browse = () => {
                           if (isNaN(n)) n = 1;
                           if (n < 1) n = 1;
                           if (n > 20) n = 20;
-                          // Option B: auto-correct min if max < min
-                          // if (n < tempPriceMin) setTempPriceMin(n);
+
                           setTempPriceMax(n);
                         }}
                       />

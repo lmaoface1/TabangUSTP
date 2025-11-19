@@ -20,7 +20,6 @@ export default function Messages({ onClose, initialUser = "John Smith" }) {
   const scrollRef = useRef(null)
 
   useEffect(() => {
-    // larger, clearer example conversation
     setMessages([
       { id: "1", from: "them", text: "Hi", time: formatTime(new Date(Date.now() - 1000 * 60 * 20)) },
       { id: "2", from: "me", text: "What's up ninja?", time: formatTime(new Date(Date.now() - 1000 * 60 * 18)) },
@@ -70,9 +69,6 @@ export default function Messages({ onClose, initialUser = "John Smith" }) {
           </View>
         </View>
 
-        <TouchableOpacity style={styles.iconTouch}>
-          <Text style={styles.icon}>⚙️</Text>
-        </TouchableOpacity>
       </View>
 
       {/* Chat area */}
@@ -140,9 +136,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "#f6f7f8",
+    backgroundColor: "#19191D", 
     zIndex: 999,
     paddingTop: 44,
+    paddingBottom: 62, 
   },
   flex: { flex: 1 },
 
@@ -152,20 +149,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#ffffff",
+    backgroundColor: "#19191D",
     borderBottomWidth: 1,
-    borderColor: "#eef0f3",
+    borderColor: "#2A2A2E", 
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
   iconTouch: { padding: 8 },
-  icon: { fontSize: 20, color: "#222" },
+  icon: { fontSize: 20, color: "#FFFFFF" },
 
   profile: { flexDirection: "row", alignItems: "center", marginLeft: 6 },
   avatar: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#eef6ff",
+    backgroundColor: "#2A2A2E", 
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
@@ -175,25 +172,23 @@ const styles = StyleSheet.create({
     }),
   },
 
-  // silhouette shapes (centered vertically)
   silhouetteHead: {
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: "#c7daf9",
+    backgroundColor: "#9aa4b2", 
     marginBottom: 2,
   },
   silhouetteBody: {
     width: 28,
     height: 12,
     borderRadius: 8,
-    backgroundColor: "#c7daf9",
+    backgroundColor: "#9aa4b2", 
   },
 
   title: { justifyContent: "center" },
-  name: { fontSize: 18, fontWeight: "700", color: "#111" },
-  status: { fontSize: 12, color: "#7b8794", marginTop: 2 },
-
+  name: { fontSize: 18, fontWeight: "700", color: "#FFFFFF" }, 
+  status: { fontSize: 12, color: "#9aa4b2", marginTop: 2 }, 
   chatContent: { padding: 20, paddingBottom: 12 },
 
   messageRow: { marginBottom: 12, flexDirection: "row", alignItems: "flex-end" },
@@ -211,22 +206,22 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 2,
   },
-  bubbleThem: { backgroundColor: "#f2f4f6" },
-  bubbleMe: { backgroundColor: "#0b78ff" },
+  bubbleThem: { backgroundColor: "#2A2A2E" }, 
+  bubbleMe: { backgroundColor: "#FFC107" }, 
 
-  textThem: { color: "#111827", fontSize: 17, lineHeight: 22 },
-  textMe: { color: "#ffffff", fontSize: 17, lineHeight: 22 },
+  textThem: { color: "#FFFFFF", fontSize: 17, lineHeight: 22 }, 
+  textMe: { color: "#19191D", fontSize: 17, lineHeight: 22 },
 
   smallTimeThem: {
     marginTop: 8,
     fontSize: 12,
-    color: "#9aa4b2",
+    color: "rgba(255, 255, 255, 0.7)", 
     alignSelf: "flex-start",
   },
   smallTimeMe: {
     marginTop: 8,
     fontSize: 12,
-    color: "rgba(255,255,255,0.85)",
+    color: "rgba(25, 25, 29, 0.7)", 
     alignSelf: "flex-end",
   },
 
@@ -236,8 +231,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderColor: "#eef0f3",
-    backgroundColor: "#fff",
+    borderColor: "#2A2A2E", 
+    backgroundColor: "#19191D", 
   },
   plusBtn: {
     width: 44,
@@ -247,23 +242,23 @@ const styles = StyleSheet.create({
     marginRight: 10,
     borderRadius: 12,
   },
-  plus: { fontSize: 20, color: "#3b3b3b" },
+  plus: { fontSize: 20, color: "#FFFFFF" },
 
   input: {
     flex: 1,
-    backgroundColor: "#f5f7fa",
+    backgroundColor: "#2A2A2E", 
     borderRadius: 28,
     paddingVertical: 12,
     paddingHorizontal: 16,
     fontSize: 16,
-    color: "#0f1720",
+    color: "#FFFFFF", 
   },
 
   sendBtn: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "#0b78ff",
+    backgroundColor: "#FFC107", 
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 12,
@@ -272,5 +267,5 @@ const styles = StyleSheet.create({
       android: { elevation: 3 },
     }),
   },
-  sendIcon: { color: "#fff", fontSize: 18, fontWeight: "700" },
+  sendIcon: { color: "#19191D", fontSize: 18, fontWeight: "700" }, 
 })
