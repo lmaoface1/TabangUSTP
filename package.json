@@ -13,15 +13,10 @@
     "@react-native-picker/picker": "2.11.1",
     "@react-native-vector-icons/evil-icons": "^12.3.0",
     "@react-native-vector-icons/fontawesome6": "^12.2.0",
-<<<<<<< Updated upstream
-    "expo": "^54.0.23",
-    "expo-router": "~6.0.13",
-=======
     "expo": "~54.0.25",
     "expo-constants": "~18.0.10",
     "expo-linking": "~8.0.8",
     "expo-router": "~6.0.14",
->>>>>>> Stashed changes
     "expo-status-bar": "~3.0.8",
     "react": "19.1.0",
     "react-dom": "19.1.0",
