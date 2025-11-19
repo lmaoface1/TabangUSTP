@@ -1,18 +1,15 @@
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Modal,
-} from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import profileStyles from "../../styles/profileStyles";
 import { useRouter } from "expo-router";
 
 const Profile = () => {
   const router = useRouter();
+
+  const goToSettings = () => {
+    router.push("/settings");
+  };
 
   const [fullName, setFullName] = useState("John Roland Samblacenio");
   const [modalVisible, setModalVisible] = useState(false);
@@ -37,17 +34,6 @@ const Profile = () => {
     },
   ];
 
-  const handleEditProfile = () => {
-    setModalVisible(false);
-    // Add edit profile logic here
-  };
-
-  const handleLogout = () => {
-    setModalVisible(false);
-    router.replace("/login");
-    // Add logout logic here
-  };
-
   return (
     <SafeAreaView style={profileStyles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -56,7 +42,7 @@ const Profile = () => {
           <Text style={profileStyles.headerTitle}>Profile</Text>
           <TouchableOpacity
             style={profileStyles.settingsButton}
-            onPress={() => setModalVisible(true)}
+            onPress={goToSettings}
           >
             <Text style={profileStyles.settingsIcon}>⚙️</Text>
           </TouchableOpacity>
@@ -127,55 +113,6 @@ const Profile = () => {
         {/* Add spacing at bottom */}
         <View style={{ height: 100 }} />
       </ScrollView>
-
-      {/* Settings Modal */}
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <TouchableOpacity
-          style={profileStyles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setModalVisible(false)}
-        >
-          <View style={profileStyles.modalContent}>
-            <View style={profileStyles.modalHeader}>
-              <Text style={profileStyles.modalTitle}>Settings</Text>
-              <TouchableOpacity
-                onPress={() => setModalVisible(false)}
-                style={profileStyles.closeButton}
-              >
-                <Text style={profileStyles.closeButtonText}>✕</Text>
-              </TouchableOpacity>
-            </View>
-
-            <TouchableOpacity
-              style={profileStyles.modalOption}
-              onPress={handleEditProfile}
-            >
-              <Text style={profileStyles.modalOptionIcon}>✏️</Text>
-              <Text style={profileStyles.modalOptionText}>Edit Profile</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[profileStyles.modalOption, profileStyles.logoutOption]}
-              onPress={handleLogout}
-            >
-              <Text style={profileStyles.modalOptionIcon}>🚪</Text>
-              <Text
-                style={[
-                  profileStyles.modalOptionText,
-                  profileStyles.logoutText,
-                ]}
-              >
-                Logout
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
     </SafeAreaView>
   );
 };

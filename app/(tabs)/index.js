@@ -13,9 +13,15 @@ import { useRouter } from "expo-router";
 
 const Home = () => {
   const router = useRouter();
+
   const openPostRequest = () => {
     router.push("/createpost/request");
   };
+
+  const openNotifications = () => {
+    router.push("/settings/notifs");
+  };
+
   const [name, setName] = useState("John Roland");
   const [points, setPoints] = useState("5");
   const [notificationCount, setNotificationCount] = useState(3);
@@ -34,7 +40,10 @@ const Home = () => {
               <Text style={styles.welcomeText}>Hello,</Text>
               <Text style={styles.nameText}>{name}!</Text>
             </View>
-            <TouchableOpacity style={styles.notificationButton}>
+            <TouchableOpacity
+              style={styles.notificationButton}
+              onPress={openNotifications}
+            >
               <View style={styles.notificationWrapper}>
                 <Text style={styles.bellIcon}>🔔</Text>
                 {notificationCount > 0 && (
