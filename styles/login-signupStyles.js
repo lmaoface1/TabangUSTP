@@ -1,24 +1,124 @@
+// styles/login-signupStyles.js
+
 import { StyleSheet } from "react-native";
+
+const BG_Color = "#19191D";
+const Card_Color = "#1F1F23";
 
 const authStyles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: BG_Color,
   },
-  mainButton: {
-    padding: 15,
-    borderRadius: 12,
+
+  logoArea: {
+    flex: 1,
     alignItems: "center",
+    justifyContent: "center",
+    paddingTop: 20,
+  },
+  logoCircle: {
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: "#C5C5C5",
     marginBottom: 15,
   },
-  mainButtonColor: {
-    backgroundColor: "#FFC107",
-  },
-  buttonText: {
-    fontSize: 16,
+  appName: {
+    fontSize: 24,
     fontWeight: "700",
-    color: "#19191D",
+    color: "#ffffffff",
+  },
+  tagline: {
+    fontSize: 16,
+    color: "#b7afafff",
+    fontWeight: "400",
+  },
+
+  formCard: {
+    backgroundColor: Card_Color,
+    borderTopLeftRadius: 35,
+    borderTopRightRadius: 35,
+    paddingHorizontal: 30,
+    paddingTop: 30,
+    paddingBottom: 20,
+    flex: 1.5, // for more height
+  },
+  welcomeText: {
+    fontSize: 32,
+    fontWeight: "800",
+    color: "#ffffffff",
+    marginBottom: 30,
+    alignSelf: "center",
+  },
+
+  inputLabel: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#ffffffff",
+    marginBottom: 8,
+    marginTop: 15,
+  },
+  input: {
+    height: 55,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    fontSize: 16,
+    color: "#000000",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+  },
+
+  forgotPasswordButton: {
+    alignSelf: "flex-end",
+    marginTop: 8,
+    marginBottom: 20,
+  },
+  forgotPasswordText: {
+    fontSize: 14,
+    color: "#918585ff",
+    fontWeight: "500",
+  },
+
+  loginButton: {
+    height: 55,
+    backgroundColor: "#FFC107",
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 5,
+    marginBottom: 30,
+  },
+  loginButtonText: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#000000ff",
+  },
+
+  signupContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 10,
+    backgroundColor: Card_Color,
+  },
+  signupPrompt: {
+    fontSize: 15,
+    color: "#ffffffff",
+    marginRight: 5,
+    marginBottom: 40,
+  },
+  signupLink: {
+    fontSize: 15,
+    color: "#0352fcff",
+    fontWeight: "700",
+    textDecorationLine: "underline",
+    marginBottom: 40,
   },
 });
 

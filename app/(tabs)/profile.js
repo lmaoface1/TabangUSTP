@@ -9,8 +9,11 @@ import {
   Modal,
 } from "react-native";
 import profileStyles from "../../styles/profileStyles";
+import { useRouter } from "expo-router";
 
 const Profile = () => {
+  const router = useRouter();
+
   const [fullName, setFullName] = useState("John Roland Samblacenio");
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -41,6 +44,7 @@ const Profile = () => {
 
   const handleLogout = () => {
     setModalVisible(false);
+    router.replace("/login");
     // Add logout logic here
   };
 
