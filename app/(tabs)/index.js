@@ -52,7 +52,7 @@ const Home = () => {
         setActivities(activitiesData);
       }
     } catch (error) {
-      console.error('Error loading home data:', error);
+      console.error("Error loading home data:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -85,38 +85,48 @@ const Home = () => {
 
   const getActivityIcon = (status) => {
     switch (status) {
-      case 'success': return '✓';
-      case 'new': return '+';
-      case 'pending': return '🕐';
-      default: return '•';
+      case "success":
+        return "✓";
+      case "new":
+        return "+";
+      case "pending":
+        return "🕐";
+      default:
+        return "•";
     }
   };
 
   const getActivityIconStyle = (status) => {
     switch (status) {
-      case 'success': return styles.successIcon;
-      case 'new': return styles.newIcon;
-      case 'pending': return styles.pendingIcon;
-      default: return styles.successIcon;
+      case "success":
+        return styles.successIcon;
+      case "new":
+        return styles.newIcon;
+      case "pending":
+        return styles.pendingIcon;
+      default:
+        return styles.successIcon;
     }
   };
 
   const formatTimeAgo = (date) => {
     const seconds = Math.floor((new Date() - new Date(date)) / 1000);
-    
-    if (seconds < 60) return 'Just now';
+
+    if (seconds < 60) return "Just now";
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+    if (minutes < 60) return `${minutes} minute${minutes > 1 ? "s" : ""} ago`;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
     const days = Math.floor(hours / 24);
-    return `${days} day${days > 1 ? 's' : ''} ago`;
+    return `${days} day${days > 1 ? "s" : ""} ago`;
   };
 
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        >
           <ActivityIndicator size="large" color="#0051ffff" />
         </View>
       </SafeAreaView>
@@ -126,7 +136,7 @@ const Home = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0051ffff" />
-      <ScrollView 
+      <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -138,7 +148,7 @@ const Home = () => {
             <View>
               <Text style={styles.welcomeText}>Hello,</Text>
               <Text style={styles.nameText}>
-                {profile?.full_name || profile?.first_name || 'User'}!
+                {profile?.full_name || profile?.first_name || "User"}!
               </Text>
             </View>
             <TouchableOpacity
@@ -159,7 +169,9 @@ const Home = () => {
           <View style={styles.balanceCard}>
             <Text style={styles.balanceLabelText}>Your Balance</Text>
             <View style={styles.pointsContainer}>
-              <Text style={styles.pointsAmount}>{profile?.time_credits || 0}</Text>
+              <Text style={styles.pointsAmount}>
+                {profile?.time_credits || 0}
+              </Text>
               <Text style={styles.uPointsText}>Time Credits</Text>
             </View>
             <View style={styles.balanceGlow} />
@@ -224,7 +236,12 @@ const Home = () => {
             {activities.length > 0 ? (
               activities.map((activity) => (
                 <TouchableOpacity key={activity.id} style={styles.activityItem}>
-                  <View style={[styles.activityIconWrapper, getActivityIconStyle(activity.status)]}>
+                  <View
+                    style={[
+                      styles.activityIconWrapper,
+                      getActivityIconStyle(activity.status),
+                    ]}
+                  >
                     <Text style={styles.activityIconText}>
                       {getActivityIcon(activity.status)}
                     </Text>
@@ -244,8 +261,8 @@ const Home = () => {
                 </TouchableOpacity>
               ))
             ) : (
-              <View style={{ padding: 20, alignItems: 'center' }}>
-                <Text style={{ color: '#999' }}>No recent activity</Text>
+              <View style={{ padding: 20, alignItems: "center" }}>
+                <Text style={{ color: "#999" }}>No recent activity</Text>
               </View>
             )}
           </View>

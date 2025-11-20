@@ -31,79 +31,80 @@ export default function SignUp() {
   });
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const validateForm = () => {
-    const { schoolId, firstName, lastName, password, confirmPassword } = formData;
+    const { schoolId, firstName, lastName, password, confirmPassword } =
+      formData;
 
     if (!schoolId || !firstName || !lastName || !password || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert("Error", "Please fill in all fields");
       return false;
     }
 
     if (firstName.trim().length < 2) {
-      Alert.alert('Error', 'First name must be at least 2 characters');
+      Alert.alert("Error", "First name must be at least 2 characters");
       return false;
     }
 
     if (lastName.trim().length < 2) {
-      Alert.alert('Error', 'Last name must be at least 2 characters');
+      Alert.alert("Error", "Last name must be at least 2 characters");
       return false;
     }
 
     if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters');
+      Alert.alert("Error", "Password must be at least 6 characters");
       return false;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+      Alert.alert("Error", "Passwords do not match");
       return false;
     }
 
     return true;
   };
 
-const handleSignUp = async () => {
-  if (!validateForm()) return;
+  const handleSignUp = async () => {
+    if (!validateForm()) return;
 
-  const authEmail = `${formData.schoolId}@ustp.edu.ph`;
+    const authEmail = `${formData.schoolId}@ustp.edu.ph`;
 
-  setLoading(true);
-  
-  const { error } = await signUp(authEmail, formData.password, {
-    first_name: formData.firstName.trim(),
-    last_name: formData.lastName.trim(),
-    school_id: formData.schoolId,
-  });
-  
-  setLoading(false);
+    setLoading(true);
 
-  if (error) {
-    Alert.alert('Sign Up Error', error.message);
-  } else {
-    Alert.alert(
-      'Success',
-      'Account created successfully! You can now log in.',
-      [
-        {
-          text: 'OK',
-          onPress: () => router.replace('/(auth)/login')
-        }
-      ]
-    );
-  }
-};
+    const { error } = await signUp(authEmail, formData.password, {
+      first_name: formData.firstName.trim(),
+      last_name: formData.lastName.trim(),
+      school_id: formData.schoolId,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      Alert.alert("Sign Up Error", error.message);
+    } else {
+      Alert.alert(
+        "Success",
+        "Account created successfully! You can now log in.",
+        [
+          {
+            text: "OK",
+            onPress: () => router.replace("/(auth)/login"),
+          },
+        ]
+      );
+    }
+  };
 
   return (
     <SafeAreaView style={authStyles.container}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
-        <ScrollView 
-          contentContainerStyle={{ flexGrow: 1, padding: 20 }}
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
           showsVerticalScrollIndicator={false}
         >
           <View style={authStyles.logoArea}>
@@ -122,7 +123,7 @@ const handleSignUp = async () => {
               placeholder="e.g., 2021-12345"
               placeholderTextColor="#A9A9A9"
               value={formData.schoolId}
-              onChangeText={(value) => handleInputChange('schoolId', value)}
+              onChangeText={(value) => handleInputChange("schoolId", value)}
               editable={!loading}
               autoCapitalize="none"
             />
@@ -134,7 +135,7 @@ const handleSignUp = async () => {
               placeholder="Enter your first name"
               placeholderTextColor="#A9A9A9"
               value={formData.firstName}
-              onChangeText={(value) => handleInputChange('firstName', value)}
+              onChangeText={(value) => handleInputChange("firstName", value)}
               editable={!loading}
               autoCapitalize="words"
             />
@@ -146,7 +147,7 @@ const handleSignUp = async () => {
               placeholder="Enter your last name"
               placeholderTextColor="#A9A9A9"
               value={formData.lastName}
-              onChangeText={(value) => handleInputChange('lastName', value)}
+              onChangeText={(value) => handleInputChange("lastName", value)}
               editable={!loading}
               autoCapitalize="words"
             />
@@ -159,7 +160,7 @@ const handleSignUp = async () => {
               placeholderTextColor="#A9A9A9"
               secureTextEntry={true}
               value={formData.password}
-              onChangeText={(value) => handleInputChange('password', value)}
+              onChangeText={(value) => handleInputChange("password", value)}
               editable={!loading}
             />
 
@@ -171,13 +172,19 @@ const handleSignUp = async () => {
               placeholderTextColor="#A9A9A9"
               secureTextEntry={true}
               value={formData.confirmPassword}
-              onChangeText={(value) => handleInputChange('confirmPassword', value)}
+              onChangeText={(value) =>
+                handleInputChange("confirmPassword", value)
+              }
               editable={!loading}
             />
 
             {/* Sign Up Button */}
             <TouchableOpacity
-              style={[authStyles.loginButton, loading && { opacity: 0.6 }]}
+              style={[
+                authStyles.loginButton,
+                loading && { opacity: 0.6 },
+                { marginTop: 25 },
+              ]}
               onPress={handleSignUp}
               activeOpacity={0.8}
               disabled={loading}
@@ -192,11 +199,10 @@ const handleSignUp = async () => {
 
           {/* Go To Login */}
           <View style={authStyles.signupContainer}>
-            <Text style={authStyles.signupPrompt}>Already have an account?</Text>
-            <TouchableOpacity 
-              onPress={() => router.back()}
-              disabled={loading}
-            >
+            <Text style={authStyles.signupPrompt}>
+              Already have an account?
+            </Text>
+            <TouchableOpacity onPress={() => router.back()} disabled={loading}>
               <Text style={authStyles.signupLink}>Log in</Text>
             </TouchableOpacity>
           </View>

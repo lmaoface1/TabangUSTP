@@ -4,8 +4,6 @@ const settingStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#19191D",
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerText: {
     color: "#FFFFFF",
@@ -15,19 +13,21 @@ const settingStyles = StyleSheet.create({
   },
   mainButton: {
     padding: 15,
-    borderRadius: 12,
-    alignItems: "center",
-    marginBottom: 15,
-    height: 55,
-    width: 200,
+    paddingHorizontal: 25,
+    borderRadius: 15,
+    height: 65,
+    width: "90%",
+    marginBottom: 20,
+    justifyContent: "center",
+    alignSelf: "center",
   },
   mainButtonColor: {
     backgroundColor: "#FFC107",
   },
   buttonText: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: "700",
-    color: "#19191D",
+    color: "#000000ff",
   },
 });
 
