@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import styles from "../../styles/styles";
 import {
@@ -9,11 +9,60 @@ import {
   TouchableOpacity,
   StatusBar,
   Keyboard,
+  ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useAuth } from "../../contexts/AuthContext";
+import { getUserProfile } from "../../services/profileService";
+import { getUnreadCount } from "../../services/notificationService";
+import { getActivities } from "../../services/activityService";
 
 const Home = () => {
   const router = useRouter();
+  const { user } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // User data
+  const [profile, setProfile] = useState(null);
+  const [notificationCount, setNotificationCount] = useState(0);
+  const [activities, setActivities] = useState([]);
+
+  useEffect(() => {
+    loadHomeData();
+  }, [user]);
+
+  const loadHomeData = async () => {
+    try {
+      // Fetch profile
+      const { data: profileData } = await getUserProfile();
+      if (profileData) {
+        setProfile(profileData);
+      }
+
+      // Fetch unread notifications count
+      const { count } = await getUnreadCount();
+      setNotificationCount(count || 0);
+
+      // Fetch recent activities
+      const { data: activitiesData } = await getActivities(3);
+      if (activitiesData) {
+        setActivities(activitiesData);
+      }
+    } catch (error) {
+      console.error('Error loading home data:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadHomeData();
+  };
 
   const openPostRequest = () => {
     router.push("/createpost/request");
@@ -23,34 +72,74 @@ const Home = () => {
     router.push("/settings/notifs");
   };
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [name, setName] = useState("John Roland");
-  const [points, setPoints] = useState("5");
-  const [notificationCount, setNotificationCount] = useState(3);
-
   const handleSearch = () => {
     if (searchQuery.trim()) {
       router.push({
         pathname: "/browse/search-results",
-        params: { query: searchQuery, tab: "All" }, 
+        params: { query: searchQuery, tab: "All" },
       });
       Keyboard.dismiss();
-      setSearchQuery(""); 
+      setSearchQuery("");
     }
   };
 
-  const [showPostRequest, setShowPostRequest] = useState(false);
+  const getActivityIcon = (status) => {
+    switch (status) {
+      case 'success': return '✓';
+      case 'new': return '+';
+      case 'pending': return '🕐';
+      default: return '•';
+    }
+  };
+
+  const getActivityIconStyle = (status) => {
+    switch (status) {
+      case 'success': return styles.successIcon;
+      case 'new': return styles.newIcon;
+      case 'pending': return styles.pendingIcon;
+      default: return styles.successIcon;
+    }
+  };
+
+  const formatTimeAgo = (date) => {
+    const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+    
+    if (seconds < 60) return 'Just now';
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    const days = Math.floor(hours / 24);
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+  };
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color="#0051ffff" />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0051ffff" />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView 
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
         {/* Header */}
         <View style={styles.headerContainer}>
           <View style={styles.topRow}>
             <View>
               <Text style={styles.welcomeText}>Hello,</Text>
-              <Text style={styles.nameText}>{name}!</Text>
+              <Text style={styles.nameText}>
+                {profile?.full_name || profile?.first_name || 'User'}!
+              </Text>
             </View>
             <TouchableOpacity
               style={styles.notificationButton}
@@ -70,7 +159,7 @@ const Home = () => {
           <View style={styles.balanceCard}>
             <Text style={styles.balanceLabelText}>Your Balance</Text>
             <View style={styles.pointsContainer}>
-              <Text style={styles.pointsAmount}>{points}</Text>
+              <Text style={styles.pointsAmount}>{profile?.time_credits || 0}</Text>
               <Text style={styles.uPointsText}>Time Credits</Text>
             </View>
             <View style={styles.balanceGlow} />
@@ -132,60 +221,35 @@ const Home = () => {
             </TouchableOpacity>
           </View>
           <View style={styles.activityContainer}>
-            <TouchableOpacity style={styles.activityItem}>
-              <View style={[styles.activityIconWrapper, styles.successIcon]}>
-                <Text style={styles.activityIconText}>✓</Text>
+            {activities.length > 0 ? (
+              activities.map((activity) => (
+                <TouchableOpacity key={activity.id} style={styles.activityItem}>
+                  <View style={[styles.activityIconWrapper, getActivityIconStyle(activity.status)]}>
+                    <Text style={styles.activityIconText}>
+                      {getActivityIcon(activity.status)}
+                    </Text>
+                  </View>
+                  <View style={styles.activityContent}>
+                    <Text style={styles.activityTitle}>{activity.title}</Text>
+                    <Text style={styles.activityDescription}>
+                      {activity.description}
+                    </Text>
+                    <Text style={styles.activityTime}>
+                      {formatTimeAgo(activity.created_at)}
+                    </Text>
+                  </View>
+                  <View style={styles.activityArrow}>
+                    <Text style={styles.arrowIcon}>›</Text>
+                  </View>
+                </TouchableOpacity>
+              ))
+            ) : (
+              <View style={{ padding: 20, alignItems: 'center' }}>
+                <Text style={{ color: '#999' }}>No recent activity</Text>
               </View>
-              <View style={styles.activityContent}>
-                <Text style={styles.activityTitle}>You earned 1 U-Point</Text>
-                <Text style={styles.activityDescription}>
-                  Coding Assignment for Von Lagumbay
-                </Text>
-                <Text style={styles.activityTime}>2 hours ago</Text>
-              </View>
-              <View style={styles.activityArrow}>
-                <Text style={styles.arrowIcon}>›</Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.activityItem}>
-              <View style={[styles.activityIconWrapper, styles.newIcon]}>
-                <Text style={styles.activityIconText}>+</Text>
-              </View>
-              <View style={styles.activityContent}>
-                <Text style={styles.activityTitle}>New match available</Text>
-                <Text style={styles.activityDescription}>
-                  Graphic Design for Ara Colasite
-                </Text>
-                <Text style={styles.activityTime}>5 hours ago</Text>
-              </View>
-              <View style={styles.activityArrow}>
-                <Text style={styles.arrowIcon}>›</Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.activityItem}>
-              <View style={[styles.activityIconWrapper, styles.pendingIcon]}>
-                <Text style={styles.activityIconText}>🕐</Text>
-              </View>
-              <View style={styles.activityContent}>
-                <Text style={styles.activityTitle}>Request in progress</Text>
-                <Text style={styles.activityDescription}>
-                  Math Tutoring session scheduled
-                </Text>
-                <Text style={styles.activityTime}>1 day ago</Text>
-              </View>
-              <View style={styles.activityArrow}>
-                <Text style={styles.arrowIcon}>›</Text>
-              </View>
-            </TouchableOpacity>
+            )}
           </View>
         </View>
-
-        {/* render PostRequest as an overlay/modal-like component */}
-        {showPostRequest && (
-          <PostRequest onClose={() => setShowPostRequest(false)} />
-        )}
       </ScrollView>
     </SafeAreaView>
   );

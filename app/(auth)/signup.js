@@ -13,6 +13,7 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
+import { supabase } from "../../lib/supabase";
 import authStyles from "../../styles/login-signupStyles";
 
 export default function SignUp() {
@@ -25,7 +26,6 @@ export default function SignUp() {
     schoolId: "",
     firstName: "",
     lastName: "",
-    email: "",
     password: "",
     confirmPassword: "",
   });
@@ -35,10 +35,20 @@ export default function SignUp() {
   };
 
   const validateForm = () => {
-    const { schoolId, firstName, lastName, email, password, confirmPassword } = formData;
+    const { schoolId, firstName, lastName, password, confirmPassword } = formData;
 
-    if (!schoolId || !firstName || !lastName || !email || !password || !confirmPassword) {
+    if (!schoolId || !firstName || !lastName || !password || !confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields');
+      return false;
+    }
+
+    if (firstName.trim().length < 2) {
+      Alert.alert('Error', 'First name must be at least 2 characters');
+      return false;
+    }
+
+    if (lastName.trim().length < 2) {
+      Alert.alert('Error', 'Last name must be at least 2 characters');
       return false;
     }
 
@@ -55,34 +65,36 @@ export default function SignUp() {
     return true;
   };
 
-  const handleSignUp = async () => {
-    if (!validateForm()) return;
+const handleSignUp = async () => {
+  if (!validateForm()) return;
 
-    // Use school ID + domain as email for authentication
-    const authEmail = `${formData.schoolId}@ustp.edu.ph`;
+  const authEmail = `${formData.schoolId}@ustp.edu.ph`;
 
-    setLoading(true);
-    const { data, error } = await signUp(authEmail, formData.password);
-    setLoading(false);
+  setLoading(true);
+  
+  const { error } = await signUp(authEmail, formData.password, {
+    first_name: formData.firstName.trim(),
+    last_name: formData.lastName.trim(),
+    school_id: formData.schoolId,
+  });
+  
+  setLoading(false);
 
-    if (error) {
-      Alert.alert('Sign Up Error', error.message);
-    } else {
-      // Optionally save additional user data to a profiles table
-      // await saveUserProfile(data.user.id, formData);
-      
-      Alert.alert(
-        'Success',
-        'Account created successfully! You can now log in.',
-        [
-          {
-            text: 'OK',
-            onPress: () => router.replace('/(auth)/login')
-          }
-        ]
-      );
-    }
-  };
+  if (error) {
+    Alert.alert('Sign Up Error', error.message);
+  } else {
+    Alert.alert(
+      'Success',
+      'Account created successfully! You can now log in.',
+      [
+        {
+          text: 'OK',
+          onPress: () => router.replace('/(auth)/login')
+        }
+      ]
+    );
+  }
+};
 
   return (
     <SafeAreaView style={authStyles.container}>
@@ -124,6 +136,7 @@ export default function SignUp() {
               value={formData.firstName}
               onChangeText={(value) => handleInputChange('firstName', value)}
               editable={!loading}
+              autoCapitalize="words"
             />
 
             {/* Last Name */}
@@ -135,19 +148,7 @@ export default function SignUp() {
               value={formData.lastName}
               onChangeText={(value) => handleInputChange('lastName', value)}
               editable={!loading}
-            />
-
-            {/* Email (Optional - for notifications) */}
-            <Text style={authStyles.inputLabel}>Email (Optional)</Text>
-            <TextInput
-              style={authStyles.input}
-              placeholder="your-email@ustp.edu.ph"
-              placeholderTextColor="#A9A9A9"
-              keyboardType="email-address"
-              value={formData.email}
-              onChangeText={(value) => handleInputChange('email', value)}
-              editable={!loading}
-              autoCapitalize="none"
+              autoCapitalize="words"
             />
 
             {/* Password */}

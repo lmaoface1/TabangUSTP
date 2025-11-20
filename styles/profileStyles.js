@@ -111,16 +111,20 @@ const profileStyles = StyleSheet.create({
     gap: 10,
   },
   skillBadge: {
-    backgroundColor: "#19191D",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2C2C2E",
     borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    marginRight: 10,
+    marginBottom: 10,
     borderWidth: 1,
     borderColor: "#FFC107",
   },
   skillText: {
-    fontSize: 13,
-    color: "#ffffff",
+    fontSize: 14,
+    color: "#FFFFFF",
     fontWeight: "600",
   },
   worksScrollContainer: {
@@ -154,6 +158,128 @@ const profileStyles = StyleSheet.create({
   },
   workPlaceholderIcon: {
     fontSize: 40,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+
+  editIcon: {
+    fontSize: 18,
+    color: "#007AFF",
+  },
+
+  editButton: {
+    backgroundColor: "#007AFF",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+    marginTop: 10,
+  },
+
+  editButtonText: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  bannerOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0, 0, 0, 0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+    opacity: 0,
+  },
+
+  editBannerText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+
+  avatarEditOverlay: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#007AFF",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 3,
+    borderColor: "#fff",
+  },
+
+  avatarEditText: {
+    fontSize: 14,
+  },
+
+  addSkillButton: {
+    backgroundColor: "#2C2C2E",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: "#FFC107",
+    borderStyle: "dashed",
+  },
+
+  addSkillText: {
+    color: "#FFC107",
+    fontSize: 14,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+
+  skillIcon: {
+    fontSize: 16,
+    marginRight: 6,
+  },
+
+  addWorkCard: {
+    width: 150,
+    height: 150,
+    borderRadius: 12,
+    backgroundColor: "#F0F0F0",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#007AFF",
+    borderStyle: "dashed",
+    marginRight: 15,
+  },
+
+  addWorkIcon: {
+    fontSize: 40,
+    color: "#007AFF",
+    marginBottom: 8,
+  },
+
+  addWorkText: {
+    color: "#007AFF",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  workDeleteOverlay: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    backgroundColor: "rgba(255, 59, 48, 0.9)",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    opacity: 0,
+  },
+
+  workDeleteText: {
+    fontSize: 16,
   },
 });
 
