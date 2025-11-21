@@ -107,24 +107,51 @@ export function createTransactStyles(colors) {
     statusText: { fontSize: 12, color: "#fff", fontWeight: "700" },
 
     description: { fontSize: 13, color: colors.muted, marginBottom: 12 },
-    buttonContainer: { flexDirection: "row", gap: 10 },
+    buttonContainer: { flexDirection: "row", gap: 10, marginTop: 15 },
 
-    primaryButton: {
+    acceptButton: {
       flex: 1,
-      backgroundColor: colors.accent,
-      paddingVertical: 12,
+      paddingVertical: 10,
       borderRadius: 12,
       alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.success,
+      justifyContent: "center",
     },
-    buttonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+    acceptButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "bold",
+      fontSize: 13,
+    },
+    messageButton: {
+      flex: 1,
+      paddingVertical: 10,
+      borderRadius: 12,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.accent,
+      justifyContent: "center",
+    },
+    messageButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "bold",
+      fontSize: 13,
+    },
+
     cancelButton: {
       flex: 1,
-      backgroundColor: colors.danger,
-      paddingVertical: 12,
+      paddingVertical: 10,
       borderRadius: 12,
       alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.danger,
+      justifyContent: "center",
     },
-    cancelButtonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+    cancelButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "700",
+      fontSize: 13,
+    },
 
     progressLabel: {
       fontSize: 13,
@@ -147,18 +174,47 @@ export function createTransactStyles(colors) {
     progressText: { fontSize: 12, color: colors.muted, marginBottom: 12 },
 
     completeButton: {
-      backgroundColor: colors.success,
-      paddingVertical: 12,
+      flex: 1.5,
+      paddingVertical: 10,
       borderRadius: 12,
       alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.success,
+      justifyContent: "center",
     },
-    completeButtonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
-
+    completeButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "700",
+      fontSize: 13,
+    },
     completedInfo: { fontSize: 13, color: colors.muted, marginBottom: 8 },
     ratingLabel: { fontSize: 13, color: colors.muted, marginBottom: 8 },
 
     starsContainer: { flexDirection: "row", gap: 6 },
     star: { fontSize: 16 },
+
+    reviewContainer: {
+      marginTop: 10,
+      padding: 10,
+      backgroundColor: colors.background,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    reviewLabel: {
+      fontSize: 14,
+      fontWeight: "bold",
+      color: colors.headerText,
+      marginBottom: 5,
+    },
+    reviewText: {
+      fontSize: 14,
+      color: colors.headerText,
+    },
+
+    // DEPRECATED STYLES
+    buttonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+    primaryButton: {},
 
     ratingOverlay: {
       position: "absolute",
@@ -188,6 +244,17 @@ export function createTransactStyles(colors) {
       fontWeight: "700",
       marginBottom: 12,
       color: colors.headerText,
+    },
+    reviewInput: {
+      width: "100%",
+      minHeight: 80,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 8,
+      padding: 10,
+      marginBottom: 15,
+      color: colors.headerText,
+      textAlignVertical: "top",
     },
     ratingStarsRow: {
       flexDirection: "row",
@@ -227,7 +294,7 @@ export function createTransactStyles(colors) {
 
 export function getStatusBadgeColor(status, colors) {
   if (status === "Pending")
-    return { backgroundColor: colors.pending || "#FF9800" };
+    return { backgroundColor: colors.pending || "#FF9800" }; // Corrected property name
   if (status === "In progress") return { backgroundColor: colors.accent };
   if (status === "Completed") return { backgroundColor: colors.success };
   return { backgroundColor: "#999" };

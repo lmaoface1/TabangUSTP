@@ -17,6 +17,7 @@ import { useRouter } from "expo-router";
 import browseStyles from "../../styles/browseStyles";
 import { getRequests } from "../../services/requestService";
 import { getOffers } from "../../services/offerService";
+import Messages from "../../components/messages.js";
 
 const Browse = () => {
   const [activeTab, setActiveTab] = useState("Requests");
@@ -24,6 +25,10 @@ const Browse = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
+
+  // Messaging states
+  const [showMessages, setShowMessages] = useState(false);
+  const [messageTarget, setMessageTarget] = useState(null);
 
   // Data states
   const [requests, setRequests] = useState([]);
@@ -126,6 +131,16 @@ const allProviders = useMemo(() => {
   return Array.from(p);
 }, [requests, offers]);
 
+  const allChats = useMemo(() => {
+    return [...requests, ...offers].map((item) => ({
+      id: item.id,
+      title: item.title,
+      provider: item.name,
+      lastMessage: item.description,
+    }));
+  }, [requests, offers]);
+
+
   const filteredData = useMemo(() => {
     const data = activeTab === "Requests" ? requests : offers;
 
@@ -193,7 +208,13 @@ const allProviders = useMemo(() => {
             <View style={browseStyles.creditsBadge}>
               <Text style={browseStyles.creditsText}>{item.credits} U-Points</Text>
             </View>
-            <TouchableOpacity style={browseStyles.messageButton}>
+            <TouchableOpacity 
+              style={browseStyles.messageButton}
+              onPress={() => {
+                setMessageTarget(item.name);
+                setShowMessages(true);
+              }}
+            >
               <Text style={browseStyles.messageButtonText}>Message</Text>
             </TouchableOpacity>
           </View>
@@ -481,6 +502,19 @@ const allProviders = useMemo(() => {
             </View>
           </TouchableOpacity>
         </Modal>
+
+        {/* Messages Modal */}
+        {showMessages && (
+          <Messages
+            onClose={() => {
+              setShowMessages(false);
+              setMessageTarget(null);
+            }}
+            users={allProviders}
+            chats={allChats}
+            initialUser={messageTarget}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

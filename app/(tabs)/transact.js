@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { TextInput } from "react-native";
 import {
   View,
   Text,
@@ -29,6 +31,7 @@ export default function Transact() {
     visible: false,
     id: null,
     rating: 0,
+    review: "",
   });
 
   const providerNames = [
@@ -41,26 +44,10 @@ export default function Transact() {
   const [transactionsState, setTransactionsState] = useState({
     pending: [
       {
-        id: 1,
-        title: "Math Tutoring",
+        id: 101,
+        title: "Math Tutoring Request",
         provider: `with ${providerNames[0]}`,
-        description: "Waiting for James to confirm availability",
-        status: "Pending",
-        icon: "🕐",
-      },
-      {
-        id: 4,
-        title: "Web Development Course",
-        provider: `with ${providerNames[1]}`,
-        description: "Awaiting payment confirmation",
-        status: "Pending",
-        icon: "🕐",
-      },
-      {
-        id: 7,
-        title: "Photography Session",
-        provider: `with ${providerNames[2]}`,
-        description: "Waiting for date confirmation",
+        description: "User needs help with Calculus homework.",
         status: "Pending",
         icon: "🕐",
       },
@@ -71,23 +58,7 @@ export default function Transact() {
         title: "Graphic Design Help",
         provider: `with ${providerNames[3]}`,
         progress: 60,
-        status: "In progress",
-        icon: "⚙️",
-      },
-      {
-        id: 5,
-        title: "Video Editing Project",
-        provider: `with ${providerNames[0]}`,
-        progress: 35,
-        status: "In progress",
-        icon: "⚙️",
-      },
-      {
-        id: 8,
-        title: "UI/UX Design",
-        provider: `with ${providerNames[1]}`,
-        progress: 75,
-        status: "In progress",
+        status: "In Progress",
         icon: "⚙️",
       },
     ],
@@ -98,27 +69,8 @@ export default function Transact() {
         provider: `with ${providerNames[2]}`,
         completedDate: "Oct 19, 2025",
         credits: "2 Time Credits earned",
-        rating: 4,
-        status: "Completed",
-        icon: "✅",
-      },
-      {
-        id: 6,
-        title: "Logo Design",
-        provider: `with ${providerNames[3]}`,
-        completedDate: "Oct 15, 2025",
-        credits: "3 Time Credits earned",
         rating: 5,
-        status: "Completed",
-        icon: "✅",
-      },
-      {
-        id: 9,
-        title: "Content Writing",
-        provider: `with ${providerNames[0]}`,
-        completedDate: "Oct 10, 2025",
-        credits: "1 Time Credit earned",
-        rating: 5,
+        review: "Excellent service! James was very helpful and knowledgeable.",
         status: "Completed",
         icon: "✅",
       },
@@ -134,10 +86,30 @@ export default function Transact() {
     }
   };
 
+  const acceptTransaction = (id) => {
+    setTransactionsState((prev) => {
+      const tx = prev.pending.find((t) => t.id === id);
+      if (!tx) return prev;
+      const updatedPending = prev.pending.filter((t) => t.id !== id);
+      const inProgressTx = {
+        ...tx,
+        status: "In Progress",
+        icon: "⚙️",
+        progress: 0, // Start with 0 progress
+      };
+      return {
+        ...prev,
+        pending: updatedPending,
+        inProgress: [inProgressTx, ...prev.inProgress],
+      };
+    });
+    setActiveTab("inProgress");
+  };
+
   const cancelTransaction = (id) => {
     setTransactionsState((prev) => ({
       ...prev,
-      pending: prev.pending.filter((t) => t.id !== id),
+      pending: prev.pending.filter((t) => t.id !== id), // Only remove from pending
     }));
   };
 
@@ -146,7 +118,7 @@ export default function Transact() {
   };
 
   const confirmRatingAndComplete = () => {
-    const { id, rating } = ratingPopup;
+    const { id, rating, review } = ratingPopup;
     if (!id) return;
 
     setTransactionsState((prev) => {
@@ -157,13 +129,13 @@ export default function Transact() {
         ...tx,
         completedDate: formatDate(new Date()),
         credits: "1 Time Credit earned",
-        rating: rating || 5,
-        status: "Completed",
+        rating: rating || 5, // Default to 5 if no rating given
+        review: review,
+        status: "Completed", // Ensure status is set to Completed
         icon: "✅",
       };
       return {
         ...prev,
-        inProgress: updatedInProgress,
         completed: [completedTx, ...prev.completed],
       };
     });
@@ -226,18 +198,25 @@ export default function Transact() {
         {transaction.status === "Pending" && (
           <>
             <Text style={styles.description}>{transaction.description}</Text>
-            <View style={styles.buttonContainer}>
+            <View style={styles.buttonContainer}> 
               <TouchableOpacity
-                style={styles.primaryButton}
+                style={styles.acceptButton}
+                onPress={() => acceptTransaction(transaction.id)}
+              >
+                <Text style={styles.acceptButtonText}>Accept</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.messageButton}
                 onPress={() => {
                   setMessageTarget(transaction.provider);
                   setShowMessages(true);
                 }}
               >
-                <Text style={styles.buttonText}>Send Message</Text>
+                <Text style={styles.messageButtonText}>Message</Text>
               </TouchableOpacity>
+
               <TouchableOpacity
-                style={styles.cancelButton}
+                style={styles.cancelButton} // Use the new bordered style
                 onPress={() => cancelTransaction(transaction.id)}
               >
                 <Text style={styles.cancelButtonText}>Cancel</Text>
@@ -246,17 +225,28 @@ export default function Transact() {
           </>
         )}
 
-        {transaction.status === "In progress" && (
+        {transaction.status === "In Progress" && (
           <>
             <Text style={styles.progressLabel}>Progress</Text>
             {renderProgressBar(transaction.progress)}
             <Text style={styles.progressText}>{transaction.progress}%</Text>
-            <TouchableOpacity
-              style={styles.completeButton}
-              onPress={() => promptCompleteRating(transaction.id)}
-            >
-              <Text style={styles.completeButtonText}>✓ Mark as Complete</Text>
-            </TouchableOpacity>
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={styles.messageButton}
+                onPress={() => {
+                  setMessageTarget(transaction.provider);
+                  setShowMessages(true);
+                }}
+              >
+                <Text style={styles.messageButtonText}>Message</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.completeButton}
+                onPress={() => promptCompleteRating(transaction.id)}
+              >
+                <Text style={styles.completeButtonText}>✓ Mark as Complete</Text>
+              </TouchableOpacity>
+            </View>
           </>
         )}
 
@@ -267,21 +257,28 @@ export default function Transact() {
             </Text>
             <Text style={styles.ratingLabel}>Rating:</Text>
             {renderStars(transaction.rating)}
+            {transaction.review && (
+              <View style={styles.reviewContainer}>
+                <Text style={styles.reviewLabel}>Your Review:</Text>
+                <Text style={styles.reviewText}>{transaction.review}</Text>
+              </View>
+            )}
+
           </>
         )}
       </View>
     );
   };
 
-  return (
-    <View style={styles.container}>
+  return ( // Wrap the entire screen content in SafeAreaView
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Transactions</Text>
       </View>
 
       <View style={styles.tabContainer}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === "pending" && styles.activeTab]}
+          style={[styles.tab, activeTab === "pending" && styles.activeTab]} // Corrected activeTab check
           onPress={() => setActiveTab("pending")}
         >
           <Text
@@ -291,7 +288,7 @@ export default function Transact() {
             ]}
           >
             Pending
-          </Text>
+          </Text> 
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tab, activeTab === "inProgress" && styles.activeTab]}
@@ -304,7 +301,7 @@ export default function Transact() {
             ]}
           >
             In progress
-          </Text>
+          </Text> 
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tab, activeTab === "completed" && styles.activeTab]}
@@ -317,14 +314,12 @@ export default function Transact() {
             ]}
           >
             Complete
-          </Text>
+          </Text> 
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.cardsContainer}>
-        {transactionsState[
-          activeTab === "inProgress" ? "inProgress" : activeTab
-        ].map((transaction) => renderCard(transaction))}
+      <ScrollView style={styles.cardsContainer}> 
+        {transactionsState[activeTab].map((transaction) => renderCard(transaction))}
       </ScrollView>
 
       {showMessages && (
@@ -343,6 +338,16 @@ export default function Transact() {
         <View style={styles.ratingOverlay}>
           <View style={styles.ratingModal}>
             <Text style={styles.ratingTitle}>Rate this transaction</Text>
+
+            <TextInput
+              style={styles.reviewInput}
+              placeholder="Add a review (optional)"
+              placeholderTextColor={colors.textSecondary}
+              multiline
+              numberOfLines={4}
+              value={ratingPopup.review}
+              onChangeText={(text) => setRatingPopup((p) => ({ ...p, review: text }))}
+            />
 
             <View style={styles.ratingStarsRow}>
               {[1, 2, 3, 4, 5].map((i) => (
@@ -389,6 +394,6 @@ export default function Transact() {
           </View>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
