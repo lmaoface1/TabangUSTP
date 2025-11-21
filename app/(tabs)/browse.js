@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
   View,
   Text,
@@ -9,7 +8,8 @@ import {
   Image,
   ScrollView,
   Modal,
-  Keyboard, 
+  Keyboard,
+  SafeAreaView,
 } from "react-native";
 import { useRouter } from "expo-router"; 
 
@@ -23,7 +23,7 @@ const Browse = () => {
   const [searchQuery, setSearchQuery] = useState(""); 
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
-
+  
   
   const [tempSelectedCategories, setTempSelectedCategories] = useState([]); 
   const [tempMinRating, setTempMinRating] = useState(null);

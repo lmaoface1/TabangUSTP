@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, FlatList, TouchableOpacity, Image, StyleSheet } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, Image, StyleSheet, SafeAreaView } from "react-native";
 import { useLocalSearchParams, Stack } from "expo-router";
 import { requests } from "./requestsData";
 import { offers } from "./offersData";
