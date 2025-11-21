@@ -277,12 +277,6 @@ const allProviders = useMemo(() => {
         <View style={browseStyles.headerWrapper}>
           <View style={browseStyles.header}>
             <Text style={browseStyles.headerTitle}>Browse</Text>
-            <TouchableOpacity 
-              style={browseStyles.addButton}
-              onPress={() => router.push('/createpost/offer')}
-            >
-              <Text style={browseStyles.addButtonText}>+</Text>
-            </TouchableOpacity>
           </View>
 
           {/* Search Bar */}

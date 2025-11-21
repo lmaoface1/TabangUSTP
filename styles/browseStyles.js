@@ -39,20 +39,6 @@ const browseStyles = StyleSheet.create({
     fontWeight: "700",
     color: "#ffffff",
   },
-  addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#FFC107",
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  addButtonText: {
-    color: "#19191D",
-    fontSize: 28,
-    fontWeight: '400',
-    lineHeight: 30,
-  },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
