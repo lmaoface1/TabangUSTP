@@ -271,51 +271,44 @@ export default function Transact() {
   };
 
   return ( // Wrap the entire screen content in SafeAreaView
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Transactions</Text>
-      </View>
+    <SafeAreaView style={styles.container}> 
+      <View style={styles.headerWrapper}>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Transactions</Text>
+        </View>
 
-      <View style={styles.tabContainer}>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === "pending" && styles.activeTab]} // Corrected activeTab check
-          onPress={() => setActiveTab("pending")}
-        >
-          <Text
-            style={[
-              styles.tabText,
-              activeTab === "pending" && styles.activeTabText,
-            ]}
+        <View style={styles.tabContainer}>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === "pending" && styles.activeTab]}
+            onPress={() => setActiveTab("pending")}
           >
-            Pending
-          </Text> 
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === "inProgress" && styles.activeTab]}
-          onPress={() => setActiveTab("inProgress")}
-        >
-          <Text
-            style={[
-              styles.tabText,
-              activeTab === "inProgress" && styles.activeTabText,
-            ]}
+            <Text
+              style={[styles.tabText, activeTab === "pending" && styles.activeTabText]}
+            >
+              Pending
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === "inProgress" && styles.activeTab]}
+            onPress={() => setActiveTab("inProgress")}
           >
-            In progress
-          </Text> 
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === "completed" && styles.activeTab]}
-          onPress={() => setActiveTab("completed")}
-        >
-          <Text
-            style={[
-              styles.tabText,
-              activeTab === "completed" && styles.activeTabText,
-            ]}
+            <Text
+              style={[styles.tabText, activeTab === "inProgress" && styles.activeTabText]}
+            >
+              In progress
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === "completed" && styles.activeTab]}
+            onPress={() => setActiveTab("completed")}
           >
-            Complete
-          </Text> 
-        </TouchableOpacity>
+            <Text
+              style={[styles.tabText, activeTab === "completed" && styles.activeTabText]}
+            >
+              Complete
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView style={styles.cardsContainer}> 

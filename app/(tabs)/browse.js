@@ -18,23 +18,27 @@ import browseStyles from "../../styles/browseStyles";
 import { getRequests } from "../../services/requestService";
 import { getOffers } from "../../services/offerService";
 import Messages from "../../components/messages.js";
+import UserProfileOverlay from "../../components/UserProfileOverlay.js";
 
 const Browse = () => {
   const [activeTab, setActiveTab] = useState("Requests");
   const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState("");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState(null);
 
   // Messaging states
   const [showMessages, setShowMessages] = useState(false);
   const [messageTarget, setMessageTarget] = useState(null);
+
+  // Profile Overlay states
+  const [profileOverlayVisible, setProfileOverlayVisible] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
   // Data states
   const [requests, setRequests] = useState([]);
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Filter states
   const [tempSelectedCategories, setTempSelectedCategories] = useState([]);
@@ -80,6 +84,7 @@ const Browse = () => {
           avatar: req.profiles?.avatar_url || 'https://i.pravatar.cc/200',
           rating: req.profiles?.rating || 0,
           category: req.category,
+          profileData: req.profiles, // Pass the full profile object
         }));
         setRequests(transformedRequests);
       }
@@ -94,6 +99,7 @@ const Browse = () => {
           avatar: offer.profiles?.avatar_url || 'https://i.pravatar.cc/200',
           rating: offer.profiles?.rating || 0,
           category: offer.category,
+          profileData: offer.profiles, // Pass the full profile object
         }));
         setOffers(transformedOffers);
       }
@@ -142,28 +148,16 @@ const allProviders = useMemo(() => {
 
 
   const filteredData = useMemo(() => {
-    const data = activeTab === "Requests" ? requests : offers;
-
-    const usingApplied = Boolean(
-      appliedFilters &&
-        ((appliedFilters.categories && appliedFilters.categories.length > 0) ||
-          appliedFilters.minRating ||
-          (appliedFilters.providers && appliedFilters.providers.length > 0) ||
-          appliedFilters.priceMin !== 1 ||
-          appliedFilters.priceMax !== 20)
-    );
-
-    if (!usingApplied) {
-      if (!selectedCategory || selectedCategory === "All") return data;
-      return data.filter((item) => item.category === selectedCategory);
-    }
+    const data = activeTab === "Requests" ? requests : offers; // Start with data based on active tab
 
     return data.filter((item) => {
+      // Apply category filter
       const categoryMatch =
         appliedFilters.categories.length === 0 ||
         appliedFilters.categories.includes("All") ||
         appliedFilters.categories.includes(item.category);
 
+      // Apply rating filter
       const itemRating = item.rating || 0;
       const ratingMatch =
         !appliedFilters.minRating || itemRating >= appliedFilters.minRating;
@@ -172,6 +166,7 @@ const allProviders = useMemo(() => {
         appliedFilters.providers.length === 0 ||
         appliedFilters.providers.includes(item.name);
 
+      // Apply price (credits) filter
       const itemPrice = item.credits || 0;
       const priceMatch =
         itemPrice >= appliedFilters.priceMin &&
@@ -179,12 +174,27 @@ const allProviders = useMemo(() => {
 
       return categoryMatch && ratingMatch && providerMatch && priceMatch;
     });
-  }, [activeTab, selectedCategory, appliedFilters, requests, offers]);
+  }, [activeTab, appliedFilters, requests, offers]);
 
-  const renderRequestCard = ({ item }) => (
+  const renderItemCard = ({ item }) => (
     <TouchableOpacity style={browseStyles.card}>
       <View style={browseStyles.cardContent}>
-        <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
+        <TouchableOpacity
+          onPress={() => {
+            // Use the full profile data passed with the item
+            const userForOverlay = {
+              name: item.name,
+              avatar: item.avatar,
+              rating: item.rating,
+              bio: item.profileData?.bio,
+              banner_url: item.profileData?.banner_url,
+            };
+            setSelectedUser(userForOverlay);
+            setProfileOverlayVisible(true);
+          }}
+        >
+          <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
+        </TouchableOpacity>
         <View style={browseStyles.cardInfo}>
           <View style={browseStyles.cardHeader}>
             <View style={browseStyles.titleContainer}>
@@ -346,8 +356,8 @@ const allProviders = useMemo(() => {
         <View style={browseStyles.cardsWrapper}>
           {filteredData.length > 0 ? (
             <FlatList
-              data={filteredData}
-              renderItem={renderRequestCard}
+              data={filteredData} // Use the filtered data
+              renderItem={renderItemCard} // Use the renamed render function
               keyExtractor={(item) => item.id.toString()}
               scrollEnabled={false}
               contentContainerStyle={browseStyles.flatListContent}
@@ -469,16 +479,16 @@ const allProviders = useMemo(() => {
                         keyboardType="number-pad"
                         value={String(tempPriceMin)}
                         onChangeText={(val) => {
-                          let n = parseInt(val, 10);
-                          if (isNaN(n)) n = 1;
-                          if (n < 1) n = 1;
-                          if (n > 5) n = 5;
+                          let n = parseInt(val, 10) || 1; // Default to 1 if NaN
+                          n = Math.max(1, Math.min(n, 20)); // Ensure between 1 and 20
                           setTempPriceMin(n);
                         }}
+                        maxLength={2} // Max 2 digits for 1-20
                       />
 
                       <Text style={browseStyles.inputLabel}>Max (1–5)</Text>
                       <TextInput
+                        // Assuming max credits is 20 based on initial state
                         style={browseStyles.inputBox}
                         keyboardType="number-pad"
                         value={String(tempPriceMax)}
@@ -486,9 +496,10 @@ const allProviders = useMemo(() => {
                           let n = parseInt(val, 10);
                           if (isNaN(n)) n = 1;
                           if (n < 1) n = 1;
-                          if (n > 5) n = 5;
+                          if (n > 20) n = 20; // Assuming max credits is 20
                           setTempPriceMax(n);
                         }}
+                        maxLength={2}
                       />
                     </View>
                   )}
@@ -515,6 +526,13 @@ const allProviders = useMemo(() => {
             initialUser={messageTarget}
           />
         )}
+
+        {/* User Profile Overlay */}
+        <UserProfileOverlay
+          visible={profileOverlayVisible}
+          onClose={() => setProfileOverlayVisible(false)}
+          user={selectedUser}
+        />
       </ScrollView>
     </SafeAreaView>
   );

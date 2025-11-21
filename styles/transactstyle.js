@@ -37,29 +37,46 @@ export function getColors(scheme) {
 export function createTransactStyles(colors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-
-    header: {
-      paddingHorizontal: 20,
-      paddingTop: 36,
-      paddingBottom: 14,
-      backgroundColor: colors.card,
+    
+    headerWrapper: {
+      backgroundColor: "#2a2a2a",
+      borderBottomLeftRadius: 18,
+      borderBottomRightRadius: 18,
+      marginBottom: 12,
+      elevation: 3,
+      shadowColor: "#0051ff",
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.4,
+      shadowRadius: 6,
     },
 
-    headerTitle: { fontSize: 32, fontWeight: "700", color: colors.headerText },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingHorizontal: 24,
+      paddingVertical: 16,
+      backgroundColor: "transparent",
+    },
+
+    headerTitle: { fontSize: 32, fontWeight: "700", color: "#ffffff" },
 
     tabContainer: {
       flexDirection: "row",
-      paddingHorizontal: 20,
-      paddingVertical: 12,
+      paddingHorizontal: 24,
+      marginBottom: 16,
+      gap: 10,
+      backgroundColor: "#2a2a2a",
+      alignItems: "center",
       justifyContent: "center",
-      gap: 12,
-      backgroundColor: colors.card,
+      paddingBottom: 10,
+      paddingTop: 10,
     },
     tab: {
       paddingHorizontal: 14,
       paddingVertical: 8,
       borderRadius: 18,
-      backgroundColor: colors.border,
+      backgroundColor: "transparent",
     },
     activeTab: { backgroundColor: colors.accent },
     tabText: { fontSize: 13, color: colors.muted, fontWeight: "600" },
