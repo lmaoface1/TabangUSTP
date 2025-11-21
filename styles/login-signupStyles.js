@@ -111,14 +111,14 @@ const authStyles = StyleSheet.create({
     fontSize: 15,
     color: "#ffffffff",
     marginRight: 5,
-    marginBottom: 40,
+    marginBottom: 10,
   },
   signupLink: {
     fontSize: 15,
     color: "#0352fcff",
     fontWeight: "700",
     textDecorationLine: "underline",
-    marginBottom: 40,
+    marginBottom: 10,
   },
 });
 

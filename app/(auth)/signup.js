@@ -13,7 +13,6 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
-import { supabase } from "../../lib/supabase";
 import authStyles from "../../styles/login-signupStyles";
 
 export default function SignUp() {
@@ -21,7 +20,8 @@ export default function SignUp() {
   const { signUp } = useAuth();
   const [loading, setLoading] = useState(false);
 
-  // Form fields
+  const [step, setStep] = useState(1);
+
   const [formData, setFormData] = useState({
     schoolId: "",
     firstName: "",
@@ -34,43 +34,42 @@ export default function SignUp() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const validateForm = () => {
-    const { schoolId, firstName, lastName, password, confirmPassword } =
-      formData;
+  const handleNext = () => {
+    const { schoolId, firstName, lastName } = formData;
 
-    if (!schoolId || !firstName || !lastName || !password || !confirmPassword) {
+    if (!schoolId || !firstName || !lastName) {
       Alert.alert("Error", "Please fill in all fields");
-      return false;
+      return;
     }
-
     if (firstName.trim().length < 2) {
       Alert.alert("Error", "First name must be at least 2 characters");
-      return false;
+      return;
     }
-
     if (lastName.trim().length < 2) {
       Alert.alert("Error", "Last name must be at least 2 characters");
-      return false;
+      return;
     }
 
-    if (password.length < 6) {
-      Alert.alert("Error", "Password must be at least 6 characters");
-      return false;
-    }
-
-    if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match");
-      return false;
-    }
-
-    return true;
+    setStep(2);
   };
 
   const handleSignUp = async () => {
-    if (!validateForm()) return;
+    const { password, confirmPassword } = formData;
+
+    if (!password || !confirmPassword) {
+      Alert.alert("Error", "Please fill in all password fields");
+      return;
+    }
+    if (password.length < 6) {
+      Alert.alert("Error", "Password must be at least 6 characters");
+      return;
+    }
+    if (password !== confirmPassword) {
+      Alert.alert("Error", "Passwords do not match");
+      return;
+    }
 
     const authEmail = `${formData.schoolId}@ustp.edu.ph`;
-
     setLoading(true);
 
     const { error } = await signUp(authEmail, formData.password, {
@@ -87,36 +86,32 @@ export default function SignUp() {
       Alert.alert(
         "Success",
         "Account created successfully! You can now log in.",
-        [
-          {
-            text: "OK",
-            onPress: () => router.replace("/(auth)/login"),
-          },
-        ]
+        [{ text: "OK", onPress: () => router.replace("/(auth)/login") }]
       );
     }
   };
 
   return (
     <SafeAreaView style={authStyles.container}>
-      <KeyboardAvoidingView
+      {/* <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
-      >
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={authStyles.logoArea}>
-            <View style={authStyles.logoCircle} />
-            <Text style={authStyles.appName}>Tabang USTP</Text>
-            <Text style={authStyles.tagline}>Create Your Account</Text>
-          </View>
+      > */}
+      <View style={authStyles.logoArea}>
+        <View style={authStyles.logoCircle} />
+        <Text style={authStyles.appName}>Tabang USTP</Text>
+        <Text style={authStyles.tagline}>Create Your Account</Text>
+      </View>
 
-          <View style={authStyles.formCard}>
-            <Text style={authStyles.welcomeText}>Sign Up</Text>
+      <View style={authStyles.formCard}>
+        {/* Header Text */}
+        <Text style={[authStyles.welcomeText, { marginBottom: 10 }]}>
+          {step === 1 ? "Personal Details" : "Set Password"}
+        </Text>
 
-            {/* School ID */}
+        {/*Step 1 Personal Info*/}
+        {step === 1 && (
+          <>
             <Text style={authStyles.inputLabel}>School ID Number</Text>
             <TextInput
               style={authStyles.input}
@@ -124,11 +119,9 @@ export default function SignUp() {
               placeholderTextColor="#A9A9A9"
               value={formData.schoolId}
               onChangeText={(value) => handleInputChange("schoolId", value)}
-              editable={!loading}
               autoCapitalize="none"
             />
 
-            {/* First Name */}
             <Text style={authStyles.inputLabel}>First Name</Text>
             <TextInput
               style={authStyles.input}
@@ -136,11 +129,9 @@ export default function SignUp() {
               placeholderTextColor="#A9A9A9"
               value={formData.firstName}
               onChangeText={(value) => handleInputChange("firstName", value)}
-              editable={!loading}
               autoCapitalize="words"
             />
 
-            {/* Last Name */}
             <Text style={authStyles.inputLabel}>Last Name</Text>
             <TextInput
               style={authStyles.input}
@@ -148,11 +139,22 @@ export default function SignUp() {
               placeholderTextColor="#A9A9A9"
               value={formData.lastName}
               onChangeText={(value) => handleInputChange("lastName", value)}
-              editable={!loading}
               autoCapitalize="words"
             />
 
-            {/* Password */}
+            <TouchableOpacity
+              style={[authStyles.loginButton, { marginTop: 25 }]}
+              onPress={handleNext}
+              activeOpacity={0.8}
+            >
+              <Text style={authStyles.loginButtonText}>Next →</Text>
+            </TouchableOpacity>
+          </>
+        )}
+
+        {/*Step 2 for Passwords*/}
+        {step === 2 && (
+          <>
             <Text style={authStyles.inputLabel}>Password</Text>
             <TextInput
               style={authStyles.input}
@@ -164,7 +166,6 @@ export default function SignUp() {
               editable={!loading}
             />
 
-            {/* Confirm Password */}
             <Text style={authStyles.inputLabel}>Confirm Password</Text>
             <TextInput
               style={authStyles.input}
@@ -178,7 +179,17 @@ export default function SignUp() {
               editable={!loading}
             />
 
-            {/* Sign Up Button */}
+            {/* Back Button */}
+            <TouchableOpacity
+              onPress={() => setStep(1)}
+              disabled={loading}
+              style={{ alignSelf: "flex-start", marginTop: 15 }}
+            >
+              <Text style={{ color: "#FFC107", fontWeight: "600" }}>
+                ← Back to details
+              </Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               style={[
                 authStyles.loginButton,
@@ -192,22 +203,21 @@ export default function SignUp() {
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={authStyles.loginButtonText}>Sign Up →</Text>
+                <Text style={authStyles.loginButtonText}>Sign Up</Text>
               )}
             </TouchableOpacity>
-          </View>
+          </>
+        )}
+      </View>
 
-          {/* Go To Login */}
-          <View style={authStyles.signupContainer}>
-            <Text style={authStyles.signupPrompt}>
-              Already have an account?
-            </Text>
-            <TouchableOpacity onPress={() => router.back()} disabled={loading}>
-              <Text style={authStyles.signupLink}>Log in</Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      {/* Go Back to Login */}
+      <View style={authStyles.signupContainer}>
+        <Text style={authStyles.signupPrompt}>Already have an account?</Text>
+        <TouchableOpacity onPress={() => router.back()} disabled={loading}>
+          <Text style={authStyles.signupLink}>Log in</Text>
+        </TouchableOpacity>
+      </View>
+      {/* </KeyboardAvoidingView> */}
     </SafeAreaView>
   );
 }
