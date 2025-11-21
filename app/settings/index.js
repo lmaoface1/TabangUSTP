@@ -11,7 +11,7 @@ export default function SettingsScreen() {
     {
       id: "1",
       label: "Account Settings",
-      action: () => console.log("Account"),
+      action: () => router.push("/settings/accountsettings"),
     },
     {
       id: "2",
@@ -21,12 +21,15 @@ export default function SettingsScreen() {
     {
       id: "3",
       label: "Privacy & Security",
-      action: () => console.log("Privacy"),
+      action: () => router.push("/settings/privacysecurity"),
     },
-    { id: "4", label: "Display", action: () => console.log("Display") },
-    { id: "5", label: "Help & Support", action: () => console.log("Help") },
-    { id: "6", label: "About", action: () => console.log("About") },
-    { id: "7", label: "Logout", action: () => router.replace("/login") },
+    {
+      id: "4",
+      label: "Help & Support",
+      action: () => router.push("/settings/helpsupport"),
+    },
+    { id: "5", label: "About", action: () => router.push("/settings/about") },
+    { id: "6", label: "Logout", action: () => router.replace("/login") },
   ];
 
   const renderItem = ({ item }) => (
