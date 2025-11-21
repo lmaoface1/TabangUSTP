@@ -72,10 +72,9 @@ export const getUserSkills = async (userId = null) => {
     let targetUserId = userId;
 
     if (!targetUserId) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) throw new Error("No user logged in");
+      const { data } = await supabase.auth.getUser();
+      const user = data?.user;
+      if (!user) throw new Error("No user is currently logged in.");
       targetUserId = user.id;
     }
 

@@ -9,6 +9,17 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="appointments"
+          options={{
+            headerTitle: "Appointments",
+            headerStyle: { backgroundColor: "#121212" },
+            headerTintColor: "#FFD700",
+            headerTitleStyle: {
+              color: "#FFFFFF",
+            },
+          }}
+        />
 
         <Stack.Screen
           name="createpost/offer"

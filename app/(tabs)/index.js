@@ -64,6 +64,10 @@ const Home = () => {
     loadHomeData();
   };
 
+  const openAppointments = () => {
+    router.push("/appointments");
+  };
+
   const openPostRequest = () => {
     router.push("/createpost/request");
   };
@@ -200,7 +204,10 @@ const Home = () => {
             <Text style={styles.bodySublabel}>Quick Actions</Text>
           </View>
           <View style={styles.quickActionsContainer}>
-            <TouchableOpacity style={styles.actionCard}>
+            <TouchableOpacity
+              style={styles.actionCard}
+              onPress={openAppointments}
+            >
               <View style={[styles.actionIconContainer, styles.iconBlue]}>
                 <Text style={styles.actionIcon}>📋</Text>
               </View>

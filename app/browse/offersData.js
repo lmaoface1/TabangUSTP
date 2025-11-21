@@ -1,4 +1,3 @@
-
 const offersList = [
   {
     id: 1,
