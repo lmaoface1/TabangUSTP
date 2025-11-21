@@ -3,10 +3,20 @@ import { StyleSheet } from "react-native";
 const browseStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#19191D", // dark background like index body
+    backgroundColor: "#19191D",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 10,
+    color: '#A9A9A9',
+    fontSize: 14,
   },
   headerWrapper: {
-    backgroundColor: "#2a2a2a", // changed to a darker shade
+    backgroundColor: "#2a2a2a",
     borderBottomLeftRadius: 18,
     borderBottomRightRadius: 18,
     marginBottom: 12,
@@ -28,6 +38,20 @@ const browseStyles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "700",
     color: "#ffffff",
+  },
+  addButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#FFC107",
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  addButtonText: {
+    color: "#19191D",
+    fontSize: 28,
+    fontWeight: '400',
+    lineHeight: 30,
   },
   searchContainer: {
     flexDirection: "row",
@@ -56,6 +80,14 @@ const browseStyles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     color: "#ffffff",
+    height: 40,
+  },
+  filterButton: {
+    padding: 8,
+  },
+  filterIcon: {
+    fontSize: 18,
+    color: "#FFC107",
   },
   tabsContainer: {
     flexDirection: "row",
@@ -84,7 +116,7 @@ const browseStyles = StyleSheet.create({
     color: "#FFC107",
   },
   activeTabText: {
-    color: "#ffffff",
+    color: "#19191D",
   },
   filterTab: {
     flexDirection: "row",
@@ -147,34 +179,104 @@ const browseStyles = StyleSheet.create({
   },
   titleContainer: {
     flex: 1,
+    marginRight: 8,
   },
   cardTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#cccccc",
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#ffffff",
     marginBottom: 4,
   },
   cardName: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#A9A9A9",
   },
-  creditsBadge: {
-    backgroundColor: "#FFC107",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
+  categoryBadge: {
+    backgroundColor: "transparent",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#A9A9A9",
   },
-  creditsText: {
-    fontSize: 12,
+  categoryText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#A9A9A9",
+  },
+  cardDescription: {
+    fontSize: 13,
+    color: "#A9A9A9",
+    lineHeight: 18,
+    marginBottom: 10,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
+  },
+  ratingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  ratingStar: {
+    fontSize: 14,
+    color: "#FFC107",
+    marginRight: 4,
+  },
+  ratingText: {
+    fontSize: 13,
     fontWeight: "600",
     color: "#ffffff",
   },
-  cardDescription: {
-    fontSize: 14,
-    color: "#aaaaaa",
-    lineHeight: 20,
+  creditsBadge: {
+    backgroundColor: "rgba(255, 193, 7, 0.15)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#FFC107",
   },
+  creditsText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#FFC107",
+  },
+  messageButton: {
+    backgroundColor: "#FFC107",
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    marginLeft: "auto",
+  },
+  messageButtonText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#19191D",
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 60,
+  },
+  emptyIcon: {
+    fontSize: 48,
+    marginBottom: 16,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#ffffff',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#A9A9A9',
+  },
+
   // Modal Styles
   modalOverlay: {
     flex: 1,
@@ -194,12 +296,35 @@ const browseStyles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 8,
   },
+  filterModalContent: {
+    backgroundColor: "#2a2a2a",
+    borderRadius: 16,
+    width: "85%",
+    maxHeight: "75%",
+    padding: 20,
+    elevation: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#3a3a3a',
+  },
   modalTitle: {
     fontSize: 20,
     fontWeight: "700",
     color: "#ffffff",
-    marginBottom: 16,
-    textAlign: "center",
+  },
+  modalClose: {
+    fontSize: 24,
+    color: '#A9A9A9',
   },
   modalOption: {
     paddingVertical: 14,
@@ -221,25 +346,8 @@ const browseStyles = StyleSheet.create({
     textAlign: "center",
   },
   modalOptionTextSelected: {
-    color: "#ffffff",
+    color: "#19191D",
   },
-    /* ============================
-     NEW FILTER MODAL STYLES BELOW
-     ============================ */
-
-  filterModalContent: {
-    backgroundColor: "#2a2a2a",
-    borderRadius: 16,
-    width: "85%",
-    maxHeight: "75%",
-    padding: 20,
-    elevation: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-  },
-
   sectionWrapper: {
     marginBottom: 16,
     backgroundColor: "#1c1c1e",
@@ -247,36 +355,31 @@ const browseStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#333",
   },
-
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     padding: 14,
   },
-
   sectionTitle: {
-    color: "#ffffff",
-    fontSize: 16,
+    color: "#FFC107",
+    fontSize: 14,
     fontWeight: "700",
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
-
   sectionArrow: {
     color: "#FFC107",
     fontSize: 14,
   },
-
   sectionContent: {
     paddingHorizontal: 14,
     paddingBottom: 14,
   },
-
-  /* --- CHECKBOXES --- */
   checkboxRow: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 8,
   },
-
   checkbox: {
     width: 18,
     height: 18,
@@ -284,43 +387,36 @@ const browseStyles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#FFC107",
     marginRight: 10,
+    backgroundColor: 'transparent',
   },
-
   checkboxSelected: {
     backgroundColor: "#FFC107",
   },
-
   checkboxLabel: {
     color: "#ffffff",
     fontSize: 15,
   },
-
-  /* --- RATING OPTIONS --- */
   ratingRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 8,
   },
-
   ratingOption: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "#FFC107",
+    backgroundColor: 'transparent',
   },
-
   ratingOptionSelected: {
     backgroundColor: "#FFC107",
   },
-
-  ratingText: {
+  ratingOptionText: {
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "600",
   },
-
-  /* --- PROVIDER ROW --- */
   providerRow: {
     paddingVertical: 10,
     paddingHorizontal: 6,
@@ -332,25 +428,20 @@ const browseStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
-
   providerSelected: {
     borderColor: "#FFC107",
     backgroundColor: "rgba(255,193,7,0.1)",
   },
-
   providerName: {
     color: "#ffffff",
     fontSize: 15,
     fontWeight: "600",
   },
-
   providerRating: {
     color: "#FFC107",
     fontSize: 14,
     fontWeight: "700",
   },
-
-  /* --- PRICE RANGE --- */
   priceLabel: {
     color: "#ffffff",
     marginTop: 10,
@@ -358,36 +449,36 @@ const browseStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
-
-  /* --- APPLY BUTTON --- */
+  inputLabel: {
+    color: "#A9A9A9",
+    marginBottom: 6,
+    marginTop: 8,
+    fontSize: 13,
+  },
+  inputBox: {
+    borderWidth: 1,
+    borderColor: "#3a3a3a",
+    backgroundColor: "#1c1c1e",
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 10,
+    color: "#ffffff",
+    fontSize: 15,
+  },
   applyButton: {
     marginTop: 18,
     backgroundColor: "#FFC107",
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderRadius: 14,
     alignItems: "center",
   },
-
   applyButtonText: {
-    color: "#000000",
+    color: "#19191D",
     fontSize: 16,
     fontWeight: "700",
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
-
-  inputBox: {
-    borderWidth: 1,
-    borderColor: "#666",
-    padding: 8,
-    borderRadius: 8,
-    marginBottom: 10,
-    color: "white",
-  },
-  inputLabel: {
-    color: "#ccc",
-    marginBottom: 4,
-    fontSize: 14,
-  },
-
 });
 
 export default browseStyles;

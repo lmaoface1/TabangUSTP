@@ -90,7 +90,43 @@ const requestStyles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
     color: "#19191D",
-  },
+  },previewContainer: {
+  marginTop: 10,
+  marginBottom: 20,
+},
+
+previewLabel: {
+  fontSize: 14,
+  fontWeight: '600',
+  color: '#FFC107',
+  marginBottom: 10,
+  textTransform: 'uppercase',
+  letterSpacing: 0.5,
+},
+
+previewCard: {
+  backgroundColor: '#F9F9F9',
+  borderRadius: 12,
+  padding: 16,
+  borderWidth: 1,
+  borderColor: '#E0E0E0',
+},
+
+previewTitle: {
+  fontSize: 18,
+  fontWeight: 'bold',
+  color: '#19191D',
+  marginBottom: 8,
+},
+
+previewSubtitle: {
+  fontSize: 14,
+  color: '#666',
+},
+
+submitButtonDisabled: {
+  opacity: 0.5,
+},
 });
 
 export default requestStyles;

@@ -1,0 +1,122 @@
+import { supabase } from '../lib/supabase';
+
+// Get all requests with user profile info
+export const getRequests = async () => {
+  try {
+    const { data, error } = await supabase
+      .from('requests')
+      .select(`
+        *,
+        profiles:user_id (
+          id,
+          full_name,
+          avatar_url,
+          rating
+        )
+      `)
+      .eq('status', 'active')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error fetching requests:', error);
+    return { data: null, error };
+  }
+};
+
+// Create a new request
+export const createRequest = async (requestData) => {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('No user logged in');
+
+    const { data, error } = await supabase
+      .from('requests')
+      .insert([
+        {
+          user_id: user.id,
+          title: requestData.title,
+          description: requestData.description,
+          time_needed: requestData.timeNeeded,
+          category: requestData.category,
+          credits: calculateCredits(requestData.timeNeeded),
+          status: 'active'
+        }
+      ])
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error creating request:', error);
+    return { data: null, error };
+  }
+};
+
+// Get user's own requests
+export const getUserRequests = async () => {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('No user logged in');
+
+    const { data, error } = await supabase
+      .from('requests')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error fetching user requests:', error);
+    return { data: null, error };
+  }
+};
+
+// Update request
+export const updateRequest = async (requestId, updates) => {
+  try {
+    const { data, error } = await supabase
+      .from('requests')
+      .update({ ...updates, updated_at: new Date() })
+      .eq('id', requestId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error updating request:', error);
+    return { data: null, error };
+  }
+};
+
+// Delete request
+export const deleteRequest = async (requestId) => {
+  try {
+    const { error } = await supabase
+      .from('requests')
+      .delete()
+      .eq('id', requestId);
+
+    if (error) throw error;
+    return { error: null };
+  } catch (error) {
+    console.error('Error deleting request:', error);
+    return { error };
+  }
+};
+
+// Helper function to calculate credits
+function calculateCredits(timeNeeded) {
+  const timeMap = {
+    '1 hour': 1,
+    '2 hours': 2,
+    '3 hours': 3,
+    '4 hours': 4,
+    '5+ hours': 5,
+  };
+  return timeMap[timeNeeded] || 2;
+}

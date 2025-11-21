@@ -7,17 +7,73 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
-  Switch,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
+import { useRouter } from "expo-router";
 import offerStyles from "../../styles/offerStyles";
+import { createOffer } from "../../services/offerService";
 
-export default function offer() {
+export default function Offer() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [skillTitle, setSkillTitle] = useState("");
   const [description, setDescription] = useState("");
   const [timeAvailable, setTimeAvailable] = useState("1 hour");
   const [category, setCategory] = useState("Creative");
-  const [availableNow, setAvailableNow] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!skillTitle.trim() || !description.trim()) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
+
+    setLoading(true);
+
+    const { data, error } = await createOffer({
+      skillTitle: skillTitle.trim(),
+      description: description.trim(),
+      timeAvailable,
+      category,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      Alert.alert('Error', 'Failed to create offer. Please try again.');
+    } else {
+      Alert.alert(
+        'Success',
+        'Your offer has been posted!',
+        [
+          {
+            text: 'OK',
+            onPress: () => {
+              // Clear form
+              setSkillTitle('');
+              setDescription('');
+              setTimeAvailable('1 hour');
+              setCategory('Creative');
+              // Navigate to browse
+              router.push('/(tabs)/browse');
+            }
+          }
+        ]
+      );
+    }
+  };
+
+  const calculateCredits = (time) => {
+    const timeMap = {
+      '1 hour': 1,
+      '2 hours': 2,
+      '3 hours': 3,
+      '4 hours': 4,
+      '5+ hours': 5,
+    };
+    return timeMap[time] || 2;
+  };
 
   return (
     <SafeAreaView style={offerStyles.container}>
@@ -33,6 +89,7 @@ export default function offer() {
               placeholderTextColor="#A9A9A9"
               value={skillTitle}
               onChangeText={setSkillTitle}
+              editable={!loading}
             />
           </View>
 
@@ -48,6 +105,7 @@ export default function offer() {
               multiline
               numberOfLines={6}
               textAlignVertical="top"
+              editable={!loading}
             />
           </View>
 
@@ -60,6 +118,7 @@ export default function offer() {
                 onValueChange={(value) => setTimeAvailable(value)}
                 style={offerStyles.picker}
                 dropdownIconColor="#FFFFFF"
+                enabled={!loading}
               >
                 <Picker.Item label="1 hour" value="1 hour" />
                 <Picker.Item label="2 hours" value="2 hours" />
@@ -79,6 +138,7 @@ export default function offer() {
                 onValueChange={(value) => setCategory(value)}
                 style={offerStyles.picker}
                 dropdownIconColor="#FFFFFF"
+                enabled={!loading}
               >
                 <Picker.Item label="Creative" value="Creative" />
                 <Picker.Item label="Academic" value="Academic" />
@@ -89,21 +149,30 @@ export default function offer() {
             </View>
           </View>
 
-          {/* Available Now Toggle */}
-          <View style={offerStyles.toggleContainer}>
-            <Text style={offerStyles.toggleLabel}>Available Now</Text>
-            <Switch
-              value={availableNow}
-              onValueChange={setAvailableNow}
-              trackColor={{ false: "#3A3A3E", true: "#FFD966" }}
-              thumbColor={availableNow ? "#FFC107" : "#A9A9A9"}
-              ios_backgroundColor="#3A3A3E"
-            />
+          {/* Preview */}
+          <View style={offerStyles.previewContainer}>
+            <Text style={offerStyles.previewLabel}>Preview</Text>
+            <View style={offerStyles.previewCard}>
+              <Text style={offerStyles.previewTitle}>
+                {skillTitle || "Graphic Design"}
+              </Text>
+              <Text style={offerStyles.previewSubtitle}>
+                {category} • {timeAvailable} • {calculateCredits(timeAvailable)} credits
+              </Text>
+            </View>
           </View>
 
           {/* Post Offer Button */}
-          <TouchableOpacity style={offerStyles.submitButton}>
-            <Text style={offerStyles.submitButtonText}>Post Offer</Text>
+          <TouchableOpacity 
+            style={[offerStyles.submitButton, loading && offerStyles.submitButtonDisabled]}
+            onPress={handleSubmit}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#19191D" />
+            ) : (
+              <Text style={offerStyles.submitButtonText}>Post Offer</Text>
+            )}
           </TouchableOpacity>
         </View>
       </ScrollView>

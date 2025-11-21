@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   View,
@@ -9,26 +9,32 @@ import {
   Image,
   ScrollView,
   Modal,
-  Keyboard, 
+  Keyboard,
+  ActivityIndicator,
+  RefreshControl,
 } from "react-native";
-import { useRouter } from "expo-router"; 
-
+import { useRouter } from "expo-router";
 import browseStyles from "../../styles/browseStyles";
-import { requests } from "../browse/requestsData.js";
-import { offers } from "../browse/offersData.js";
+import { getRequests } from "../../services/requestService";
+import { getOffers } from "../../services/offerService";
 
 const Browse = () => {
   const [activeTab, setActiveTab] = useState("Requests");
-  const router = useRouter(); 
-  const [searchQuery, setSearchQuery] = useState(""); 
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  
-  const [tempSelectedCategories, setTempSelectedCategories] = useState([]); 
+  // Data states
+  const [requests, setRequests] = useState([]);
+  const [offers, setOffers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Filter states
+  const [tempSelectedCategories, setTempSelectedCategories] = useState([]);
   const [tempMinRating, setTempMinRating] = useState(null);
   const [tempSelectedProviders, setTempSelectedProviders] = useState([]);
-  
   const [tempPriceMin, setTempPriceMin] = useState(1);
   const [tempPriceMax, setTempPriceMax] = useState(20);
 
@@ -40,13 +46,64 @@ const Browse = () => {
     priceMax: 20,
   });
 
-  
   const [openSections, setOpenSections] = useState({
     categories: true,
     rating: true,
     provider: true,
     timeCost: true,
   });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const [requestsData, offersData] = await Promise.all([
+        getRequests(),
+        getOffers()
+      ]);
+
+      if (requestsData.data) {
+        // Transform data to match expected format
+        const transformedRequests = requestsData.data.map(req => ({
+          id: req.id,
+          title: req.title,
+          name: req.profiles?.full_name || 'Unknown User',
+          description: req.description,
+          credits: req.credits,
+          avatar: req.profiles?.avatar_url || 'https://i.pravatar.cc/200',
+          rating: req.profiles?.rating || 0,
+          category: req.category,
+        }));
+        setRequests(transformedRequests);
+      }
+
+      if (offersData.data) {
+        const transformedOffers = offersData.data.map(offer => ({
+          id: offer.id,
+          title: offer.skill_title,
+          name: offer.profiles?.full_name || 'Unknown User',
+          description: offer.description,
+          credits: offer.credits,
+          avatar: offer.profiles?.avatar_url || 'https://i.pravatar.cc/200',
+          rating: offer.profiles?.rating || 0,
+          category: offer.category,
+        }));
+        setOffers(transformedOffers);
+      }
+    } catch (error) {
+      console.error('Error loading data:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadData();
+  };
 
   const toggleSection = (key) => {
     setOpenSections((prev) => ({
@@ -55,22 +112,20 @@ const Browse = () => {
     }));
   };
 
-  
   const allCategories = useMemo(() => {
     const categories = new Set();
-    requests.forEach((req) => categories.add(req.title));
-    offers.forEach((offer) => categories.add(offer.title));
+    requests.forEach((req) => categories.add(req.category));
+    offers.forEach((offer) => categories.add(offer.category));
     return ["All", ...Array.from(categories)];
-  }, []);
+  }, [requests, offers]);
 
-  const allProviders = useMemo(() => {
-    const p = new Set();
-    requests.forEach((r) => p.add(r.name));
-    offers.forEach((o) => p.add(o.name));
-    return Array.from(p);
-  }, []);
+const allProviders = useMemo(() => {
+  const p = new Set();
+  requests.forEach((r) => p.add(r.name));
+  offers.forEach((o) => p.add(o.name));  
+  return Array.from(p);
+}, [requests, offers]);
 
- 
   const filteredData = useMemo(() => {
     const data = activeTab === "Requests" ? requests : offers;
 
@@ -85,15 +140,14 @@ const Browse = () => {
 
     if (!usingApplied) {
       if (!selectedCategory || selectedCategory === "All") return data;
-      return data.filter((item) => item.title === selectedCategory);
+      return data.filter((item) => item.category === selectedCategory);
     }
 
     return data.filter((item) => {
-      // category check
       const categoryMatch =
         appliedFilters.categories.length === 0 ||
         appliedFilters.categories.includes("All") ||
-        appliedFilters.categories.includes(item.title);
+        appliedFilters.categories.includes(item.category);
 
       const itemRating = item.rating || 0;
       const ratingMatch =
@@ -110,7 +164,7 @@ const Browse = () => {
 
       return categoryMatch && ratingMatch && providerMatch && priceMatch;
     });
-  }, [activeTab, selectedCategory, appliedFilters]);
+  }, [activeTab, selectedCategory, appliedFilters, requests, offers]);
 
   const renderRequestCard = ({ item }) => (
     <TouchableOpacity style={browseStyles.card}>
@@ -122,11 +176,27 @@ const Browse = () => {
               <Text style={browseStyles.cardTitle}>{item.title}</Text>
               <Text style={browseStyles.cardName}>{item.name}</Text>
             </View>
-            <View style={browseStyles.creditsBadge}>
-              <Text style={browseStyles.creditsText}>{item.credits} credits</Text>
+            <View style={browseStyles.categoryBadge}>
+              <Text style={browseStyles.categoryText}>{item.category}</Text>
             </View>
           </View>
-          <Text style={browseStyles.cardDescription}>{item.description}</Text>
+          <Text style={browseStyles.cardDescription} numberOfLines={2}>
+            {item.description}
+          </Text>
+          <View style={browseStyles.cardFooter}>
+            <View style={browseStyles.ratingContainer}>
+              <Text style={browseStyles.ratingStar}>★</Text>
+              <Text style={browseStyles.ratingText}>
+                {item.rating ? item.rating.toFixed(1) : '0.0'}
+              </Text>
+            </View>
+            <View style={browseStyles.creditsBadge}>
+              <Text style={browseStyles.creditsText}>{item.credits} U-Points</Text>
+            </View>
+            <TouchableOpacity style={browseStyles.messageButton}>
+              <Text style={browseStyles.messageButtonText}>Message</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -135,13 +205,14 @@ const Browse = () => {
   const handleSearch = () => {
     if (searchQuery.trim()) {
       router.push({
-        pathname: "/browse/search-results", 
-        params: { query: searchQuery, tab: activeTab }, 
+        pathname: "/browse/search-results",
+        params: { query: searchQuery, tab: activeTab },
       });
       Keyboard.dismiss();
-      setSearchQuery(""); 
+      setSearchQuery("");
     }
   };
+
   const toggleTempCategory = (cat) => {
     if (tempSelectedCategories.includes(cat)) {
       setTempSelectedCategories(tempSelectedCategories.filter((c) => c !== cat));
@@ -178,13 +249,40 @@ const Browse = () => {
     setFilterModalVisible(true);
   };
 
+  if (loading) {
+    return (
+      <SafeAreaView style={browseStyles.container}>
+        <View style={browseStyles.loadingContainer}>
+          <ActivityIndicator size="large" color="#FFC107" />
+          <Text style={browseStyles.loadingText}>Loading...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={browseStyles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} stickyHeaderIndices={[0]}>
+      <ScrollView 
+        showsVerticalScrollIndicator={false} 
+        stickyHeaderIndices={[0]}
+        refreshControl={
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh}
+            tintColor="#FFC107"
+          />
+        }
+      >
         {/* Header */}
         <View style={browseStyles.headerWrapper}>
           <View style={browseStyles.header}>
             <Text style={browseStyles.headerTitle}>Browse</Text>
+            <TouchableOpacity 
+              style={browseStyles.addButton}
+              onPress={() => router.push('/createpost/offer')}
+            >
+              <Text style={browseStyles.addButtonText}>+</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Search Bar */}
@@ -193,11 +291,13 @@ const Browse = () => {
               style={browseStyles.searchInput}
               placeholder="Search requests or offers..."
               placeholderTextColor="#999"
-              value={searchQuery} 
-              onChangeText={setSearchQuery} 
-              onSubmitEditing={handleSearch} 
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onSubmitEditing={handleSearch}
             />
-            <Text style={browseStyles.searchIcon}>🔍</Text>
+            <TouchableOpacity style={browseStyles.filterButton} onPress={openFilterModal}>
+              <Text style={browseStyles.filterIcon}>⚙</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Tabs */}
@@ -227,36 +327,74 @@ const Browse = () => {
           </View>
         </View>
 
-        {/* FlatList */}
+        {/* Cards List */}
         <View style={browseStyles.cardsWrapper}>
-          <FlatList
-            data={filteredData}
-            renderItem={renderRequestCard}
-            keyExtractor={(item) => item.id.toString()}
-            scrollEnabled={false}
-            contentContainerStyle={browseStyles.flatListContent}
-          />
+          {filteredData.length > 0 ? (
+            <FlatList
+              data={filteredData}
+              renderItem={renderRequestCard}
+              keyExtractor={(item) => item.id.toString()}
+              scrollEnabled={false}
+              contentContainerStyle={browseStyles.flatListContent}
+            />
+          ) : (
+            <View style={browseStyles.emptyContainer}>
+              <Text style={browseStyles.emptyIcon}>📭</Text>
+              <Text style={browseStyles.emptyText}>
+                No {activeTab.toLowerCase()} found
+              </Text>
+              <Text style={browseStyles.emptySubtext}>
+                Be the first to post one!
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Filter Modal */}
-        <Modal animationType="fade" transparent={true} visible={filterModalVisible} onRequestClose={() => setFilterModalVisible(false)}>
-          <TouchableOpacity style={browseStyles.modalOverlay} activeOpacity={1} onPressOut={() => setFilterModalVisible(false)}>
+        <Modal 
+          animationType="fade" 
+          transparent={true} 
+          visible={filterModalVisible} 
+          onRequestClose={() => setFilterModalVisible(false)}
+        >
+          <TouchableOpacity 
+            style={browseStyles.modalOverlay} 
+            activeOpacity={1} 
+            onPressOut={() => setFilterModalVisible(false)}
+          >
             <View style={browseStyles.filterModalContent}>
-              <Text style={browseStyles.modalTitle}>Filters</Text>
+              <View style={browseStyles.modalHeader}>
+                <Text style={browseStyles.modalTitle}>Filters</Text>
+                <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
+                  <Text style={browseStyles.modalClose}>✕</Text>
+                </TouchableOpacity>
+              </View>
 
               <ScrollView showsVerticalScrollIndicator={false}>
                 {/* Categories Section */}
                 <View style={browseStyles.sectionWrapper}>
-                  <TouchableOpacity style={browseStyles.sectionHeader} onPress={() => toggleSection("categories")}>
+                  <TouchableOpacity 
+                    style={browseStyles.sectionHeader} 
+                    onPress={() => toggleSection("categories")}
+                  >
                     <Text style={browseStyles.sectionTitle}>Categories</Text>
-                    <Text style={browseStyles.sectionArrow}>{openSections.categories ? "▲" : "▼"}</Text>
+                    <Text style={browseStyles.sectionArrow}>
+                      {openSections.categories ? "▲" : "▼"}
+                    </Text>
                   </TouchableOpacity>
 
                   {openSections.categories && (
                     <View style={browseStyles.sectionContent}>
                       {allCategories.map((category, index) => (
-                        <TouchableOpacity key={index} style={browseStyles.checkboxRow} onPress={() => toggleTempCategory(category)}>
-                          <View style={[browseStyles.checkbox, tempSelectedCategories.includes(category) && browseStyles.checkboxSelected]} />
+                        <TouchableOpacity 
+                          key={index} 
+                          style={browseStyles.checkboxRow} 
+                          onPress={() => toggleTempCategory(category)}
+                        >
+                          <View style={[
+                            browseStyles.checkbox, 
+                            tempSelectedCategories.includes(category) && browseStyles.checkboxSelected
+                          ]} />
                           <Text style={browseStyles.checkboxLabel}>{category}</Text>
                         </TouchableOpacity>
                       ))}
@@ -266,9 +404,14 @@ const Browse = () => {
 
                 {/* Minimum Rating Section */}
                 <View style={browseStyles.sectionWrapper}>
-                  <TouchableOpacity style={browseStyles.sectionHeader} onPress={() => toggleSection("rating")}>
+                  <TouchableOpacity 
+                    style={browseStyles.sectionHeader} 
+                    onPress={() => toggleSection("rating")}
+                  >
                     <Text style={browseStyles.sectionTitle}>Minimum Rating</Text>
-                    <Text style={browseStyles.sectionArrow}>{openSections.rating ? "▲" : "▼"}</Text>
+                    <Text style={browseStyles.sectionArrow}>
+                      {openSections.rating ? "▲" : "▼"}
+                    </Text>
                   </TouchableOpacity>
 
                   {openSections.rating && (
@@ -277,10 +420,13 @@ const Browse = () => {
                         {[1, 2, 3, 4, 5].map((r) => (
                           <TouchableOpacity
                             key={r}
-                            style={[browseStyles.ratingOption, tempMinRating === r && browseStyles.ratingOptionSelected]}
+                            style={[
+                              browseStyles.ratingOption, 
+                              tempMinRating === r && browseStyles.ratingOptionSelected
+                            ]}
                             onPress={() => setTempMinRating(tempMinRating === r ? null : r)}
                           >
-                            <Text style={browseStyles.ratingText}>{r}★</Text>
+                            <Text style={browseStyles.ratingOptionText}>{r}★</Text>
                           </TouchableOpacity>
                         ))}
                       </View>
@@ -288,55 +434,35 @@ const Browse = () => {
                   )}
                 </View>
 
-                {/* Service Provider Section */}
+                {/* Time Credit Cost Section */}
                 <View style={browseStyles.sectionWrapper}>
-                  <TouchableOpacity style={browseStyles.sectionHeader} onPress={() => toggleSection("provider")}>
-                    <Text style={browseStyles.sectionTitle}>Service Provider</Text>
-                    <Text style={browseStyles.sectionArrow}>{openSections.provider ? "▲" : "▼"}</Text>
-                  </TouchableOpacity>
-
-                  {openSections.provider && (
-                    <View style={browseStyles.sectionContent}>
-                      {allProviders.map((p) => (
-                        <TouchableOpacity
-                          key={p}
-                          style={[browseStyles.providerRow, tempSelectedProviders.includes(p) && browseStyles.providerSelected]}
-                          onPress={() => toggleTempProvider(p)}
-                        >
-                          <Text style={browseStyles.providerName}>{p}</Text>
-                          <Text style={browseStyles.providerRating}>★</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  )}
-                </View>
-
-                {/* Time Credit Cost Section (replaces Price Range) */}
-                <View style={browseStyles.sectionWrapper}>
-                  <TouchableOpacity style={browseStyles.sectionHeader} onPress={() => toggleSection("timeCost")}>
+                  <TouchableOpacity 
+                    style={browseStyles.sectionHeader} 
+                    onPress={() => toggleSection("timeCost")}
+                  >
                     <Text style={browseStyles.sectionTitle}>Time Credit Cost</Text>
-                    <Text style={browseStyles.sectionArrow}>{openSections.timeCost ? "▲" : "▼"}</Text>
+                    <Text style={browseStyles.sectionArrow}>
+                      {openSections.timeCost ? "▲" : "▼"}
+                    </Text>
                   </TouchableOpacity>
 
                   {openSections.timeCost && (
                     <View style={browseStyles.sectionContent}>
-                      <Text style={browseStyles.inputLabel}>Min (1–20)</Text>
+                      <Text style={browseStyles.inputLabel}>Min (1–5)</Text>
                       <TextInput
                         style={browseStyles.inputBox}
                         keyboardType="number-pad"
                         value={String(tempPriceMin)}
                         onChangeText={(val) => {
-
                           let n = parseInt(val, 10);
                           if (isNaN(n)) n = 1;
                           if (n < 1) n = 1;
-                          if (n > 20) n = 20;
-
+                          if (n > 5) n = 5;
                           setTempPriceMin(n);
                         }}
                       />
 
-                      <Text style={browseStyles.inputLabel}>Max (1–20)</Text>
+                      <Text style={browseStyles.inputLabel}>Max (1–5)</Text>
                       <TextInput
                         style={browseStyles.inputBox}
                         keyboardType="number-pad"
@@ -345,8 +471,7 @@ const Browse = () => {
                           let n = parseInt(val, 10);
                           if (isNaN(n)) n = 1;
                           if (n < 1) n = 1;
-                          if (n > 20) n = 20;
-
+                          if (n > 5) n = 5;
                           setTempPriceMax(n);
                         }}
                       />
@@ -354,7 +479,7 @@ const Browse = () => {
                   )}
                 </View>
 
-                {/* APPLY BUTTON */}
+                {/* Apply Button */}
                 <TouchableOpacity style={browseStyles.applyButton} onPress={applyFilters}>
                   <Text style={browseStyles.applyButtonText}>Apply Filters</Text>
                 </TouchableOpacity>
