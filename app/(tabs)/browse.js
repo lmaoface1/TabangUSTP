@@ -221,7 +221,7 @@ const allProviders = useMemo(() => {
             <TouchableOpacity 
               style={browseStyles.messageButton}
               onPress={() => {
-                setMessageTarget(item.name);
+                setMessageTarget(item);
                 setShowMessages(true);
               }}
             >
@@ -515,15 +515,14 @@ const allProviders = useMemo(() => {
         </Modal>
 
         {/* Messages Modal */}
-        {showMessages && (
+        {messageTarget && (
           <Messages
+            visible={showMessages}
             onClose={() => {
               setShowMessages(false);
               setMessageTarget(null);
             }}
-            users={allProviders}
-            chats={allChats}
-            initialUser={messageTarget}
+            user={messageTarget}
           />
         )}
 

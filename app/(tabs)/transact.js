@@ -208,7 +208,10 @@ export default function Transact() {
               <TouchableOpacity
                 style={styles.messageButton}
                 onPress={() => {
-                  setMessageTarget(transaction.provider);
+                  const providerName = transaction.provider.replace('with ', '');
+                  // Create a user object for the Messages component
+                  const userObject = { name: providerName };
+                  setMessageTarget(userObject);
                   setShowMessages(true);
                 }}
               >
@@ -234,7 +237,10 @@ export default function Transact() {
               <TouchableOpacity
                 style={styles.messageButton}
                 onPress={() => {
-                  setMessageTarget(transaction.provider);
+                  const providerName = transaction.provider.replace('with ', '');
+                  // Create a user object for the Messages component
+                  const userObject = { name: providerName };
+                  setMessageTarget(userObject);
                   setShowMessages(true);
                 }}
               >
@@ -315,15 +321,14 @@ export default function Transact() {
         {transactionsState[activeTab].map((transaction) => renderCard(transaction))}
       </ScrollView>
 
-      {showMessages && (
+      {messageTarget && (
         <Messages
+          visible={showMessages}
           onClose={() => {
             setShowMessages(false);
             setMessageTarget(null);
           }}
-          users={providerNames}
-          chats={allChats}
-          initialUser={messageTarget}
+          user={messageTarget}
         />
       )}
 

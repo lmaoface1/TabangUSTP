@@ -31,48 +31,45 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
       visible={visible}
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} style={styles.backButton}>
-            <Text style={styles.closeButtonText}>✕</Text>
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={styles.profileBanner}>
-            <Image
-              source={{
-                uri:
-                  user.banner_url ||
-                  "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
-              }}
-              style={styles.bannerImage}
-            />
-            <View style={styles.avatarWrapper}>
-              <Image source={{ uri: user.avatar }} style={styles.avatar} />
-            </View>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={onClose} style={styles.backButton}>
+              <Text style={styles.closeButtonText}>✕</Text>
+            </TouchableOpacity>
           </View>
-
-          <View style={styles.nameContainer}>
-            <Text style={styles.nameText}>{user.name}</Text>
-            <View style={styles.ratingContainer}>
-              {renderStars(user.rating)}
-              <Text style={styles.ratingText}>
-                {user.rating ? user.rating.toFixed(1) : "0.0"}
-              </Text>
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View style={styles.profileBanner}>
+              <Image
+                source={{
+                  uri:
+                    user.banner_url ||
+                    "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
+                }}
+                style={styles.bannerImage}
+              />
+              <View style={styles.avatarWrapper}>
+                <Image source={{ uri: user.avatar }} style={styles.avatar} />
+              </View>
             </View>
-          </View>
-
-          <View style={styles.section}>
-            <View style={styles.aboutCard}>
-              <Text style={styles.sectionTitle}>About</Text>
-              <Text style={styles.aboutText}>
-                {user.bio || "This user hasn't added a bio yet."}
-              </Text>
+            <View style={styles.nameContainer}>
+              <Text style={styles.nameText}>{user.name}</Text>
+              <View style={styles.ratingContainer}>
+                {renderStars(user.rating)}
+                <Text style={styles.ratingText}>
+                  {user.rating ? user.rating.toFixed(1) : "0.0"}
+                </Text>
+              </View>
             </View>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
+            <View style={styles.section}>
+              <View style={styles.aboutCard}>
+                <Text style={styles.sectionTitle}>About</Text>
+                <Text style={styles.aboutText}>
+                  {user.bio || "This user hasn't added a bio yet."}
+                </Text>
+              </View>
+            </View>
+          </ScrollView>
+        </SafeAreaView>
     </Modal>
   );
 };
