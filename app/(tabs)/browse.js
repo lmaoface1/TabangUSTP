@@ -12,15 +12,19 @@ import {
   Keyboard,
   ActivityIndicator,
   RefreshControl,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useAuth } from "../../contexts/AuthContext";
 import browseStyles from "../../styles/browseStyles";
 import { getRequests } from "../../services/requestService";
 import { getOffers } from "../../services/offerService";
+import { createTransaction } from "../../services/transactionService";
 import Messages from "../../components/messages.js";
 import UserProfileOverlay from "../../components/UserProfileOverlay.js";
 
 const Browse = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("Requests");
   const router = useRouter();
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -74,7 +78,6 @@ const Browse = () => {
       ]);
 
       if (requestsData.data) {
-        // Transform data to match expected format
         const transformedRequests = requestsData.data.map(req => ({
           id: req.id,
           title: req.title,
@@ -84,7 +87,8 @@ const Browse = () => {
           avatar: req.profiles?.avatar_url || 'https://i.pravatar.cc/200',
           rating: req.profiles?.rating || 0,
           category: req.category,
-          profileData: req.profiles, // Pass the full profile object
+          time_needed: req.time_needed,
+          profileData: req.profiles,
         }));
         setRequests(transformedRequests);
       }
@@ -99,7 +103,8 @@ const Browse = () => {
           avatar: offer.profiles?.avatar_url || 'https://i.pravatar.cc/200',
           rating: offer.profiles?.rating || 0,
           category: offer.category,
-          profileData: offer.profiles, // Pass the full profile object
+          time_available: offer.time_available,
+          profileData: offer.profiles,
         }));
         setOffers(transformedOffers);
       }
@@ -130,34 +135,22 @@ const Browse = () => {
     return ["All", ...Array.from(categories)];
   }, [requests, offers]);
 
-const allProviders = useMemo(() => {
-  const p = new Set();
-  requests.forEach((r) => p.add(r.name));
-  offers.forEach((o) => p.add(o.name));  
-  return Array.from(p);
-}, [requests, offers]);
-
-  const allChats = useMemo(() => {
-    return [...requests, ...offers].map((item) => ({
-      id: item.id,
-      title: item.title,
-      provider: item.name,
-      lastMessage: item.description,
-    }));
+  const allProviders = useMemo(() => {
+    const p = new Set();
+    requests.forEach((r) => p.add(r.name));
+    offers.forEach((o) => p.add(o.name));
+    return Array.from(p);
   }, [requests, offers]);
 
-
   const filteredData = useMemo(() => {
-    const data = activeTab === "Requests" ? requests : offers; // Start with data based on active tab
+    const data = activeTab === "Requests" ? requests : offers;
 
     return data.filter((item) => {
-      // Apply category filter
       const categoryMatch =
         appliedFilters.categories.length === 0 ||
         appliedFilters.categories.includes("All") ||
         appliedFilters.categories.includes(item.category);
 
-      // Apply rating filter
       const itemRating = item.rating || 0;
       const ratingMatch =
         !appliedFilters.minRating || itemRating >= appliedFilters.minRating;
@@ -166,7 +159,6 @@ const allProviders = useMemo(() => {
         appliedFilters.providers.length === 0 ||
         appliedFilters.providers.includes(item.name);
 
-      // Apply price (credits) filter
       const itemPrice = item.credits || 0;
       const priceMatch =
         itemPrice >= appliedFilters.priceMin &&
@@ -176,13 +168,79 @@ const allProviders = useMemo(() => {
     });
   }, [activeTab, appliedFilters, requests, offers]);
 
+  // Handle message button press
+  const handleMessagePress = async (item) => {
+    if (item.profileData?.id === user?.id) {
+      Alert.alert('Oops!', 'You cannot message yourself.');
+      return;
+    }
+
+    setMessageTarget({
+      id: item.profileData?.id,
+      name: item.name,
+      avatar_url: item.avatar,
+    });
+    setShowMessages(true);
+  };
+
+  // Handle initiating a transaction
+  const handleInitiateTransaction = async (item) => {
+    if (item.profileData?.id === user?.id) {
+      Alert.alert('Oops!', 'You cannot request your own service.');
+      return;
+    }
+
+    const isRequest = activeTab === "Requests";
+
+    const transactionData = {
+      request_id: isRequest ? item.id : null,
+      offer_id: !isRequest ? item.id : null,
+      requester_id: isRequest ? item.profileData?.id : user?.id,
+      provider_id: isRequest ? user?.id : item.profileData?.id,
+      title: item.title,
+      description: item.description,
+      time_duration: item.time_needed || item.time_available || '1 hour',
+      credits: item.credits,
+    };
+
+    const { data, error } = await createTransaction(transactionData);
+
+    if (error) {
+      Alert.alert('Error', 'Failed to initiate transaction. Please try again.');
+      return;
+    }
+
+    Alert.alert(
+      'Success!',
+      `Transaction initiated! You can now message ${item.name} to discuss details.`,
+      [
+        {
+          text: 'Message Now',
+          onPress: () => {
+            setMessageTarget({
+              id: item.profileData?.id,
+              name: item.name,
+              avatar_url: item.avatar,
+            });
+            setShowMessages(true);
+          }
+        },
+        {
+          text: 'View Transactions',
+          onPress: () => router.push('/(tabs)/transact'),
+        },
+        { text: 'OK' }
+      ]
+    );
+  };
+
   const renderItemCard = ({ item }) => (
     <TouchableOpacity style={browseStyles.card}>
       <View style={browseStyles.cardContent}>
         <TouchableOpacity
           onPress={() => {
-            // Use the full profile data passed with the item
             const userForOverlay = {
+              id: item.profileData?.id,
               name: item.name,
               avatar: item.avatar,
               rating: item.rating,
@@ -218,12 +276,9 @@ const allProviders = useMemo(() => {
             <View style={browseStyles.creditsBadge}>
               <Text style={browseStyles.creditsText}>{item.credits} U-Points</Text>
             </View>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={browseStyles.messageButton}
-              onPress={() => {
-                setMessageTarget(item);
-                setShowMessages(true);
-              }}
+              onPress={() => handleMessagePress(item)}
             >
               <Text style={browseStyles.messageButtonText}>Message</Text>
             </TouchableOpacity>
@@ -293,12 +348,12 @@ const allProviders = useMemo(() => {
 
   return (
     <SafeAreaView style={browseStyles.container}>
-      <ScrollView 
-        showsVerticalScrollIndicator={false} 
+      <ScrollView
+        showsVerticalScrollIndicator={false}
         stickyHeaderIndices={[0]}
         refreshControl={
-          <RefreshControl 
-            refreshing={refreshing} 
+          <RefreshControl
+            refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor="#FFC107"
           />
@@ -356,8 +411,8 @@ const allProviders = useMemo(() => {
         <View style={browseStyles.cardsWrapper}>
           {filteredData.length > 0 ? (
             <FlatList
-              data={filteredData} // Use the filtered data
-              renderItem={renderItemCard} // Use the renamed render function
+              data={filteredData}
+              renderItem={renderItemCard}
               keyExtractor={(item) => item.id.toString()}
               scrollEnabled={false}
               contentContainerStyle={browseStyles.flatListContent}
@@ -376,15 +431,15 @@ const allProviders = useMemo(() => {
         </View>
 
         {/* Filter Modal */}
-        <Modal 
-          animationType="fade" 
-          transparent={true} 
-          visible={filterModalVisible} 
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={filterModalVisible}
           onRequestClose={() => setFilterModalVisible(false)}
         >
-          <TouchableOpacity 
-            style={browseStyles.modalOverlay} 
-            activeOpacity={1} 
+          <TouchableOpacity
+            style={browseStyles.modalOverlay}
+            activeOpacity={1}
             onPressOut={() => setFilterModalVisible(false)}
           >
             <View style={browseStyles.filterModalContent}>
@@ -398,8 +453,8 @@ const allProviders = useMemo(() => {
               <ScrollView showsVerticalScrollIndicator={false}>
                 {/* Categories Section */}
                 <View style={browseStyles.sectionWrapper}>
-                  <TouchableOpacity 
-                    style={browseStyles.sectionHeader} 
+                  <TouchableOpacity
+                    style={browseStyles.sectionHeader}
                     onPress={() => toggleSection("categories")}
                   >
                     <Text style={browseStyles.sectionTitle}>Categories</Text>
@@ -411,13 +466,13 @@ const allProviders = useMemo(() => {
                   {openSections.categories && (
                     <View style={browseStyles.sectionContent}>
                       {allCategories.map((category, index) => (
-                        <TouchableOpacity 
-                          key={index} 
-                          style={browseStyles.checkboxRow} 
+                        <TouchableOpacity
+                          key={index}
+                          style={browseStyles.checkboxRow}
                           onPress={() => toggleTempCategory(category)}
                         >
                           <View style={[
-                            browseStyles.checkbox, 
+                            browseStyles.checkbox,
                             tempSelectedCategories.includes(category) && browseStyles.checkboxSelected
                           ]} />
                           <Text style={browseStyles.checkboxLabel}>{category}</Text>
@@ -429,8 +484,8 @@ const allProviders = useMemo(() => {
 
                 {/* Minimum Rating Section */}
                 <View style={browseStyles.sectionWrapper}>
-                  <TouchableOpacity 
-                    style={browseStyles.sectionHeader} 
+                  <TouchableOpacity
+                    style={browseStyles.sectionHeader}
                     onPress={() => toggleSection("rating")}
                   >
                     <Text style={browseStyles.sectionTitle}>Minimum Rating</Text>
@@ -446,7 +501,7 @@ const allProviders = useMemo(() => {
                           <TouchableOpacity
                             key={r}
                             style={[
-                              browseStyles.ratingOption, 
+                              browseStyles.ratingOption,
                               tempMinRating === r && browseStyles.ratingOptionSelected
                             ]}
                             onPress={() => setTempMinRating(tempMinRating === r ? null : r)}
@@ -461,8 +516,8 @@ const allProviders = useMemo(() => {
 
                 {/* Time Credit Cost Section */}
                 <View style={browseStyles.sectionWrapper}>
-                  <TouchableOpacity 
-                    style={browseStyles.sectionHeader} 
+                  <TouchableOpacity
+                    style={browseStyles.sectionHeader}
                     onPress={() => toggleSection("timeCost")}
                   >
                     <Text style={browseStyles.sectionTitle}>Time Credit Cost</Text>
@@ -479,16 +534,15 @@ const allProviders = useMemo(() => {
                         keyboardType="number-pad"
                         value={String(tempPriceMin)}
                         onChangeText={(val) => {
-                          let n = parseInt(val, 10) || 1; // Default to 1 if NaN
-                          n = Math.max(1, Math.min(n, 20)); // Ensure between 1 and 20
+                          let n = parseInt(val, 10) || 1;
+                          n = Math.max(1, Math.min(n, 20));
                           setTempPriceMin(n);
                         }}
-                        maxLength={2} // Max 2 digits for 1-20
+                        maxLength={2}
                       />
 
                       <Text style={browseStyles.inputLabel}>Max (1–5)</Text>
                       <TextInput
-                        // Assuming max credits is 20 based on initial state
                         style={browseStyles.inputBox}
                         keyboardType="number-pad"
                         value={String(tempPriceMax)}
@@ -496,7 +550,7 @@ const allProviders = useMemo(() => {
                           let n = parseInt(val, 10);
                           if (isNaN(n)) n = 1;
                           if (n < 1) n = 1;
-                          if (n > 20) n = 20; // Assuming max credits is 20
+                          if (n > 20) n = 20;
                           setTempPriceMax(n);
                         }}
                         maxLength={2}
@@ -513,26 +567,26 @@ const allProviders = useMemo(() => {
             </View>
           </TouchableOpacity>
         </Modal>
-
-        {/* Messages Modal */}
-        {messageTarget && (
-          <Messages
-            visible={showMessages}
-            onClose={() => {
-              setShowMessages(false);
-              setMessageTarget(null);
-            }}
-            user={messageTarget}
-          />
-        )}
-
-        {/* User Profile Overlay */}
-        <UserProfileOverlay
-          visible={profileOverlayVisible}
-          onClose={() => setProfileOverlayVisible(false)}
-          user={selectedUser}
-        />
       </ScrollView>
+
+      {/* Messages Modal - Moved outside ScrollView */}
+      {messageTarget && (
+        <Messages
+          visible={showMessages}
+          onClose={() => {
+            setShowMessages(false);
+            setMessageTarget(null);
+          }}
+          user={messageTarget}
+        />
+      )}
+
+      {/* User Profile Overlay - Moved outside ScrollView */}
+      <UserProfileOverlay
+        visible={profileOverlayVisible}
+        onClose={() => setProfileOverlayVisible(false)}
+        user={selectedUser}
+      />
     </SafeAreaView>
   );
 };

@@ -306,6 +306,34 @@ export function createTransactStyles(colors) {
       backgroundColor: colors.accent,
     },
     submitRatingText: { color: "#fff", fontWeight: "700" },
+    // Add these inside createTransactStyles function
+emptyContainer: {
+  flex: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  paddingVertical: 60,
+},
+emptyIcon: {
+  fontSize: 48,
+  marginBottom: 16,
+},
+emptyText: {
+  fontSize: 18,
+  fontWeight: '600',
+  color: colors.headerText,
+  marginBottom: 8,
+},
+emptySubtext: {
+  fontSize: 14,
+  color: colors.muted,
+  textAlign: 'center',
+},
+creditsInfo: {
+  fontSize: 13,
+  color: colors.accent,
+  marginBottom: 8,
+  fontWeight: '600',
+},
   });
 }
 
