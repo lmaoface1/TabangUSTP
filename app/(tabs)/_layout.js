@@ -29,7 +29,7 @@ export default function Layout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: "#FFC107",
-          tabBarInactiveTintColor: "#c0c0c0ff",
+          tabBarInactiveTintColor: "#a49c9cff",
           tabBarItemStyle: {
             width: "100%",
             height: "100%",
@@ -37,7 +37,7 @@ export default function Layout() {
             alignItems: "center",
           },
           tabBarStyle: {
-            backgroundColor: "#2A2A2E",
+            backgroundColor: "#1F1F23",
             borderTopRightRadius: 15,
             borderTopLeftRadius: 15,
             height: 75,
@@ -79,7 +79,11 @@ export default function Layout() {
                     ? require("../../assets/activebrowse.png")
                     : require("../../assets/browse.png")
                 }
-                style={{ width: 25, height: 25, tintColor: color }}
+                style={{
+                  width: 27,
+                  height: 27,
+                  tintColor: color,
+                }}
               />
             ),
           }}

@@ -289,34 +289,34 @@ const styles = StyleSheet.create({
     width: 65,
     borderRadius: 40,
     backgroundColor: "#FFC107",
-    marginBottom: 30,
+    marginBottom: 40,
     alignItems: "center",
     justifyContent: "center",
-  },// Add these to your existing styles
+  }, // Add these to your existing styles
 
-emptyActivityContainer: {
-  alignItems: 'center',
-  paddingVertical: 30,
-  paddingHorizontal: 20,
-},
-emptyActivityIcon: {
-  fontSize: 40,
-  marginBottom: 12,
-},
-emptyActivityText: {
-  fontSize: 16,
-  fontWeight: '600',
-  color: '#FFFFFF',
-  marginBottom: 6,
-},
-emptyActivitySubtext: {
-  fontSize: 13,
-  color: '#A9A9A9',
-  textAlign: 'center',
-},
-defaultIcon: {
-  backgroundColor: '#3C3C3E',
-},
+  emptyActivityContainer: {
+    alignItems: "center",
+    paddingVertical: 30,
+    paddingHorizontal: 20,
+  },
+  emptyActivityIcon: {
+    fontSize: 40,
+    marginBottom: 12,
+  },
+  emptyActivityText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#FFFFFF",
+    marginBottom: 6,
+  },
+  emptyActivitySubtext: {
+    fontSize: 13,
+    color: "#A9A9A9",
+    textAlign: "center",
+  },
+  defaultIcon: {
+    backgroundColor: "#3C3C3E",
+  },
 });
 
 export default styles;

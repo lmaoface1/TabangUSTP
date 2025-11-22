@@ -232,7 +232,10 @@ const Profile = () => {
             style={profileStyles.settingsButton}
             onPress={goToSettings}
           >
-            <Text style={profileStyles.settingsIcon}>⚙️</Text>
+            <Image
+              source={require("../../assets/settingicon.png")}
+              style={profileStyles.settingsIcon}
+            />
           </TouchableOpacity>
         </View>
 

@@ -20,14 +20,16 @@ const profileStyles = StyleSheet.create({
   },
   settingsButton: {
     width: 40,
-    height: 40,
+    height: 45,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0)",
     borderRadius: 20,
   },
   settingsIcon: {
-    fontSize: 22,
+    tintColor: "#FFC107",
+    height: 27,
+    width: 27,
   },
   profileBanner: {
     height: 180,
