@@ -333,6 +333,83 @@ creditsInfo: {
   color: colors.accent,
   marginBottom: 8,
   fontWeight: '600',
+},roleBadge: {
+  alignSelf: 'flex-start',
+  paddingHorizontal: 10,
+  paddingVertical: 4,
+  borderRadius: 12,
+  borderWidth: 1,
+  marginBottom: 10,
+},
+roleBadgeText: {
+  fontSize: 11,
+  fontWeight: '700',
+  textTransform: 'uppercase',
+  letterSpacing: 0.5,
+},
+creditsRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: 12,
+},
+creditsLabel: {
+  fontSize: 14,
+  color: colors.muted,
+  marginRight: 8,
+},
+creditsValue: {
+  fontSize: 16,
+  fontWeight: '700',
+  color: colors.accent,
+},
+rateButton: {
+  backgroundColor: colors.accent,
+  paddingVertical: 12,
+  paddingHorizontal: 20,
+  borderRadius: 12,
+  alignItems: 'center',
+  marginTop: 12,
+},
+rateButtonText: {
+  color: '#19191D',
+  fontSize: 14,
+  fontWeight: '700',
+},
+ratedText: {
+  color: colors.success,
+  fontSize: 13,
+  fontWeight: '600',
+  marginTop: 12,
+  textAlign: 'center',
+},
+emptyContainer: {
+  flex: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  paddingVertical: 60,
+},
+emptyIcon: {
+  fontSize: 48,
+  marginBottom: 16,
+},
+emptyText: {
+  fontSize: 18,
+  fontWeight: '600',
+  color: colors.headerText,
+  marginBottom: 8,
+},
+emptySubtext: {
+  fontSize: 14,
+  color: colors.muted,
+  textAlign: 'center',
+  paddingHorizontal: 40,
+},
+waitingRatingText: {
+  color: colors.muted,
+  fontSize: 13,
+  fontStyle: 'italic',
+  marginTop: 12,
+  textAlign: 'center',
 },
   });
 }

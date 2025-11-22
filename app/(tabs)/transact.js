@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { TextInput, ActivityIndicator, RefreshControl, Alert } from "react-native";
+import {
+  TextInput,
+  ActivityIndicator,
+  RefreshControl,
+  Alert,
+} from "react-native";
 import {
   View,
   Text,
@@ -22,6 +27,7 @@ import {
   cancelTransaction,
   completeTransaction,
   rateTransaction,
+  updateProgress,
   calculateProgress,
 } from "../../services/transactionService";
 
@@ -52,20 +58,24 @@ export default function Transact() {
   });
 
   useEffect(() => {
-    loadTransactions();
+    if (user) {
+      loadTransactions();
+    }
   }, [user]);
 
   // Auto-update progress for in-progress transactions
   useEffect(() => {
     const interval = setInterval(() => {
-      setTransactions(prev => ({
+      setTransactions((prev) => ({
         ...prev,
-        inProgress: prev.inProgress.map(tx => ({
+        inProgress: prev.inProgress.map((tx) => ({
           ...tx,
-          progress: calculateProgress(tx.started_at, tx.time_duration),
+          progress: tx.isProvider
+            ? tx.progress // Provider controls progress manually
+            : calculateProgress(tx.started_at, tx.time_duration), // Auto-calculate for requester view
         })),
       }));
-    }, 60000); // Update every minute
+    }, 60000);
 
     return () => clearInterval(interval);
   }, []);
@@ -73,51 +83,65 @@ export default function Transact() {
   const loadTransactions = async () => {
     try {
       const { data, error } = await getTransactions();
-      
+
       if (error) {
-        console.error('Error loading transactions:', error);
+        console.error("Error loading transactions:", error);
         return;
       }
 
-      // Separate transactions by status
       const pending = [];
       const inProgress = [];
       const completed = [];
 
-      data?.forEach(tx => {
-        // Determine if current user is requester or provider
+      data?.forEach((tx) => {
+        // Determine user's role in this transaction
         const isRequester = tx.requester_id === user?.id;
+        const isProvider = tx.provider_id === user?.id;
+
+        // Get the other person's info
         const otherUser = isRequester ? tx.provider : tx.requester;
+        const otherUserId = isRequester ? tx.provider_id : tx.requester_id;
 
         const transformedTx = {
           id: tx.id,
           title: tx.title,
           description: tx.description,
-          provider: `with ${otherUser?.full_name || 'Unknown'}`,
-          providerData: otherUser,
-          providerId: isRequester ? tx.provider_id : tx.requester_id,
+          // Show who you're transacting with
+          otherUserName: otherUser?.full_name || "Unknown",
+          otherUserAvatar: otherUser?.avatar_url,
+          otherUserId: otherUserId,
+          // Role flags
+          isRequester,
+          isProvider,
+          // Transaction details
           status: tx.status,
-          progress: tx.status === 'in_progress' 
-            ? calculateProgress(tx.started_at, tx.time_duration) 
-            : tx.progress,
+          progress:
+            tx.status === "in_progress"
+              ? calculateProgress(tx.started_at, tx.time_duration)
+              : tx.progress,
           time_duration: tx.time_duration,
           credits: tx.credits,
           started_at: tx.started_at,
           completed_at: tx.completed_at,
           created_at: tx.created_at,
           icon: getStatusIcon(tx.status),
+          // Rating info
           rating: tx.ratings?.[0]?.rating || null,
           review: tx.ratings?.[0]?.review || null,
+          hasRated: tx.ratings?.some((r) => r.rater_id === user?.id),
+          // For provider to rate requester or vice versa
+          provider_id: tx.provider_id,
+          requester_id: tx.requester_id,
         };
 
         switch (tx.status) {
-          case 'pending':
+          case "pending":
             pending.push(transformedTx);
             break;
-          case 'in_progress':
+          case "in_progress":
             inProgress.push(transformedTx);
             break;
-          case 'completed':
+          case "completed":
             completed.push(transformedTx);
             break;
         }
@@ -125,7 +149,7 @@ export default function Transact() {
 
       setTransactions({ pending, inProgress, completed });
     } catch (error) {
-      console.error('Error:', error);
+      console.error("Error:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -134,11 +158,16 @@ export default function Transact() {
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'pending': return '🕐';
-      case 'in_progress': return '⚙️';
-      case 'completed': return '✅';
-      case 'cancelled': return '❌';
-      default: return '📋';
+      case "pending":
+        return "🕐";
+      case "in_progress":
+        return "⚙️";
+      case "completed":
+        return "✅";
+      case "cancelled":
+        return "❌";
+      default:
+        return "📋";
     }
   };
 
@@ -147,29 +176,47 @@ export default function Transact() {
     loadTransactions();
   };
 
+  // PROVIDER ACTION: Accept transaction
   const handleAccept = async (transactionId) => {
-    const { error } = await acceptTransaction(transactionId);
-    if (error) {
-      Alert.alert('Error', 'Failed to accept transaction');
-    } else {
-      loadTransactions();
-      setActiveTab('inProgress');
-    }
+    Alert.alert(
+      "Accept Transaction",
+      "Are you sure you want to accept this request? You will be committed to providing this service.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Accept",
+          onPress: async () => {
+            const { error } = await acceptTransaction(transactionId);
+            if (error) {
+              Alert.alert("Error", "Failed to accept transaction");
+            } else {
+              Alert.alert(
+                "Success",
+                "Transaction accepted! You can now start working on it."
+              );
+              loadTransactions();
+              setActiveTab("inProgress");
+            }
+          },
+        },
+      ]
+    );
   };
 
-  const handleCancel = (transactionId) => {
+  // PROVIDER ACTION: Decline transaction
+  const handleDecline = (transactionId) => {
     Alert.alert(
-      'Cancel Transaction',
-      'Are you sure you want to cancel this transaction?',
+      "Decline Transaction",
+      "Are you sure you want to decline this request?",
       [
-        { text: 'No', style: 'cancel' },
+        { text: "No", style: "cancel" },
         {
-          text: 'Yes',
-          style: 'destructive',
+          text: "Yes, Decline",
+          style: "destructive",
           onPress: async () => {
             const { error } = await cancelTransaction(transactionId);
             if (error) {
-              Alert.alert('Error', 'Failed to cancel transaction');
+              Alert.alert("Error", "Failed to decline transaction");
             } else {
               loadTransactions();
             }
@@ -179,64 +226,110 @@ export default function Transact() {
     );
   };
 
+  // REQUESTER ACTION: Cancel transaction
+  const handleCancel = (transactionId) => {
+    Alert.alert(
+      "Cancel Request",
+      "Are you sure you want to cancel this request?",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Yes, Cancel",
+          style: "destructive",
+          onPress: async () => {
+            const { error } = await cancelTransaction(transactionId);
+            if (error) {
+              Alert.alert("Error", "Failed to cancel request");
+            } else {
+              loadTransactions();
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  // PROVIDER ACTION: Mark as complete
   const handleComplete = (transaction) => {
+    Alert.alert(
+      "Complete Transaction",
+      "Are you sure you have completed this service? The requester will be asked to confirm and rate your service.",
+      [
+        { text: "Not Yet", style: "cancel" },
+        {
+          text: "Yes, Complete",
+          onPress: async () => {
+            const { error } = await completeTransaction(transaction.id);
+            if (error) {
+              Alert.alert("Error", "Failed to complete transaction");
+            } else {
+              Alert.alert("Success", "Transaction marked as complete!");
+              loadTransactions();
+              setActiveTab("completed");
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  // REQUESTER ACTION: Rate the provider after completion
+  const handleRateProvider = (transaction) => {
     setRatingPopup({
       visible: true,
       transactionId: transaction.id,
-      providerId: transaction.providerId,
+      ratedUserId: transaction.provider_id, // Rating the provider
       rating: 0,
       review: "",
     });
   };
 
   const confirmRatingAndComplete = async () => {
-    const { transactionId, providerId, rating, review } = ratingPopup;
-    
+    const { transactionId, ratedUserId, rating, review } = ratingPopup;
+
     if (rating === 0) {
-      Alert.alert('Error', 'Please select a rating');
+      Alert.alert("Error", "Please select a rating");
       return;
     }
 
-    // Complete transaction
-    const { error: completeError } = await completeTransaction(transactionId);
-    if (completeError) {
-      Alert.alert('Error', 'Failed to complete transaction');
-      return;
-    }
-
-    // Add rating
-    const { error: ratingError } = await rateTransaction(
+    const { error } = await rateTransaction(
       transactionId,
-      providerId,
+      ratedUserId,
       rating,
       review
     );
 
-    if (ratingError) {
-      console.error('Rating error:', ratingError);
+    if (error) {
+      Alert.alert("Error", "Failed to submit rating");
+    } else {
+      Alert.alert("Success", "Thank you for your rating!");
+      setRatingPopup({
+        visible: false,
+        transactionId: null,
+        ratedUserId: null,
+        rating: 0,
+        review: "",
+      });
+      loadTransactions();
     }
-
-    setRatingPopup({ visible: false, transactionId: null, providerId: null, rating: 0, review: "" });
-    loadTransactions();
-    setActiveTab('completed');
   };
 
   const handleMessage = (transaction) => {
     setMessageTarget({
-      id: transaction.providerId,
-      name: transaction.providerData?.full_name || 'User',
-      avatar_url: transaction.providerData?.avatar_url,
+      id: transaction.otherUserId,
+      name: transaction.otherUserName,
+      avatar_url: transaction.otherUserAvatar,
     });
     setShowMessages(true);
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return '';
+    if (!dateString) return "";
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric' 
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
@@ -256,108 +349,232 @@ export default function Transact() {
     </View>
   );
 
-  const renderCard = (transaction) => (
-    <View key={transaction.id} style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={styles.titleSection}>
-          <Text style={styles.icon}>{transaction.icon}</Text>
-          <View>
-            <Text style={styles.cardTitle}>{transaction.title}</Text>
-            <Text style={styles.provider}>{transaction.provider}</Text>
-          </View>
-        </View>
-        <View style={[styles.statusBadge, getStatusBadgeColor(transaction.status, colors)]}>
-          <Text style={styles.statusText}>
-            {transaction.status === 'in_progress' ? 'In Progress' : 
-             transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
+  const renderCard = (transaction) => {
+    const { isRequester, isProvider } = transaction;
+    const roleLabel = isProvider ? "You're providing" : "You requested";
+    const roleColor = isProvider ? "#10B981" : "#FFC107";
+
+    return (
+      <View key={transaction.id} style={styles.card}>
+        {/* Role Badge */}
+        <View
+          style={[
+            styles.roleBadge,
+            { backgroundColor: roleColor + "20", borderColor: roleColor },
+          ]}
+        >
+          <Text style={[styles.roleBadgeText, { color: roleColor }]}>
+            {roleLabel}
           </Text>
         </View>
+
+        <View style={styles.cardHeader}>
+          <View style={styles.titleSection}>
+            <Text style={styles.icon}>{transaction.icon}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>{transaction.title}</Text>
+              <Text style={styles.provider}>
+                {isProvider
+                  ? `Requested by ${transaction.otherUserName}`
+                  : `Provider: ${transaction.otherUserName}`}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={[
+              styles.statusBadge,
+              getStatusBadgeColor(transaction.status, colors),
+            ]}
+          >
+            <Text style={styles.statusText}>
+              {transaction.status === "in_progress"
+                ? "In Progress"
+                : transaction.status.charAt(0).toUpperCase() +
+                  transaction.status.slice(1)}
+            </Text>
+          </View>
+        </View>
+
+        {/* PENDING STATUS */}
+        {transaction.status === "pending" && (
+          <>
+            <Text style={styles.description}>{transaction.description}</Text>
+            <View style={styles.creditsRow}>
+              <Text style={styles.creditsLabel}>Time Credits:</Text>
+              <Text style={styles.creditsValue}>{transaction.credits}</Text>
+            </View>
+
+            {/* PROVIDER VIEW - Can Accept or Decline */}
+            {isProvider && (
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={styles.acceptButton}
+                  onPress={() => handleAccept(transaction.id)}
+                >
+                  <Text style={styles.acceptButtonText}>Accept</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.messageButton}
+                  onPress={() => handleMessage(transaction)}
+                >
+                  <Text style={styles.messageButtonText}>Message</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={() => handleDecline(transaction.id)}
+                >
+                  <Text style={styles.cancelButtonText}>Decline</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* REQUESTER VIEW - Can Cancel or Message */}
+            {isRequester && (
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={styles.messageButton}
+                  onPress={() => handleMessage(transaction)}
+                >
+                  <Text style={styles.messageButtonText}>Message</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={() => handleCancel(transaction.id)}
+                >
+                  <Text style={styles.cancelButtonText}>Cancel Request</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </>
+        )}
+
+        {/* IN PROGRESS STATUS */}
+        {transaction.status === "in_progress" && (
+          <>
+            <Text style={styles.progressLabel}>Progress</Text>
+            {renderProgressBar(transaction.progress)}
+            <Text style={styles.progressText}>{transaction.progress}%</Text>
+
+            {/* PROVIDER VIEW - Can Message and Mark Complete */}
+            {isProvider && (
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={styles.messageButton}
+                  onPress={() => handleMessage(transaction)}
+                >
+                  <Text style={styles.messageButtonText}>Message</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.completeButton}
+                  onPress={() => handleComplete(transaction)}
+                >
+                  <Text style={styles.completeButtonText}>
+                    ✓ Mark as Complete
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* REQUESTER VIEW - Can only Message and wait */}
+            {isRequester && (
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={styles.messageButton}
+                  onPress={() => handleMessage(transaction)}
+                >
+                  <Text style={styles.messageButtonText}>
+                    Message {transaction.otherUserName}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </>
+        )}
+
+        {/* COMPLETED STATUS */}
+        {transaction.status === "completed" && (
+          <>
+            <Text style={styles.completedInfo}>
+              Completed on {formatDate(transaction.completed_at)}
+            </Text>
+            <View style={styles.creditsRow}>
+              <Text style={styles.creditsLabel}>
+                {isProvider ? "Credits Earned:" : "Credits Spent:"}
+              </Text>
+              <Text
+                style={[
+                  styles.creditsValue,
+                  { color: isProvider ? "#10B981" : "#FFC107" },
+                ]}
+              >
+                {isProvider ? "+" : "-"}
+                {transaction.credits}
+              </Text>
+            </View>
+
+            {/* Show existing rating */}
+            {transaction.rating && (
+              <>
+                <Text style={styles.ratingLabel}>Service Rating:</Text>
+                {renderStars(transaction.rating)}
+                {transaction.review && (
+                  <View style={styles.reviewContainer}>
+                    <Text style={styles.reviewLabel}>Review:</Text>
+                    <Text style={styles.reviewText}>{transaction.review}</Text>
+                  </View>
+                )}
+              </>
+            )}
+
+            {/* ONLY REQUESTER can rate the provider */}
+            {isRequester && !transaction.hasRated && (
+              <TouchableOpacity
+                style={styles.rateButton}
+                onPress={() => handleRateProvider(transaction)}
+              >
+                <Text style={styles.rateButtonText}>⭐ Rate Service</Text>
+              </TouchableOpacity>
+            )}
+
+            {/* Show confirmation if requester already rated */}
+            {isRequester && transaction.hasRated && (
+              <Text style={styles.ratedText}>✓ You've rated this service</Text>
+            )}
+
+            {/* Provider just sees a thank you message */}
+            {isProvider && !transaction.rating && (
+              <Text style={styles.waitingRatingText}>
+                Waiting for requester to rate your service
+              </Text>
+            )}
+
+            {isProvider && transaction.rating && (
+              <Text style={styles.ratedText}>
+                ✓ Requester has rated your service
+              </Text>
+            )}
+          </>
+        )}
       </View>
-
-      {transaction.status === "pending" && (
-        <>
-          <Text style={styles.description}>{transaction.description}</Text>
-          <Text style={styles.creditsInfo}>{transaction.credits} Time Credits</Text>
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              style={styles.acceptButton}
-              onPress={() => handleAccept(transaction.id)}
-            >
-              <Text style={styles.acceptButtonText}>Accept</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.messageButton}
-              onPress={() => handleMessage(transaction)}
-            >
-              <Text style={styles.messageButtonText}>Message</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.cancelButton}
-              onPress={() => handleCancel(transaction.id)}
-            >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
-        </>
-      )}
-
-      {transaction.status === "in_progress" && (
-        <>
-          <Text style={styles.progressLabel}>Progress</Text>
-          {renderProgressBar(transaction.progress)}
-          <Text style={styles.progressText}>{transaction.progress}%</Text>
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              style={styles.messageButton}
-              onPress={() => handleMessage(transaction)}
-            >
-              <Text style={styles.messageButtonText}>Message</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.completeButton}
-              onPress={() => handleComplete(transaction)}
-            >
-              <Text style={styles.completeButtonText}>✓ Mark as Complete</Text>
-            </TouchableOpacity>
-          </View>
-        </>
-      )}
-
-      {transaction.status === "completed" && (
-        <>
-          <Text style={styles.completedInfo}>
-            Completed on {formatDate(transaction.completed_at)} • {transaction.credits} Time Credits earned
-          </Text>
-          {transaction.rating && (
-            <>
-              <Text style={styles.ratingLabel}>Rating:</Text>
-              {renderStars(transaction.rating)}
-              {transaction.review && (
-                <View style={styles.reviewContainer}>
-                  <Text style={styles.reviewLabel}>Review:</Text>
-                  <Text style={styles.reviewText}>{transaction.review}</Text>
-                </View>
-              )}
-            </>
-          )}
-        </>
-      )}
-    </View>
-  );
+    );
+  };
 
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        >
           <ActivityIndicator size="large" color="#FFC107" />
         </View>
       </SafeAreaView>
     );
   }
 
-  const currentTabData = activeTab === 'inProgress' 
-    ? transactions.inProgress 
-    : transactions[activeTab];
+  const currentTabData =
+    activeTab === "inProgress"
+      ? transactions.inProgress
+      : transactions[activeTab];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -371,35 +588,53 @@ export default function Transact() {
             style={[styles.tab, activeTab === "pending" && styles.activeTab]}
             onPress={() => setActiveTab("pending")}
           >
-            <Text style={[styles.tabText, activeTab === "pending" && styles.activeTabText]}
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === "pending" && styles.activeTabText,
+              ]}
             >
-              Pending
+              Pending{" "}
+              {transactions.pending.length > 0 &&
+                `(${transactions.pending.length})`}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tab, activeTab === "inProgress" && styles.activeTab]}
             onPress={() => setActiveTab("inProgress")}
           >
-            <Text style={[styles.tabText, activeTab === "inProgress" && styles.activeTabText]}>
-              In Progress
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === "inProgress" && styles.activeTabText,
+              ]}
+            >
+              In Progress{" "}
+              {transactions.inProgress.length > 0 &&
+                `(${transactions.inProgress.length})`}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tab, activeTab === "completed" && styles.activeTab]}
             onPress={() => setActiveTab("completed")}
           >
-            <Text style={[styles.tabText, activeTab === "completed" && styles.activeTabText]}>
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === "completed" && styles.activeTabText,
+              ]}
+            >
               Completed
             </Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      <ScrollView 
+      <ScrollView
         style={styles.cardsContainer}
         refreshControl={
-          <RefreshControl 
-            refreshing={refreshing} 
+          <RefreshControl
+            refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor="#FFC107"
           />
@@ -410,15 +645,22 @@ export default function Transact() {
         ) : (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>
-              {activeTab === 'pending' ? '📋' : activeTab === 'inProgress' ? '⚙️' : '✅'}
+              {activeTab === "pending"
+                ? "📋"
+                : activeTab === "inProgress"
+                ? "⚙️"
+                : "✅"}
             </Text>
-            <Text style={styles.emptyText}>No {activeTab} transactions</Text>
+            <Text style={styles.emptyText}>
+              No {activeTab === "inProgress" ? "in progress" : activeTab}{" "}
+              transactions
+            </Text>
             <Text style={styles.emptySubtext}>
-              {activeTab === 'pending' 
-                ? 'Your pending requests will appear here'
-                : activeTab === 'inProgress'
-                ? 'Transactions in progress will appear here'
-                : 'Completed transactions will appear here'}
+              {activeTab === "pending"
+                ? "Your pending requests will appear here"
+                : activeTab === "inProgress"
+                ? "Transactions in progress will appear here"
+                : "Completed transactions will appear here"}
             </Text>
           </View>
         )}
@@ -441,7 +683,7 @@ export default function Transact() {
       {ratingPopup.visible && (
         <View style={styles.ratingOverlay}>
           <View style={styles.ratingModal}>
-            <Text style={styles.ratingTitle}>Rate this transaction</Text>
+            <Text style={styles.ratingTitle}>Rate this experience</Text>
 
             <View style={styles.ratingStarsRow}>
               {[1, 2, 3, 4, 5].map((i) => (
@@ -453,7 +695,9 @@ export default function Transact() {
                   <Text
                     style={[
                       styles.starBig,
-                      ratingPopup.rating >= i ? styles.starActive : styles.starInactive,
+                      ratingPopup.rating >= i
+                        ? styles.starActive
+                        : styles.starInactive,
                     ]}
                   >
                     ★
@@ -464,24 +708,37 @@ export default function Transact() {
 
             <TextInput
               style={styles.reviewInput}
-              placeholder="Add a review (optional)"
+              placeholder="Write a review (optional)"
               placeholderTextColor={colors.muted}
               multiline
               numberOfLines={4}
               value={ratingPopup.review}
-              onChangeText={(text) => setRatingPopup((p) => ({ ...p, review: text }))}
+              onChangeText={(text) =>
+                setRatingPopup((p) => ({ ...p, review: text }))
+              }
             />
 
             <View style={styles.ratingButtons}>
               <TouchableOpacity
                 style={styles.cancelRatingBtn}
-                onPress={() => setRatingPopup({ visible: false, transactionId: null, providerId: null, rating: 0, review: "" })}
+                onPress={() =>
+                  setRatingPopup({
+                    visible: false,
+                    transactionId: null,
+                    ratedUserId: null,
+                    rating: 0,
+                    review: "",
+                  })
+                }
               >
                 <Text style={styles.cancelRatingText}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.submitRatingBtn, ratingPopup.rating === 0 && { opacity: 0.6 }]}
+                style={[
+                  styles.submitRatingBtn,
+                  ratingPopup.rating === 0 && { opacity: 0.6 },
+                ]}
                 onPress={confirmRatingAndComplete}
                 disabled={ratingPopup.rating === 0}
               >
