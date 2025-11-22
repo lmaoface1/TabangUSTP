@@ -15,19 +15,19 @@ import {
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { getUserProfile } from "../../services/profileService";
-import { getUnreadCount } from "../../services/notificationService";
 import { getTransactions } from "../../services/transactionService";
+import { useNotifications } from "../../contexts/NotificationContext";
 
 const Home = () => {
   const router = useRouter();
   const { user } = useAuth();
+  const { unreadCount } = useNotifications();
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   // User data
   const [profile, setProfile] = useState(null);
-  const [notificationCount, setNotificationCount] = useState(0);
   const [recentActivities, setRecentActivities] = useState([]);
 
   useEffect(() => {
@@ -43,10 +43,6 @@ const Home = () => {
       if (profileData) {
         setProfile(profileData);
       }
-
-      // Fetch unread notifications count
-      const { count } = await getUnreadCount();
-      setNotificationCount(count || 0);
 
       // Fetch recent transactions and transform to activities
       const { data: transactionsData } = await getTransactions();
@@ -223,10 +219,10 @@ const Home = () => {
             >
               <View style={styles.notificationWrapper}>
                 <Text style={styles.bellIcon}>🔔</Text>
-                {notificationCount > 0 && (
+                {unreadCount > 0 && (
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>
-                      {notificationCount > 9 ? '9+' : notificationCount}
+                      {unreadCount > 9 ? '9+' : unreadCount}
                     </Text>
                   </View>
                 )}

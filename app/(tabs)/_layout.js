@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Tabs, useRouter } from "expo-router";
-import { View, Image, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Image, Text, TouchableOpacity } from "react-native";
 import styles from "../../styles/styles";
 import CreateModal from "../../components/createmodal";
 
