@@ -29,7 +29,7 @@ export default function Layout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: "#FFC107",
-          tabBarInactiveTintColor: "#ffffffff",
+          tabBarInactiveTintColor: "#c0c0c0ff",
           tabBarItemStyle: {
             width: "100%",
             height: "100%",
@@ -44,7 +44,7 @@ export default function Layout() {
             borderTopWidth: 0,
             position: "absolute",
           },
-          tabBarIconStyle: { marginTop: 10 },
+          tabBarIconStyle: { marginTop: 7 },
           tabBarLabelStyle: {
             fontSize: 10,
             marginTop: 4,
@@ -63,7 +63,7 @@ export default function Layout() {
                     ? require("../../assets/activehome.png")
                     : require("../../assets/home.png")
                 }
-                style={{ width: 27, height: 27, tintColor: color }}
+                style={{ width: 25, height: 25, tintColor: color }}
               />
             ),
           }}
@@ -79,7 +79,7 @@ export default function Layout() {
                     ? require("../../assets/activebrowse.png")
                     : require("../../assets/browse.png")
                 }
-                style={{ width: 27, height: 27, tintColor: color }}
+                style={{ width: 25, height: 25, tintColor: color }}
               />
             ),
           }}
@@ -98,8 +98,8 @@ export default function Layout() {
               >
                 <View style={styles.createButton}>
                   <Image
-                    source={require("../../assets/create.png")}
-                    style={{ width: 27, height: 27 }}
+                    source={require("../../assets/plus.png")}
+                    style={{ width: 35, height: 35 }}
                   />
                 </View>
               </TouchableOpacity>
@@ -117,7 +117,7 @@ export default function Layout() {
                     ? require("../../assets/activetransaction.png")
                     : require("../../assets/transaction.png")
                 }
-                style={{ width: 27, height: 27, tintColor: color }}
+                style={{ width: 25, height: 25, tintColor: color }}
               />
             ),
           }}
@@ -133,7 +133,7 @@ export default function Layout() {
                     ? require("../../assets/activeprofile.png")
                     : require("../../assets/profile.png")
                 }
-                style={{ width: 27, height: 27, tintColor: color }}
+                style={{ width: 25, height: 25, tintColor: color }}
               />
             ),
           }}
