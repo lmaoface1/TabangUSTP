@@ -28,7 +28,7 @@ export default function Layout() {
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: "#ffffffff",
+          tabBarActiveTintColor: "#FFC107",
           tabBarInactiveTintColor: "#ffffffff",
           tabBarItemStyle: {
             width: "100%",
@@ -37,14 +37,19 @@ export default function Layout() {
             alignItems: "center",
           },
           tabBarStyle: {
-            backgroundColor: "#19191D",
-            borderTopRightRadius: 20,
-            borderTopLeftRadius: 20,
-            height: 62,
+            backgroundColor: "#2A2A2E",
+            borderTopRightRadius: 15,
+            borderTopLeftRadius: 15,
+            height: 75,
             borderTopWidth: 0,
             position: "absolute",
           },
-          tabBarIconStyle: {},
+          tabBarIconStyle: { marginTop: 10 },
+          tabBarLabelStyle: {
+            fontSize: 10,
+            marginTop: 4,
+            fontWeight: "bold",
+          },
         }}
       >
         <Tabs.Screen
@@ -58,7 +63,7 @@ export default function Layout() {
                     ? require("../../assets/activehome.png")
                     : require("../../assets/home.png")
                 }
-                style={{ width: 24, height: 24, tintColor: color }}
+                style={{ width: 27, height: 27, tintColor: color }}
               />
             ),
           }}
@@ -71,10 +76,10 @@ export default function Layout() {
               <Image
                 source={
                   focused
-                    ? require("../../assets/browseactive.png")
+                    ? require("../../assets/activebrowse.png")
                     : require("../../assets/browse.png")
                 }
-                style={{ width: 24, height: 24, tintColor: color }}
+                style={{ width: 27, height: 27, tintColor: color }}
               />
             ),
           }}
@@ -92,7 +97,10 @@ export default function Layout() {
                 }}
               >
                 <View style={styles.createButton}>
-                  <Text style={{ fontSize: 30 }}>+</Text>
+                  <Image
+                    source={require("../../assets/create.png")}
+                    style={{ width: 27, height: 27 }}
+                  />
                 </View>
               </TouchableOpacity>
             ),
@@ -106,10 +114,10 @@ export default function Layout() {
               <Image
                 source={
                   focused
-                    ? require("../../assets/transactionactive.png")
+                    ? require("../../assets/activetransaction.png")
                     : require("../../assets/transaction.png")
                 }
-                style={{ width: 24, height: 24, tintColor: color }}
+                style={{ width: 27, height: 27, tintColor: color }}
               />
             ),
           }}
@@ -122,10 +130,10 @@ export default function Layout() {
               <Image
                 source={
                   focused
-                    ? require("../../assets/profileactive.png")
+                    ? require("../../assets/activeprofile.png")
                     : require("../../assets/profile.png")
                 }
-                style={{ width: 24, height: 24, tintColor: color }}
+                style={{ width: 27, height: 27, tintColor: color }}
               />
             ),
           }}
