@@ -30,6 +30,7 @@ import {
   updateProgress,
   calculateProgress,
 } from "../../services/transactionService";
+import { supabase } from "../../lib/supabase";
 
 export default function Transact() {
   const scheme = useColorScheme();
@@ -61,6 +62,14 @@ export default function Transact() {
     if (user) {
       loadTransactions();
     }
+
+    const channel = supabase
+      .channel('public:transactions')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, 
+        () => loadTransactions()
+      ).subscribe();
+
+    return () => supabase.removeChannel(channel);
   }, [user]);
 
   // Auto-update progress for in-progress transactions

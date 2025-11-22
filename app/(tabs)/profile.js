@@ -14,6 +14,7 @@ import * as ImagePicker from "expo-image-picker";
 import profileStyles from "../../styles/profileStyles";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
+import { supabase } from "../../lib/supabase";
 import {
   getUserProfile,
   updateUserProfile,
@@ -46,6 +47,14 @@ const Profile = () => {
 
   useEffect(() => {
     loadProfileData();
+
+    const channel = supabase
+      .channel(`public:profiles:${user?.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public' }, 
+        () => loadProfileData()
+      ).subscribe();
+
+    return () => supabase.removeChannel(channel);
   }, [user]);
 
   const loadProfileData = async () => {

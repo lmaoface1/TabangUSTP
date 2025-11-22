@@ -14,6 +14,7 @@ import { useLocalSearchParams, Stack } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { getRequests } from "../../services/requestService";
 import { getOffers } from "../../services/offerService";
+import { supabase } from "../../lib/supabase";
 import browseStyles from "../../styles/browseStyles";
 import Messages from "../../components/messages.js";
 import UserProfileOverlay from "../../components/UserProfileOverlay.js";
@@ -35,6 +36,19 @@ const SearchResultsScreen = () => {
 
   useEffect(() => {
     loadData();
+
+    const channel = supabase
+      .channel('public:requests_and_offers:search')
+      .on('postgres_changes', 
+        { event: '*', schema: 'public', table: 'requests' }, 
+        () => loadData()
+      )
+      .on('postgres_changes', 
+        { event: '*', schema: 'public', table: 'offers' }, 
+        () => loadData()
+      ).subscribe();
+
+    return () => supabase.removeChannel(channel);
   }, []);
 
   const loadData = async () => {

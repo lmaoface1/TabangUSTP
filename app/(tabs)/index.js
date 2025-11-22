@@ -15,6 +15,7 @@ import {
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { getUserProfile } from "../../services/profileService";
+import { supabase } from "../../lib/supabase";
 import { getTransactions } from "../../services/transactionService";
 import { useNotifications } from "../../contexts/NotificationContext";
 
@@ -34,6 +35,21 @@ const Home = () => {
     if (user) {
       loadHomeData();
     }
+
+    const transactionsChannel = supabase
+      .channel('public:transactions:home')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, loadHomeData)
+      .subscribe();
+
+    const profileChannel = supabase
+      .channel(`public:profiles:home:${user?.id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user?.id}` }, loadHomeData)
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(transactionsChannel);
+      supabase.removeChannel(profileChannel);
+    };
   }, [user]);
 
   const loadHomeData = async () => {

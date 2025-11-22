@@ -221,7 +221,8 @@ const Browse = () => {
     >
       <View style={browseStyles.cardContent}>
         <TouchableOpacity
-          onPress={() => {
+          onPress={(e) => {
+            e.stopPropagation(); // Prevent card press from firing
             const userForOverlay = {
               id: item.profileData?.id,
               name: item.name,
@@ -233,7 +234,6 @@ const Browse = () => {
             };
             setSelectedUser(userForOverlay);
             setProfileOverlayVisible(true);
-            e.stopPropagation(); // Prevent card press from firing
           }}
         >
           <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />

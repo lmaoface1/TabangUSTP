@@ -17,30 +17,33 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (visible && user?.id) {
-      fetchUserProfile(user.id);
-    } else if (!visible) {
-      // Reset on close
+    if (!visible || !user?.id) {
       setProfile(null);
       setLoading(true);
+      return;
     }
 
-    if (user?.id) {
-      const channel = supabase
+    let channel;
+
+    const setupSubscription = () => {
+      channel = supabase
         .channel(`public:profiles:${user.id}`)
-        .on('postgres_changes', 
-          { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, 
-          (payload) => {
-            setProfile(prev => ({ ...prev, ...payload.new }));
-          }
-        )
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, (payload) => {
+          setProfile(prev => (prev ? { ...prev, ...payload.new } : payload.new));
+        })
         .subscribe();
+    };
 
-      return () => supabase.removeChannel(channel);
-    }
+    fetchUserProfile(user.id, setupSubscription);
+
+    return () => {
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
+    };
   }, [visible, user?.id]);
 
-  const fetchUserProfile = async (userId) => {
+  const fetchUserProfile = async (userId, setupSubscription) => {
     setLoading(true);
     const { data, error } = await supabase
       .from("profiles")
@@ -52,6 +55,7 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
       console.error("Error fetching user profile:", error);
     } else {
       setProfile(data);
+      setupSubscription();
     }
     setLoading(false);
   };
