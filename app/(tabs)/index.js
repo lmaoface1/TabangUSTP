@@ -16,7 +16,7 @@ import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { getUserProfile } from "../../services/profileService";
 import { getUnreadCount } from "../../services/notificationService";
-import { getActivities } from "../../services/activityService";
+import { getTransactions } from "../../services/transactionService";
 
 const Home = () => {
   const router = useRouter();
@@ -28,10 +28,12 @@ const Home = () => {
   // User data
   const [profile, setProfile] = useState(null);
   const [notificationCount, setNotificationCount] = useState(0);
-  const [activities, setActivities] = useState([]);
+  const [recentActivities, setRecentActivities] = useState([]);
 
   useEffect(() => {
-    loadHomeData();
+    if (user) {
+      loadHomeData();
+    }
   }, [user]);
 
   const loadHomeData = async () => {
@@ -46,26 +48,92 @@ const Home = () => {
       const { count } = await getUnreadCount();
       setNotificationCount(count || 0);
 
-      // Fetch recent activities
-      const { data: activitiesData } = await getActivities(3);
-      if (activitiesData) {
-        setActivities(activitiesData);
+      // Fetch recent transactions and transform to activities
+      const { data: transactionsData } = await getTransactions();
+      if (transactionsData) {
+        const activities = transformTransactionsToActivities(transactionsData);
+        setRecentActivities(activities.slice(0, 5)); // Show only 5 most recent
       }
     } catch (error) {
-      console.error("Error loading home data:", error);
+      console.error('Error loading home data:', error);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   };
 
+  const transformTransactionsToActivities = (transactions) => {
+    return transactions.map(tx => {
+      const isRequester = tx.requester_id === user?.id;
+      const isProvider = tx.provider_id === user?.id;
+      const otherUser = isRequester ? tx.provider : tx.requester;
+      const otherUserName = otherUser?.full_name || 'Unknown';
+
+      let activity = {
+        id: tx.id,
+        transactionId: tx.id,
+        status: tx.status,
+        createdAt: tx.updated_at || tx.created_at,
+      };
+
+      // Set activity details based on status and role
+      switch (tx.status) {
+        case 'completed':
+          if (isProvider) {
+            activity.title = `Earned ${tx.credits} Time Credit${tx.credits > 1 ? 's' : ''}`;
+            activity.description = `${tx.title} for ${otherUserName}`;
+            activity.icon = '✓';
+            activity.iconType = 'success';
+          } else {
+            activity.title = 'Service Completed';
+            activity.description = `${tx.title} by ${otherUserName}`;
+            activity.icon = '✓';
+            activity.iconType = 'success';
+          }
+          break;
+
+        case 'in_progress':
+          if (isProvider) {
+            activity.title = 'Service in Progress';
+            activity.description = `${tx.title} for ${otherUserName}`;
+            activity.icon = '⚙';
+            activity.iconType = 'pending';
+          } else {
+            activity.title = 'Request in Progress';
+            activity.description = `${tx.title} by ${otherUserName}`;
+            activity.icon = '⚙';
+            activity.iconType = 'pending';
+          }
+          break;
+
+        case 'pending':
+          if (isProvider) {
+            activity.title = 'New Service Request';
+            activity.description = `${tx.title} from ${otherUserName}`;
+            activity.icon = '+';
+            activity.iconType = 'new';
+          } else {
+            activity.title = 'Request Pending';
+            activity.description = `Waiting for ${otherUserName} to accept`;
+            activity.icon = '🕐';
+            activity.iconType = 'pending';
+          }
+          break;
+
+        default:
+          activity.title = tx.title;
+          activity.description = `with ${otherUserName}`;
+          activity.icon = '•';
+          activity.iconType = 'default';
+      }
+
+      return activity;
+    }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); // Sort by most recent
+  };
+
   const onRefresh = () => {
     setRefreshing(true);
     loadHomeData();
-  };
-
-  const openAppointments = () => {
-    router.push("/appointments");
   };
 
   const openPostRequest = () => {
@@ -87,51 +155,41 @@ const Home = () => {
     }
   };
 
-  const getActivityIcon = (status) => {
-    switch (status) {
-      case "success":
-        return "✓";
-      case "new":
-        return "+";
-      case "pending":
-        return "🕐";
-      default:
-        return "•";
-    }
-  };
-
-  const getActivityIconStyle = (status) => {
-    switch (status) {
-      case "success":
-        return styles.successIcon;
-      case "new":
-        return styles.newIcon;
-      case "pending":
-        return styles.pendingIcon;
-      default:
-        return styles.successIcon;
-    }
-  };
-
   const formatTimeAgo = (date) => {
+    if (!date) return '';
+    
     const seconds = Math.floor((new Date() - new Date(date)) / 1000);
-
-    if (seconds < 60) return "Just now";
+    
+    if (seconds < 60) return 'Just now';
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} minute${minutes > 1 ? "s" : ""} ago`;
+    if (minutes < 60) return `${minutes} min${minutes > 1 ? 's' : ''} ago`;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
     const days = Math.floor(hours / 24);
-    return `${days} day${days > 1 ? "s" : ""} ago`;
+    if (days < 7) return `${days} day${days > 1 ? 's' : ''} ago`;
+    const weeks = Math.floor(days / 7);
+    return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+  };
+
+  const getActivityIconStyle = (iconType) => {
+    switch (iconType) {
+      case 'success': return styles.successIcon;
+      case 'new': return styles.newIcon;
+      case 'pending': return styles.pendingIcon;
+      default: return styles.defaultIcon;
+    }
+  };
+
+  const handleActivityPress = (activity) => {
+    // Navigate to transactions tab
+    router.push('/(tabs)/transact');
   };
 
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View
-          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-        >
-          <ActivityIndicator size="large" color="#0051ffff" />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color="#FFC107" />
         </View>
       </SafeAreaView>
     );
@@ -140,10 +198,14 @@ const Home = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0051ffff" />
-      <ScrollView
+      <ScrollView 
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh}
+            tintColor="#FFC107"
+          />
         }
       >
         {/* Header */}
@@ -152,7 +214,7 @@ const Home = () => {
             <View>
               <Text style={styles.welcomeText}>Hello,</Text>
               <Text style={styles.nameText}>
-                {profile?.full_name || profile?.first_name || "User"}!
+                {profile?.first_name || 'User'}!
               </Text>
             </View>
             <TouchableOpacity
@@ -163,7 +225,9 @@ const Home = () => {
                 <Text style={styles.bellIcon}>🔔</Text>
                 {notificationCount > 0 && (
                   <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{notificationCount}</Text>
+                    <Text style={styles.badgeText}>
+                      {notificationCount > 9 ? '9+' : notificationCount}
+                    </Text>
                   </View>
                 )}
               </View>
@@ -173,9 +237,7 @@ const Home = () => {
           <View style={styles.balanceCard}>
             <Text style={styles.balanceLabelText}>Your Balance</Text>
             <View style={styles.pointsContainer}>
-              <Text style={styles.pointsAmount}>
-                {profile?.time_credits || 0}
-              </Text>
+              <Text style={styles.pointsAmount}>{profile?.time_credits || 0}</Text>
               <Text style={styles.uPointsText}>Time Credits</Text>
             </View>
             <View style={styles.balanceGlow} />
@@ -204,14 +266,14 @@ const Home = () => {
             <Text style={styles.bodySublabel}>Quick Actions</Text>
           </View>
           <View style={styles.quickActionsContainer}>
-            <TouchableOpacity
+            <TouchableOpacity 
               style={styles.actionCard}
-              onPress={openAppointments}
+              onPress={() => router.push('/(tabs)/transact')}
             >
               <View style={[styles.actionIconContainer, styles.iconBlue]}>
                 <Text style={styles.actionIcon}>📋</Text>
               </View>
-              <Text style={styles.actionLabel}>Appointments</Text>
+              <Text style={styles.actionLabel}>Transactions</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -224,42 +286,43 @@ const Home = () => {
               <Text style={styles.actionLabel}>Post Request</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionCard}>
+            <TouchableOpacity 
+              style={styles.actionCard}
+              onPress={() => router.push('/(tabs)/browse')}
+            >
               <View style={[styles.actionIconContainer, styles.iconOrange]}>
-                <Text style={styles.actionIcon}>⭐</Text>
+                <Text style={styles.actionIcon}>🔍</Text>
               </View>
-              <Text style={styles.actionLabel}>View Matches</Text>
+              <Text style={styles.actionLabel}>Browse</Text>
             </TouchableOpacity>
           </View>
 
           {/* Recent Activity */}
           <View style={styles.sectionHeader}>
             <Text style={styles.bodySublabel}>Recent Activity</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/transact')}>
               <Text style={styles.seeAllText}>See All →</Text>
             </TouchableOpacity>
           </View>
+          
           <View style={styles.activityContainer}>
-            {activities.length > 0 ? (
-              activities.map((activity) => (
-                <TouchableOpacity key={activity.id} style={styles.activityItem}>
-                  <View
-                    style={[
-                      styles.activityIconWrapper,
-                      getActivityIconStyle(activity.status),
-                    ]}
-                  >
-                    <Text style={styles.activityIconText}>
-                      {getActivityIcon(activity.status)}
-                    </Text>
+            {recentActivities.length > 0 ? (
+              recentActivities.map((activity) => (
+                <TouchableOpacity 
+                  key={activity.id} 
+                  style={styles.activityItem}
+                  onPress={() => handleActivityPress(activity)}
+                >
+                  <View style={[styles.activityIconWrapper, getActivityIconStyle(activity.iconType)]}>
+                    <Text style={styles.activityIconText}>{activity.icon}</Text>
                   </View>
                   <View style={styles.activityContent}>
                     <Text style={styles.activityTitle}>{activity.title}</Text>
-                    <Text style={styles.activityDescription}>
+                    <Text style={styles.activityDescription} numberOfLines={1}>
                       {activity.description}
                     </Text>
                     <Text style={styles.activityTime}>
-                      {formatTimeAgo(activity.created_at)}
+                      {formatTimeAgo(activity.createdAt)}
                     </Text>
                   </View>
                   <View style={styles.activityArrow}>
@@ -268,12 +331,19 @@ const Home = () => {
                 </TouchableOpacity>
               ))
             ) : (
-              <View style={{ padding: 20, alignItems: "center" }}>
-                <Text style={{ color: "#999" }}>No recent activity</Text>
+              <View style={styles.emptyActivityContainer}>
+                <Text style={styles.emptyActivityIcon}>📭</Text>
+                <Text style={styles.emptyActivityText}>No recent activity</Text>
+                <Text style={styles.emptyActivitySubtext}>
+                  Start by browsing requests or posting your own!
+                </Text>
               </View>
             )}
           </View>
         </View>
+
+        {/* Bottom spacing for tab bar */}
+        <View style={{ height: 100 }} />
       </ScrollView>
     </SafeAreaView>
   );
