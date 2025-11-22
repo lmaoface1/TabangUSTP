@@ -42,7 +42,7 @@ const authStyles = StyleSheet.create({
     paddingHorizontal: 30,
     paddingTop: 30,
     paddingBottom: 20,
-    flex: 1.5, // for more height
+    flex: 1,
   },
   welcomeText: {
     fontSize: 32,
@@ -61,13 +61,13 @@ const authStyles = StyleSheet.create({
   },
   input: {
     height: 55,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#2A2A2E",
     borderRadius: 12,
     paddingHorizontal: 15,
     fontSize: 16,
-    color: "#000000",
+    color: "#ffffffff",
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: "#2A2A2E",
   },
 
   forgotPasswordButton: {
@@ -77,7 +77,7 @@ const authStyles = StyleSheet.create({
   },
   forgotPasswordText: {
     fontSize: 14,
-    color: "#918585ff",
+    color: "#FFC107",
     fontWeight: "500",
   },
 
@@ -92,7 +92,7 @@ const authStyles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 5,
     elevation: 5,
-    marginBottom: 30,
+    marginBottom: 20,
   },
   loginButtonText: {
     fontSize: 18,
@@ -104,7 +104,7 @@ const authStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 10,
+    paddingVertical: 5,
     backgroundColor: Card_Color,
   },
   signupPrompt: {
@@ -115,10 +115,21 @@ const authStyles = StyleSheet.create({
   },
   signupLink: {
     fontSize: 15,
-    color: "#0352fcff",
+    color: "#FFC107",
     fontWeight: "700",
-    textDecorationLine: "underline",
     marginBottom: 10,
+  },
+  leftarrow: {
+    width: 15,
+    height: 15,
+    marginRight: 5,
+    tintColor: "#FFC107",
+    alignSelf: "center",
+  },
+  rightarrow: {
+    width: 20,
+    height: 20,
+    marginLeft: 10,
   },
 });
 
