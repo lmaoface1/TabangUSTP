@@ -6,30 +6,19 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  Alert,
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
-import * as ImagePicker from "expo-image-picker";
 import profileStyles from "../../styles/profileStyles";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabase";
 import {
   getUserProfile,
-  updateUserProfile,
   getUserSkills,
-  getAllSkills,
-  addUserSkill,
-  removeUserSkill,
 } from "../../services/profileService";
-import {
-  getFeaturedWorks,
-  addFeaturedWork,
-  deleteFeaturedWork,
-} from "../../services/featuredWorksService";
-import EditProfileModal from "../../components/EditProfileModal";
-import SkillsModal from "../../components/SkillsModal";
+import { getFeaturedWorks } from "../../services/featuredWorksService";
+import { getUserReviews } from "../../services/reviewService";
 
 const Profile = () => {
   const router = useRouter();
@@ -39,11 +28,8 @@ const Profile = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [profile, setProfile] = useState(null);
   const [userSkills, setUserSkills] = useState([]);
-  const [allSkills, setAllSkills] = useState([]);
   const [featuredWorks, setFeaturedWorks] = useState([]);
-
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [skillsModalVisible, setSkillsModalVisible] = useState(false);
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     loadProfileData();
@@ -59,29 +45,17 @@ const Profile = () => {
 
   const loadProfileData = async () => {
     try {
-      // Load profile
-      const { data: profileData } = await getUserProfile();
-      if (profileData) {
-        setProfile(profileData);
-      }
+      const [profileRes, skillsRes, worksRes, reviewsRes] = await Promise.all([
+        getUserProfile(),
+        getUserSkills(),
+        getFeaturedWorks(),
+        getUserReviews(user?.id),
+      ]);
 
-      // Load skills
-      const { data: skillsData } = await getUserSkills();
-      if (skillsData) {
-        setUserSkills(skillsData);
-      }
-
-      // Load all available skills
-      const { data: allSkillsData } = await getAllSkills();
-      if (allSkillsData) {
-        setAllSkills(allSkillsData);
-      }
-
-      // Load featured works
-      const { data: worksData } = await getFeaturedWorks();
-      if (worksData) {
-        setFeaturedWorks(worksData);
-      }
+      if (profileRes.data) setProfile(profileRes.data);
+      if (skillsRes.data) setUserSkills(skillsRes.data);
+      if (worksRes.data) setFeaturedWorks(worksRes.data);
+      if (reviewsRes.data) setReviews(reviewsRes.data);
     } catch (error) {
       console.error("Error loading profile:", error);
     } finally {
@@ -95,123 +69,21 @@ const Profile = () => {
     loadProfileData();
   };
 
-  const goToSettings = () => {
-    router.push("/settings");
-  };
+  const goToSettings = () => router.push("/settings");
 
-  const handleSaveProfile = async (formData) => {
-    const { error } = await updateUserProfile(formData);
-    if (error) {
-      Alert.alert("Error", "Failed to update profile");
-    } else {
-      Alert.alert("Success", "Profile updated successfully");
-      setEditModalVisible(false);
-      loadProfileData();
-    }
-  };
-
-  const handleAddSkill = async (skillId) => {
-    const { error } = await addUserSkill(skillId);
-    if (error) {
-      Alert.alert("Error", "Failed to add skill");
-    } else {
-      loadProfileData();
-    }
-  };
-
-  const handleRemoveSkill = async (userSkillId) => {
-    const { error } = await removeUserSkill(userSkillId);
-    if (error) {
-      Alert.alert("Error", "Failed to remove skill");
-    } else {
-      loadProfileData();
-    }
-  };
-
-  const pickImage = async (type) => {
-    // Request permission
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Permission needed", "Please grant camera roll permission");
-      return;
-    }
-
-    // Pick image
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: type === "avatar" ? [1, 1] : [16, 9],
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      const imageUri = result.assets[0].uri;
-
-      // For now, just update locally
-      // In production, you'd upload to Supabase Storage first
-      if (type === "avatar") {
-        await updateUserProfile({ avatar_url: imageUri });
-      } else {
-        await updateUserProfile({ banner_url: imageUri });
-      }
-      loadProfileData();
-    }
-  };
-
-  const handleAddFeaturedWork = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Permission needed", "Please grant camera roll permission");
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      const imageUri = result.assets[0].uri;
-      const { error } = await addFeaturedWork(imageUri);
-
-      if (error) {
-        Alert.alert("Error", "Failed to add featured work");
-      } else {
-        loadProfileData();
-      }
-    }
-  };
-
-  const handleDeleteFeaturedWork = (workId) => {
-    Alert.alert(
-      "Delete Work",
-      "Are you sure you want to delete this featured work?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            const { error } = await deleteFeaturedWork(workId);
-            if (error) {
-              Alert.alert("Error", "Failed to delete work");
-            } else {
-              loadProfileData();
-            }
-          },
-        },
-      ]
-    );
+  const renderStars = (rating) => {
+    return [...Array(5)].map((_, i) => (
+      <Text key={i} style={{ color: i < rating ? '#FFC107' : '#3a3a3a', fontSize: 14 }}>
+        ★
+      </Text>
+    ));
   };
 
   if (loading) {
     return (
       <SafeAreaView style={profileStyles.container}>
-        <View
-          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-        >
-          <ActivityIndicator size="large" color="#007AFF" />
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <ActivityIndicator size="large" color="#FFC107" />
         </View>
       </SafeAreaView>
     );
@@ -221,101 +93,64 @@ const Profile = () => {
     <SafeAreaView style={profileStyles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFC107" />}
       >
         {/* Header */}
         <View style={profileStyles.header}>
           <Text style={profileStyles.headerTitle}>Profile</Text>
-          <TouchableOpacity
-            style={profileStyles.settingsButton}
-            onPress={goToSettings}
-          >
-            <Image
-              source={require("../../assets/settingicon.png")}
-              style={profileStyles.settingsIcon}
-            />
+          <TouchableOpacity style={profileStyles.settingsButton} onPress={goToSettings}>
+            <Image source={require("../../assets/settingicon.png")} style={profileStyles.settingsIcon} />
           </TouchableOpacity>
         </View>
 
-        {/* Profile Banner with Image */}
-        <TouchableOpacity
-          style={profileStyles.profileBanner}
-          onPress={() => pickImage("banner")}
-          activeOpacity={0.8}
-        >
+        {/* Profile Banner */}
+        <View style={profileStyles.profileBanner}>
           <Image
-            source={
-              profile?.banner_url
-                ? { uri: profile.banner_url }
-                : {
-                    uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
-                  }
-            }
+            source={profile?.banner_url ? { uri: profile.banner_url } : { uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif" }}
             style={profileStyles.bannerImage}
             resizeMode="cover"
           />
-          <View style={profileStyles.bannerOverlay}>
-            <Text style={profileStyles.editBannerText}>📷 Change Banner</Text>
-          </View>
-
-          <TouchableOpacity
-            style={profileStyles.avatarWrapper}
-            onPress={() => pickImage("avatar")}
-            activeOpacity={0.8}
-          >
+          <View style={profileStyles.avatarWrapper}>
             <Image
-              source={
-                profile?.avatar_url
-                  ? { uri: profile.avatar_url }
-                  : require("../../assets/john.png")
-              }
+              source={profile?.avatar_url ? { uri: profile.avatar_url } : require("../../assets/john.png")}
               style={profileStyles.avatar}
               resizeMode="cover"
             />
-            <View style={profileStyles.avatarEditOverlay}>
-              <Text style={profileStyles.avatarEditText}>📷</Text>
-            </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
-
-        {/* Name and Edit Button */}
-        <View style={profileStyles.nameContainer}>
-          <Text style={profileStyles.nameText}>
-            {profile?.full_name || "User Name"}
-          </Text>
-          <TouchableOpacity
-            style={profileStyles.editButton}
-            onPress={() => setEditModalVisible(true)}
-          >
-            <Text style={profileStyles.editButtonText}>✏️ Edit Profile</Text>
-          </TouchableOpacity>
+          </View>
         </View>
 
-        {/* About Me Section */}
-        <View style={profileStyles.section}>
-          <View style={profileStyles.sectionHeader}>
-            <Text style={profileStyles.sectionTitle}>About Me</Text>
-            <TouchableOpacity onPress={() => setEditModalVisible(true)}>
-              <Text style={profileStyles.editIcon}>✏️</Text>
-            </TouchableOpacity>
+        {/* Name and Stats */}
+        <View style={profileStyles.nameContainer}>
+          <Text style={profileStyles.nameText}>{profile?.full_name || "User Name"}</Text>
+          <View style={profileStyles.statsRow}>
+            <View style={profileStyles.statItem}>
+              <Text style={profileStyles.statValue}>{profile?.time_credits || 0}</Text>
+              <Text style={profileStyles.statLabel}>U-Points</Text>
+            </View>
+            <View style={profileStyles.statDivider} />
+            <View style={profileStyles.statItem}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={profileStyles.statValue}>{profile?.rating?.toFixed(1) || '0.0'}</Text>
+                <Text style={{ color: '#FFC107', marginLeft: 4 }}>★</Text>
+              </View>
+              <Text style={profileStyles.statLabel}>{profile?.total_ratings || 0} reviews</Text>
+            </View>
           </View>
+        </View>
+
+        {/* About Me */}
+        <View style={profileStyles.section}>
+          <Text style={profileStyles.sectionTitle}>About Me</Text>
           <View style={profileStyles.aboutCard}>
             <Text style={profileStyles.aboutText}>
-              {profile?.bio || "No bio added yet. Tap edit to add one!"}
+              {profile?.bio || "No bio added yet."}
             </Text>
           </View>
         </View>
 
-        {/* Skills Section */}
+        {/* Skills */}
         <View style={profileStyles.section}>
-          <View style={profileStyles.sectionHeader}>
-            <Text style={profileStyles.sectionTitle}>Skills</Text>
-            <TouchableOpacity onPress={() => setSkillsModalVisible(true)}>
-              <Text style={profileStyles.editIcon}>✏️</Text>
-            </TouchableOpacity>
-          </View>
+          <Text style={profileStyles.sectionTitle}>Skills</Text>
           <View style={profileStyles.skillsContainer}>
             {userSkills.length > 0 ? (
               userSkills.map((us) => (
@@ -324,79 +159,61 @@ const Profile = () => {
                 </View>
               ))
             ) : (
-              <TouchableOpacity
-                style={profileStyles.addSkillButton}
-                onPress={() => setSkillsModalVisible(true)}
-              >
-                <Text style={profileStyles.addSkillText}>+ Add Skills</Text>
-              </TouchableOpacity>
+              <Text style={profileStyles.emptyText}>No skills added yet</Text>
             )}
           </View>
         </View>
 
-        {/* Featured Works Section */}
+        {/* Featured Works */}
         <View style={profileStyles.section}>
-          <View style={profileStyles.sectionHeader}>
-            <Text style={profileStyles.sectionTitle}>Featured Works</Text>
-            <TouchableOpacity onPress={handleAddFeaturedWork}>
-              <Text style={profileStyles.editIcon}>+</Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={profileStyles.worksScrollContainer}
-          >
-            {featuredWorks.map((work) => (
-              <TouchableOpacity
-                key={work.id}
-                style={profileStyles.workCard}
-                onLongPress={() => handleDeleteFeaturedWork(work.id)}
-              >
-                <Image
-                  source={{ uri: work.image_url }}
-                  style={profileStyles.workImage}
-                  resizeMode="cover"
-                />
-                <View style={profileStyles.workDeleteOverlay}>
-                  <Text style={profileStyles.workDeleteText}>🗑️</Text>
+          <Text style={profileStyles.sectionTitle}>Featured Works</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={profileStyles.worksScrollContainer}>
+            {featuredWorks.length > 0 ? (
+              featuredWorks.map((work) => (
+                <View key={work.id} style={profileStyles.workCard}>
+                  <Image source={{ uri: work.image_url }} style={profileStyles.workImage} resizeMode="cover" />
                 </View>
-              </TouchableOpacity>
-            ))}
-
-            {featuredWorks.length === 0 && (
-              <TouchableOpacity
-                style={profileStyles.addWorkCard}
-                onPress={handleAddFeaturedWork}
-              >
-                <Text style={profileStyles.addWorkIcon}>+</Text>
-                <Text style={profileStyles.addWorkText}>Add Work</Text>
-              </TouchableOpacity>
+              ))
+            ) : (
+              <Text style={profileStyles.emptyText}>No featured works yet</Text>
             )}
           </ScrollView>
         </View>
 
-        {/* Add spacing at bottom */}
+        {/* Reviews Section */}
+        <View style={profileStyles.section}>
+          <Text style={profileStyles.sectionTitle}>Reviews ({reviews.length})</Text>
+          {reviews.length > 0 ? (
+            reviews.map((review) => (
+              <View key={review.id} style={profileStyles.reviewCard}>
+                <View style={profileStyles.reviewHeader}>
+                  <Image
+                    source={review.rater?.avatar_url ? { uri: review.rater.avatar_url } : require("../../assets/john.png")}
+                    style={profileStyles.reviewerAvatar}
+                  />
+                  <View style={profileStyles.reviewerInfo}>
+                    <Text style={profileStyles.reviewerName}>{review.rater?.full_name || 'Anonymous'}</Text>
+                    <View style={{ flexDirection: 'row' }}>{renderStars(review.rating)}</View>
+                  </View>
+                  <Text style={profileStyles.reviewDate}>
+                    {new Date(review.created_at).toLocaleDateString()}
+                  </Text>
+                </View>
+                <Text style={profileStyles.reviewText}>{review.review || 'No comment provided.'}</Text>
+                <Text style={profileStyles.reviewService}>Service: {review.transactions?.title || 'N/A'}</Text>
+              </View>
+            ))
+          ) : (
+            <View style={profileStyles.emptyReviews}>
+              <Text style={profileStyles.emptyIcon}>📝</Text>
+              <Text style={profileStyles.emptyText}>No reviews yet</Text>
+              <Text style={profileStyles.emptySubtext}>Complete services to receive reviews!</Text>
+            </View>
+          )}
+        </View>
+
         <View style={{ height: 100 }} />
       </ScrollView>
-
-      {/* Edit Profile Modal */}
-      <EditProfileModal
-        visible={editModalVisible}
-        onClose={() => setEditModalVisible(false)}
-        profile={profile}
-        onSave={handleSaveProfile}
-      />
-
-      {/* Skills Modal */}
-      <SkillsModal
-        visible={skillsModalVisible}
-        onClose={() => setSkillsModalVisible(false)}
-        userSkills={userSkills}
-        allSkills={allSkills}
-        onAddSkill={handleAddSkill}
-        onRemoveSkill={handleRemoveSkill}
-      />
     </SafeAreaView>
   );
 };

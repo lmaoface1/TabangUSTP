@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native";
 const profileStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#19191D", // dark background like index body
+    backgroundColor: "#19191D",
   },
   header: {
     flexDirection: "row",
@@ -11,7 +11,7 @@ const profileStyles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 16,
-    backgroundColor: "#19191D", // match container background
+    backgroundColor: "#19191D",
   },
   headerTitle: {
     fontSize: 32,
@@ -23,8 +23,6 @@ const profileStyles = StyleSheet.create({
     height: 45,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0)",
-    borderRadius: 20,
   },
   settingsIcon: {
     tintColor: "#FFC107",
@@ -40,19 +38,11 @@ const profileStyles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  bannerOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(0, 81, 255, 0.1)",
-  },
   avatarWrapper: {
     position: "absolute",
     bottom: -50,
     alignSelf: "center",
-    shadowColor: "#0051ff",
+    shadowColor: "#FFC107",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -62,13 +52,8 @@ const profileStyles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    borderWidth: 5,
-    borderColor: "#ffffff",
-  },
-  avatarText: {
-    fontSize: 36,
-    fontWeight: "700",
-    color: "#ffffff",
+    borderWidth: 4,
+    borderColor: "#FFC107",
   },
   nameContainer: {
     alignItems: "center",
@@ -76,17 +61,45 @@ const profileStyles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   nameText: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "700",
     color: "#ffffff",
     textAlign: "center",
+    marginBottom: 16,
+  },
+  statsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2A2A2E",
+    borderRadius: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 32,
+  },
+  statItem: {
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#FFC107",
+  },
+  statLabel: {
+    fontSize: 12,
+    color: "#A9A9A9",
+    marginTop: 4,
+  },
+  statDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: "#3a3a3a",
   },
   section: {
     paddingHorizontal: 24,
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "700",
     color: "#ffffff",
     marginBottom: 14,
@@ -95,17 +108,11 @@ const profileStyles = StyleSheet.create({
     backgroundColor: "#2A2A2E",
     borderRadius: 16,
     padding: 18,
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
   },
   aboutText: {
     fontSize: 15,
     color: "#ffffff",
     lineHeight: 22,
-    marginBottom: 16,
   },
   skillsContainer: {
     flexDirection: "row",
@@ -113,14 +120,10 @@ const profileStyles = StyleSheet.create({
     gap: 10,
   },
   skillBadge: {
-    flexDirection: "row",
-    alignItems: "center",
     backgroundColor: "#2C2C2E",
     borderRadius: 20,
     paddingVertical: 8,
     paddingHorizontal: 14,
-    marginRight: 10,
-    marginBottom: 10,
     borderWidth: 1,
     borderColor: "#FFC107",
   },
@@ -139,149 +142,71 @@ const profileStyles = StyleSheet.create({
     borderRadius: 16,
     overflow: "hidden",
     elevation: 3,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
   },
   workImage: {
     width: "100%",
     height: "100%",
   },
-  workPlaceholder: {
-    width: "100%",
-    height: "100%",
-    backgroundColor: "#e6f0ff",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-    borderColor: "#cce0ff",
-    borderStyle: "dashed",
+  emptyText: {
+    color: "#A9A9A9",
+    fontSize: 14,
   },
-  workPlaceholderIcon: {
+  emptySubtext: {
+    color: "#666",
+    fontSize: 12,
+    marginTop: 4,
+  },
+  emptyIcon: {
     fontSize: 40,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-
-  editIcon: {
-    fontSize: 18,
-    color: "#007AFF",
-  },
-
-  editButton: {
-    backgroundColor: "#007AFF",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-    marginTop: 10,
-  },
-
-  editButtonText: {
-    color: "#fff",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-
-  bannerOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0, 0, 0, 0.3)",
-    justifyContent: "center",
-    alignItems: "center",
-    opacity: 0,
-  },
-
-  editBannerText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
-  avatarEditOverlay: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
-    backgroundColor: "#007AFF",
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 3,
-    borderColor: "#fff",
-  },
-
-  avatarEditText: {
-    fontSize: 14,
-  },
-
-  addSkillButton: {
-    backgroundColor: "#2C2C2E",
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: "#FFC107",
-    borderStyle: "dashed",
-  },
-
-  addSkillText: {
-    color: "#FFC107",
-    fontSize: 14,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-
-  skillIcon: {
-    fontSize: 16,
-    marginRight: 6,
-  },
-
-  addWorkCard: {
-    width: 150,
-    height: 150,
-    borderRadius: 12,
-    backgroundColor: "#F0F0F0",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-    borderColor: "#007AFF",
-    borderStyle: "dashed",
-    marginRight: 15,
-  },
-
-  addWorkIcon: {
-    fontSize: 40,
-    color: "#007AFF",
     marginBottom: 8,
   },
-
-  addWorkText: {
-    color: "#007AFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-
-  workDeleteOverlay: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    backgroundColor: "rgba(255, 59, 48, 0.9)",
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: "center",
+  emptyReviews: {
     alignItems: "center",
-    opacity: 0,
+    paddingVertical: 32,
+    backgroundColor: "#2A2A2E",
+    borderRadius: 16,
   },
-
-  workDeleteText: {
-    fontSize: 16,
+  // Review Card Styles
+  reviewCard: {
+    backgroundColor: "#2A2A2E",
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 12,
+  },
+  reviewHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  reviewerAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    marginRight: 12,
+  },
+  reviewerInfo: {
+    flex: 1,
+  },
+  reviewerName: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#ffffff",
+    marginBottom: 4,
+  },
+  reviewDate: {
+    fontSize: 12,
+    color: "#666",
+  },
+  reviewText: {
+    fontSize: 14,
+    color: "#ffffff",
+    lineHeight: 20,
+    marginBottom: 8,
+  },
+  reviewService: {
+    fontSize: 12,
+    color: "#A9A9A9",
+    fontStyle: "italic",
   },
 });
 

@@ -1,248 +1,398 @@
 import React, { useState, useEffect } from "react";
 import {
-  Modal,
   View,
   Text,
-  Image,
+  Modal,
   TouchableOpacity,
+  Image,
   ScrollView,
-  StyleSheet,
   ActivityIndicator,
+  Dimensions,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { supabase } from "../lib/supabase";
+import { getUserProfileWithReviews } from "../services/reviewService";
+
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const UserProfileOverlay = ({ visible, onClose, user }) => {
-  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [profileData, setProfileData] = useState(null);
 
   useEffect(() => {
-    if (!visible || !user?.id) {
-      setProfile(null);
-      setLoading(true);
-      return;
+    if (visible && user?.id) {
+      loadUserData();
     }
+  }, [visible, user]);
 
-    let channel;
-
-    const setupSubscription = () => {
-      channel = supabase
-        .channel(`public:profiles:${user.id}`)
-        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, (payload) => {
-          setProfile(prev => (prev ? { ...prev, ...payload.new } : payload.new));
-        })
-        .subscribe();
-    };
-
-    fetchUserProfile(user.id, setupSubscription);
-
-    return () => {
-      if (channel) {
-        supabase.removeChannel(channel);
-      }
-    };
-  }, [visible, user?.id]);
-
-  const fetchUserProfile = async (userId, setupSubscription) => {
+  const loadUserData = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*, skills:user_skills(skills(id, name))")
-      .eq("id", userId)
-      .single();
-
-    if (error) {
-      console.error("Error fetching user profile:", error);
-    } else {
-      setProfile(data);
-      setupSubscription();
-    }
+    const { data } = await getUserProfileWithReviews(user.id);
+    if (data) setProfileData(data);
     setLoading(false);
   };
 
-  if (!visible) {
-    return null;
-  }
-
   const renderStars = (rating) => {
-    const fullStars = Math.floor(rating);
-    return Array.from({ length: 5 }, (_, i) => (
-      <Text key={i} style={styles.ratingStar}>
-        {i < fullStars ? "★" : "☆"}
+    return [...Array(5)].map((_, i) => (
+      <Text key={i} style={{ color: i < rating ? "#FFC107" : "#3a3a3a", fontSize: 14 }}>
+        ★
       </Text>
     ));
   };
 
+  if (!visible) return null;
+
   return (
-    <Modal
-      animationType="slide"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onClose}
-    >
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} style={styles.backButton}>
-            <Text style={styles.closeButtonText}>✕</Text>
-          </TouchableOpacity>
-        </View>
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#FFC107" />
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.container}>
+          {/* Header with close */}
+          <View style={styles.header}>
+            <View style={styles.handle} />
+            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+              <Text style={styles.closeText}>✕</Text>
+            </TouchableOpacity>
           </View>
-        ) : profile ? (
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.profileBanner}>
-              <Image
-                source={{
-                  uri:
-                    profile.banner_url ||
-                    "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
-                }}
-                style={styles.bannerImage}
-              />
-              <View style={styles.avatarWrapper}>
+
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color="#FFC107" />
+            </View>
+          ) : (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {/* Banner & Avatar */}
+              <View style={styles.bannerSection}>
                 <Image
-                  source={{ uri: profile.avatar_url }}
-                  style={styles.avatar}
+                  source={profileData?.profile?.banner_url 
+                    ? { uri: profileData.profile.banner_url }
+                    : { uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif" }}
+                  style={styles.banner}
                 />
+                <View style={styles.avatarWrapper}>
+                  <Image
+                    source={profileData?.profile?.avatar_url
+                      ? { uri: profileData.profile.avatar_url }
+                      : require("../assets/john.png")}
+                    style={styles.avatar}
+                  />
+                </View>
               </View>
-            </View>
-            <View style={styles.nameContainer}>
-              <Text style={styles.nameText}>
-                {profile.first_name} {profile.last_name}
-              </Text>
-              <View style={styles.ratingContainer}>
-                {renderStars(profile.rating)}
-                <Text style={styles.ratingText}>
-                  {profile.rating ? profile.rating.toFixed(1) : "0.0"}
+
+              {/* Name & Stats */}
+              <View style={styles.profileInfo}>
+                <Text style={styles.name}>{profileData?.profile?.full_name || "User"}</Text>
+                <View style={styles.statsRow}>
+                  <View style={styles.statItem}>
+                    <Text style={styles.statValue}>{profileData?.profile?.time_credits || 0}</Text>
+                    <Text style={styles.statLabel}>U-Points</Text>
+                  </View>
+                  <View style={styles.statDivider} />
+                  <View style={styles.statItem}>
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                      <Text style={styles.statValue}>
+                        {profileData?.profile?.rating?.toFixed(1) || "0.0"}
+                      </Text>
+                      <Text style={{ color: "#FFC107", marginLeft: 4 }}>★</Text>
+                    </View>
+                    <Text style={styles.statLabel}>
+                      {profileData?.profile?.total_ratings || 0} reviews
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Bio */}
+              {profileData?.profile?.bio && (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>About</Text>
+                  <View style={styles.card}>
+                    <Text style={styles.bioText}>{profileData.profile.bio}</Text>
+                  </View>
+                </View>
+              )}
+
+              {/* Skills */}
+              {profileData?.skills?.length > 0 && (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>Skills</Text>
+                  <View style={styles.skillsContainer}>
+                    {profileData.skills.map((us) => (
+                      <View key={us.id} style={styles.skillBadge}>
+                        <Text style={styles.skillText}>{us.skills?.name}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              )}
+
+              {/* Featured Works */}
+              {profileData?.featuredWorks?.length > 0 && (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>Featured Works</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    {profileData.featuredWorks.map((work) => (
+                      <View key={work.id} style={styles.workCard}>
+                        <Image source={{ uri: work.image_url }} style={styles.workImage} />
+                      </View>
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
+
+              {/* Reviews */}
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>
+                  Reviews ({profileData?.reviews?.length || 0})
                 </Text>
+                {profileData?.reviews?.length > 0 ? (
+                  profileData.reviews.map((review) => (
+                    <View key={review.id} style={styles.reviewCard}>
+                      <View style={styles.reviewHeader}>
+                        <Image
+                          source={review.rater?.avatar_url
+                            ? { uri: review.rater.avatar_url }
+                            : require("../assets/john.png")}
+                          style={styles.reviewerAvatar}
+                        />
+                        <View style={styles.reviewerInfo}>
+                          <Text style={styles.reviewerName}>
+                            {review.rater?.full_name || "Anonymous"}
+                          </Text>
+                          <View style={{ flexDirection: "row" }}>
+                            {renderStars(review.rating)}
+                          </View>
+                        </View>
+                        <Text style={styles.reviewDate}>
+                          {new Date(review.created_at).toLocaleDateString()}
+                        </Text>
+                      </View>
+                      <Text style={styles.reviewText}>
+                        {review.review || "No comment provided."}
+                      </Text>
+                      <Text style={styles.reviewService}>
+                        Service: {review.transactions?.title || "N/A"}
+                      </Text>
+                    </View>
+                  ))
+                ) : (
+                  <View style={styles.emptyReviews}>
+                    <Text style={styles.emptyIcon}>📝</Text>
+                    <Text style={styles.emptyText}>No reviews yet</Text>
+                  </View>
+                )}
               </View>
-            </View>
-            <View style={styles.section}>
-              <View style={styles.aboutCard}>
-                <Text style={styles.sectionTitle}>About</Text>
-                <Text style={styles.aboutText}>
-                  {profile.bio || "This user hasn't added a bio yet."}
-                </Text>
-              </View>
-            </View>
-          </ScrollView>
-        ) : (
-          <View style={styles.loadingContainer}>
-            <Text style={styles.errorText}>Could not load user profile.</Text>
-          </View>
-        )}
-      </SafeAreaView>
+
+              <View style={{ height: 40 }} />
+            </ScrollView>
+          )}
+        </View>
+      </View>
     </Modal>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
+const styles = {
+  overlay: {
     flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "flex-end",
+  },
+  container: {
     backgroundColor: "#19191D",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: SCREEN_HEIGHT * 0.9,
+    minHeight: SCREEN_HEIGHT * 0.7,
+  },
+  header: {
+    alignItems: "center",
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    backgroundColor: "#3a3a3a",
+    borderRadius: 2,
+  },
+  closeButton: {
+    position: "absolute",
+    right: 20,
+    top: 12,
+    width: 32,
+    height: 32,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  closeText: {
+    fontSize: 20,
+    color: "#A9A9A9",
   },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    minHeight: 300,
   },
-  errorText: {
-    color: "#A9A9A9",
-    fontSize: 16,
+  bannerSection: {
+    height: 140,
+    marginBottom: 50,
   },
-  header: {
-    flexDirection: "row",
-    justifyContent: "flex-start",
-    padding: 16,
-    alignItems: "center",
-  },
-  backButton: {
-    backgroundColor: "rgba(42, 42, 46, 0.8)",
-    borderRadius: 20,
-    width: 40,
-    height: 40,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  closeButtonText: {
-    color: "#FFF",
-    fontSize: 22,
-    fontWeight: "400",
-  },
-  profileBanner: {
-    height: 180,
-    position: "relative",
-    marginBottom: 60,
-  },
-  bannerImage: {
+  banner: {
     width: "100%",
     height: "100%",
   },
   avatarWrapper: {
     position: "absolute",
-    bottom: -50,
+    bottom: -45,
     alignSelf: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 10,
   },
   avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     borderWidth: 4,
-    borderColor: "#19191D",
+    borderColor: "#FFC107",
   },
-  nameContainer: {
+  profileInfo: {
     alignItems: "center",
+    paddingHorizontal: 20,
     marginBottom: 24,
-  },  
-  nameText: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#FFF",
   },
-  ratingContainer: {
+  name: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#ffffff",
+    marginBottom: 16,
+  },
+  statsRow: {
     flexDirection: "row",
-    alignItems: "center",
-    marginTop: 8,
-  },
-  ratingStar: {
-    fontSize: 18,
-    color: "#FFC107",
-  },
-  ratingText: {
-    fontSize: 16,
-    color: "#FFF",
-    marginLeft: 8,
-    fontWeight: "600",
-  },
-  section: {
-    paddingHorizontal: 24,
-    marginBottom: 24,
-  },
-  aboutCard: {
     backgroundColor: "#2A2A2E",
     borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: "#3A3A3E",
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+  },
+  statItem: {
+    alignItems: "center",
+    paddingHorizontal: 16,
+  },
+  statValue: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#FFC107",
+  },
+  statLabel: {
+    fontSize: 11,
+    color: "#A9A9A9",
+    marginTop: 4,
+  },
+  statDivider: {
+    width: 1,
+    height: 36,
+    backgroundColor: "#3a3a3a",
+  },
+  section: {
+    paddingHorizontal: 20,
+    marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#ffffff",
     marginBottom: 12,
   },
-  aboutText: {
-    fontSize: 15,
-    color: "#A9A9A9",
-    lineHeight: 22,
+  card: {
+    backgroundColor: "#2A2A2E",
+    borderRadius: 14,
+    padding: 16,
   },
-});
+  bioText: {
+    fontSize: 14,
+    color: "#ffffff",
+    lineHeight: 20,
+  },
+  skillsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  skillBadge: {
+    backgroundColor: "#2C2C2E",
+    borderRadius: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: "#FFC107",
+  },
+  skillText: {
+    fontSize: 13,
+    color: "#ffffff",
+    fontWeight: "600",
+  },
+  workCard: {
+    width: 140,
+    height: 120,
+    borderRadius: 12,
+    overflow: "hidden",
+    marginRight: 12,
+  },
+  workImage: {
+    width: "100%",
+    height: "100%",
+  },
+  reviewCard: {
+    backgroundColor: "#2A2A2E",
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 12,
+  },
+  reviewHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  reviewerAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 10,
+  },
+  reviewerInfo: {
+    flex: 1,
+  },
+  reviewerName: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#ffffff",
+    marginBottom: 2,
+  },
+  reviewDate: {
+    fontSize: 11,
+    color: "#666",
+  },
+  reviewText: {
+    fontSize: 13,
+    color: "#ffffff",
+    lineHeight: 18,
+    marginBottom: 8,
+  },
+  reviewService: {
+    fontSize: 11,
+    color: "#A9A9A9",
+    fontStyle: "italic",
+  },
+  emptyReviews: {
+    alignItems: "center",
+    paddingVertical: 32,
+    backgroundColor: "#2A2A2E",
+    borderRadius: 14,
+  },
+  emptyIcon: {
+    fontSize: 32,
+    marginBottom: 8,
+  },
+  emptyText: {
+    color: "#A9A9A9",
+    fontSize: 14,
+  },
+};
 
 export default UserProfileOverlay;

@@ -1,0 +1,296 @@
+import React, { useState, useEffect } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Image,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
+import { getUserProfile, updateUserProfile } from "../../services/profileService";
+
+const EditProfile = () => {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [profile, setProfile] = useState(null);
+  const [formData, setFormData] = useState({
+    first_name: "",
+    last_name: "",
+    bio: "",
+    avatar_url: "",
+    banner_url: "",
+  });
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  const loadProfile = async () => {
+    const { data } = await getUserProfile();
+    if (data) {
+      setProfile(data);
+      setFormData({
+        first_name: data.first_name || "",
+        last_name: data.last_name || "",
+        bio: data.bio || "",
+        avatar_url: data.avatar_url || "",
+        banner_url: data.banner_url || "",
+      });
+    }
+    setLoading(false);
+  };
+
+  const pickImage = async (type) => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission needed", "Please grant camera roll permission");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: type === "avatar" ? [1, 1] : [16, 9],
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+      const uri = result.assets[0].uri;
+      setFormData(prev => ({
+        ...prev,
+        [type === "avatar" ? "avatar_url" : "banner_url"]: uri,
+      }));
+    }
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    const { error } = await updateUserProfile(formData);
+    setSaving(false);
+
+    if (error) {
+      Alert.alert("Error", "Failed to update profile");
+    } else {
+      Alert.alert("Success", "Profile updated successfully", [
+        { text: "OK", onPress: () => router.back() }
+      ]);
+    }
+  };
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#FFC107" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Text style={styles.backIcon}>←</Text>
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Edit Profile</Text>
+          <TouchableOpacity onPress={handleSave} disabled={saving}>
+            <Text style={[styles.saveButton, saving && { opacity: 0.5 }]}>
+              {saving ? "Saving..." : "Save"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Banner Image */}
+        <TouchableOpacity style={styles.bannerContainer} onPress={() => pickImage("banner")}>
+          <Image
+            source={formData.banner_url 
+              ? { uri: formData.banner_url } 
+              : { uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif" }}
+            style={styles.bannerImage}
+          />
+          <View style={styles.bannerOverlay}>
+            <Text style={styles.changePhotoText}>📷 Change Banner</Text>
+          </View>
+        </TouchableOpacity>
+
+        {/* Avatar */}
+        <TouchableOpacity style={styles.avatarContainer} onPress={() => pickImage("avatar")}>
+          <Image
+            source={formData.avatar_url 
+              ? { uri: formData.avatar_url } 
+              : require("../../assets/john.png")}
+            style={styles.avatar}
+          />
+          <View style={styles.avatarOverlay}>
+            <Text style={styles.avatarOverlayText}>📷</Text>
+          </View>
+        </TouchableOpacity>
+
+        {/* Form */}
+        <View style={styles.form}>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>First Name</Text>
+            <TextInput
+              style={styles.input}
+              value={formData.first_name}
+              onChangeText={(text) => setFormData(prev => ({ ...prev, first_name: text }))}
+              placeholder="Enter first name"
+              placeholderTextColor="#666"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Last Name</Text>
+            <TextInput
+              style={styles.input}
+              value={formData.last_name}
+              onChangeText={(text) => setFormData(prev => ({ ...prev, last_name: text }))}
+              placeholder="Enter last name"
+              placeholderTextColor="#666"
+            />
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Bio</Text>
+            <TextInput
+              style={[styles.input, styles.bioInput]}
+              value={formData.bio}
+              onChangeText={(text) => setFormData(prev => ({ ...prev, bio: text }))}
+              placeholder="Tell others about yourself..."
+              placeholderTextColor="#666"
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+            />
+          </View>
+        </View>
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = {
+  container: {
+    flex: 1,
+    backgroundColor: "#19191D",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  backIcon: {
+    fontSize: 24,
+    color: "#FFC107",
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#ffffff",
+  },
+  saveButton: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#FFC107",
+  },
+  bannerContainer: {
+    height: 150,
+    position: "relative",
+  },
+  bannerImage: {
+    width: "100%",
+    height: "100%",
+  },
+  bannerOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  changePhotoText: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  avatarContainer: {
+    alignSelf: "center",
+    marginTop: -50,
+    marginBottom: 24,
+  },
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 4,
+    borderColor: "#FFC107",
+  },
+  avatarOverlay: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: "#FFC107",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarOverlayText: {
+    fontSize: 14,
+  },
+  form: {
+    paddingHorizontal: 24,
+  },
+  inputGroup: {
+    marginBottom: 20,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#A9A9A9",
+    marginBottom: 8,
+  },
+  input: {
+    backgroundColor: "#2C2C2E",
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 16,
+    color: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#3a3a3a",
+  },
+  bioInput: {
+    minHeight: 120,
+    paddingTop: 16,
+  },
+};
+
+export default EditProfile;

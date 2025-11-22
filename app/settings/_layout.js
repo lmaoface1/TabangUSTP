@@ -1,41 +1,22 @@
-// app/settings/_layout.js
 import { Stack } from "expo-router";
-// ... (omitted style import)
 
 export default function SettingsLayout() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: "#FFFFFF",
-        headerStyle: {
-          backgroundColor: "#19191D",
-        },
-        headerTitleStyle: {
-          color: "#FFFFFF",
-          fontSize: 24,
-          fontWeight: "700",
-        },
+        headerShown: false,
+        animation: "slide_from_right",
       }}
     >
-      <Stack.Screen name="index" options={{ headerTitle: "Settings" }} />
-
-      <Stack.Screen name="notifs" options={{ headerTitle: "Notifications" }} />
-
-      <Stack.Screen
-        name="accountsettings"
-        options={{ headerTitle: "Account Settings" }}
-      />
-      <Stack.Screen
-        name="privacysecurity"
-        options={{ headerTitle: "Privacy & Security" }}
-      />
-
-      <Stack.Screen
-        name="helpsupport"
-        options={{ headerTitle: "Help & Support" }}
-      />
-
-      <Stack.Screen name="about" options={{ headerTitle: "About" }} />
+      <Stack.Screen name="index" />
+      <Stack.Screen name="editprofile" />
+      <Stack.Screen name="manageskills" />
+      <Stack.Screen name="featuredworks" />
+      <Stack.Screen name="accountsettings" />
+      <Stack.Screen name="notifs" />
+      <Stack.Screen name="privacysecurity" />
+      <Stack.Screen name="helpsupport" />
+      <Stack.Screen name="about" />
     </Stack>
   );
 }
