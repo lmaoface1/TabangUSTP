@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Modal,
   View,
@@ -7,11 +7,56 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { supabase } from "../lib/supabase";
 
 const UserProfileOverlay = ({ visible, onClose, user }) => {
-  if (!user) {
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (visible && user?.id) {
+      fetchUserProfile(user.id);
+    } else if (!visible) {
+      // Reset on close
+      setProfile(null);
+      setLoading(true);
+    }
+
+    if (user?.id) {
+      const channel = supabase
+        .channel(`public:profiles:${user.id}`)
+        .on('postgres_changes', 
+          { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, 
+          (payload) => {
+            setProfile(prev => ({ ...prev, ...payload.new }));
+          }
+        )
+        .subscribe();
+
+      return () => supabase.removeChannel(channel);
+    }
+  }, [visible, user?.id]);
+
+  const fetchUserProfile = async (userId) => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*, skills:user_skills(skills(id, name))")
+      .eq("id", userId)
+      .single();
+
+    if (error) {
+      console.error("Error fetching user profile:", error);
+    } else {
+      setProfile(data);
+    }
+    setLoading(false);
+  };
+
+  if (!visible) {
     return null;
   }
 
@@ -31,32 +76,42 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
       visible={visible}
       onRequestClose={onClose}
     >
-        <SafeAreaView style={styles.container}>
-          <View style={styles.header}>
-            <TouchableOpacity onPress={onClose} style={styles.backButton}>
-              <Text style={styles.closeButtonText}>✕</Text>
-            </TouchableOpacity>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={onClose} style={styles.backButton}>
+            <Text style={styles.closeButtonText}>✕</Text>
+          </TouchableOpacity>
+        </View>
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#FFC107" />
           </View>
+        ) : profile ? (
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={styles.profileBanner}>
               <Image
                 source={{
                   uri:
-                    user.banner_url ||
+                    profile.banner_url ||
                     "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
                 }}
                 style={styles.bannerImage}
               />
               <View style={styles.avatarWrapper}>
-                <Image source={{ uri: user.avatar }} style={styles.avatar} />
+                <Image
+                  source={{ uri: profile.avatar_url }}
+                  style={styles.avatar}
+                />
               </View>
             </View>
             <View style={styles.nameContainer}>
-              <Text style={styles.nameText}>{user.name}</Text>
+              <Text style={styles.nameText}>
+                {profile.first_name} {profile.last_name}
+              </Text>
               <View style={styles.ratingContainer}>
-                {renderStars(user.rating)}
+                {renderStars(profile.rating)}
                 <Text style={styles.ratingText}>
-                  {user.rating ? user.rating.toFixed(1) : "0.0"}
+                  {profile.rating ? profile.rating.toFixed(1) : "0.0"}
                 </Text>
               </View>
             </View>
@@ -64,12 +119,17 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
               <View style={styles.aboutCard}>
                 <Text style={styles.sectionTitle}>About</Text>
                 <Text style={styles.aboutText}>
-                  {user.bio || "This user hasn't added a bio yet."}
+                  {profile.bio || "This user hasn't added a bio yet."}
                 </Text>
               </View>
             </View>
           </ScrollView>
-        </SafeAreaView>
+        ) : (
+          <View style={styles.loadingContainer}>
+            <Text style={styles.errorText}>Could not load user profile.</Text>
+          </View>
+        )}
+      </SafeAreaView>
     </Modal>
   );
 };
@@ -78,6 +138,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#19191D",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  errorText: {
+    color: "#A9A9A9",
+    fontSize: 16,
   },
   header: {
     flexDirection: "row",
@@ -127,7 +196,7 @@ const styles = StyleSheet.create({
   nameContainer: {
     alignItems: "center",
     marginBottom: 24,
-  },
+  },  
   nameText: {
     fontSize: 24,
     fontWeight: "bold",

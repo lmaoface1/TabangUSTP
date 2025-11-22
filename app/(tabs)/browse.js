@@ -20,6 +20,7 @@ import browseStyles from "../../styles/browseStyles";
 import { getRequests } from "../../services/requestService";
 import { getOffers } from "../../services/offerService";
 import { createTransaction } from "../../services/transactionService";
+import { supabase } from "../../lib/supabase";
 import Messages from "../../components/messages.js";
 import UserProfileOverlay from "../../components/UserProfileOverlay.js";
 
@@ -68,6 +69,21 @@ const Browse = () => {
 
   useEffect(() => {
     loadData();
+
+    const channel = supabase
+      .channel('public:requests_and_offers')
+      .on('postgres_changes', 
+        { event: '*', schema: 'public', table: 'requests' }, 
+        () => loadData()
+      )
+      .on('postgres_changes', 
+        { event: '*', schema: 'public', table: 'offers' }, 
+        () => loadData()
+      )
+      .subscribe();
+
+    return () => supabase.removeChannel(channel);
+
   }, []);
 
   const loadData = async () => {
@@ -89,6 +105,7 @@ const Browse = () => {
           category: req.category,
           time_needed: req.time_needed,
           profileData: req.profiles,
+          type: 'request',
         }));
         setRequests(transformedRequests);
       }
@@ -105,6 +122,7 @@ const Browse = () => {
           category: offer.category,
           time_available: offer.time_available,
           profileData: offer.profiles,
+          type: 'offer',
         }));
         setOffers(transformedOffers);
       }
@@ -183,65 +201,31 @@ const Browse = () => {
     setShowMessages(true);
   };
 
-  // Handle initiating a transaction
-  const handleInitiateTransaction = async (item) => {
-    if (item.profileData?.id === user?.id) {
-      Alert.alert('Oops!', 'You cannot request your own service.');
-      return;
-    }
-
-    const isRequest = activeTab === "Requests";
-
-    const transactionData = {
-      request_id: isRequest ? item.id : null,
-      offer_id: !isRequest ? item.id : null,
-      requester_id: isRequest ? item.profileData?.id : user?.id,
-      provider_id: isRequest ? user?.id : item.profileData?.id,
-      title: item.title,
-      description: item.description,
-      time_duration: item.time_needed || item.time_available || '1 hour',
-      credits: item.credits,
-    };
-
-    const { data, error } = await createTransaction(transactionData);
-
-    if (error) {
-      Alert.alert('Error', 'Failed to initiate transaction. Please try again.');
-      return;
-    }
-
-    Alert.alert(
-      'Success!',
-      `Transaction initiated! You can now message ${item.name} to discuss details.`,
-      [
-        {
-          text: 'Message Now',
-          onPress: () => {
-            setMessageTarget({
-              id: item.profileData?.id,
-              name: item.name,
-              avatar_url: item.avatar,
-            });
-            setShowMessages(true);
-          }
-        },
-        {
-          text: 'View Transactions',
-          onPress: () => router.push('/(tabs)/transact'),
-        },
-        { text: 'OK' }
-      ]
-    );
+  const handleCardPress = (item) => {
+    router.push({
+      pathname: "/browse/details",
+      params: {
+        ...item,
+        // Pass complex objects as strings
+        profileData_bio: item.profileData?.bio,
+        profileData_banner_url: item.profileData?.banner_url,
+        profileData_id: item.profileData?.id,
+      },
+    });
   };
 
   const renderItemCard = ({ item }) => (
-    <TouchableOpacity style={browseStyles.card}>
+    <TouchableOpacity
+      style={browseStyles.card}
+      onPress={() => handleCardPress(item)}
+    >
       <View style={browseStyles.cardContent}>
         <TouchableOpacity
           onPress={() => {
             const userForOverlay = {
               id: item.profileData?.id,
               name: item.name,
+              // Pass all necessary data for the overlay
               avatar: item.avatar,
               rating: item.rating,
               bio: item.profileData?.bio,
@@ -249,6 +233,7 @@ const Browse = () => {
             };
             setSelectedUser(userForOverlay);
             setProfileOverlayVisible(true);
+            e.stopPropagation(); // Prevent card press from firing
           }}
         >
           <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
@@ -276,12 +261,6 @@ const Browse = () => {
             <View style={browseStyles.creditsBadge}>
               <Text style={browseStyles.creditsText}>{item.credits} U-Points</Text>
             </View>
-            <TouchableOpacity
-              style={browseStyles.messageButton}
-              onPress={() => handleMessagePress(item)}
-            >
-              <Text style={browseStyles.messageButtonText}>Message</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </View>
@@ -398,11 +377,6 @@ const Browse = () => {
               <Text style={[browseStyles.tabText, activeTab === "Offers" && browseStyles.activeTabText]}>
                 Offers
               </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={browseStyles.filterTab} onPress={openFilterModal}>
-              <Text style={browseStyles.filterTabIcon}>▼</Text>
-              <Text style={browseStyles.filterTabText}>Filter</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -7,21 +7,31 @@ import {
   TouchableOpacity, 
   Image, 
   StyleSheet,
-  ActivityIndicator 
+  ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useLocalSearchParams, Stack } from "expo-router";
+import { useAuth } from "../../contexts/AuthContext";
 import { getRequests } from "../../services/requestService";
 import { getOffers } from "../../services/offerService";
 import browseStyles from "../../styles/browseStyles";
+import Messages from "../../components/messages.js";
+import UserProfileOverlay from "../../components/UserProfileOverlay.js";
 
 const SearchResultsScreen = () => {
   const { query, tab } = useLocalSearchParams();
+  const { user } = useAuth();
   const searchQuery = query ? String(query).toLowerCase() : "";
   const activeTab = tab ? String(tab) : "Requests";
 
   const [requests, setRequests] = useState([]);
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const [showMessages, setShowMessages] = useState(false);
+  const [messageTarget, setMessageTarget] = useState(null);
+  const [profileOverlayVisible, setProfileOverlayVisible] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
     loadData();
@@ -44,6 +54,7 @@ const SearchResultsScreen = () => {
           avatar: req.profiles?.avatar_url || 'https://i.pravatar.cc/200',
           rating: req.profiles?.rating || 0,
           category: req.category,
+          profileData: req.profiles,
         }));
         setRequests(transformed);
       }
@@ -58,6 +69,7 @@ const SearchResultsScreen = () => {
           avatar: offer.profiles?.avatar_url || 'https://i.pravatar.cc/200',
           rating: offer.profiles?.rating || 0,
           category: offer.category,
+          profileData: offer.profiles,
         }));
         setOffers(transformed);
       }
@@ -85,10 +97,39 @@ const SearchResultsScreen = () => {
     );
   }, [searchQuery, activeTab, requests, offers]);
 
+  const handleMessagePress = async (item) => {
+    if (item.profileData?.id === user?.id) {
+      Alert.alert('Oops!', 'You cannot message yourself.');
+      return;
+    }
+
+    setMessageTarget({
+      id: item.profileData?.id,
+      name: item.name,
+      avatar_url: item.avatar,
+    });
+    setShowMessages(true);
+  };
+
   const renderCard = ({ item }) => (
     <TouchableOpacity style={browseStyles.card}>
       <View style={browseStyles.cardContent}>
-        <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
+        <TouchableOpacity
+          onPress={() => {
+            const userForOverlay = {
+              id: item.profileData?.id,
+              name: item.name,
+              avatar: item.avatar,
+              rating: item.rating,
+              bio: item.profileData?.bio,
+              banner_url: item.profileData?.banner_url,
+            };
+            setSelectedUser(userForOverlay);
+            setProfileOverlayVisible(true);
+          }}
+        >
+          <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
+        </TouchableOpacity>
         <View style={browseStyles.cardInfo}>
           <View style={browseStyles.cardHeader}>
             <View style={browseStyles.titleContainer}>
@@ -112,7 +153,10 @@ const SearchResultsScreen = () => {
             <View style={browseStyles.creditsBadge}>
               <Text style={browseStyles.creditsText}>{item.credits} U-Points</Text>
             </View>
-            <TouchableOpacity style={browseStyles.messageButton}>
+            <TouchableOpacity 
+              style={browseStyles.messageButton}
+              onPress={() => handleMessagePress(item)}
+            >
               <Text style={browseStyles.messageButtonText}>Message</Text>
             </TouchableOpacity>
           </View>
@@ -163,6 +207,23 @@ const SearchResultsScreen = () => {
           </View>
         )}
       </View>
+
+      {messageTarget && (
+        <Messages
+          visible={showMessages}
+          onClose={() => {
+            setShowMessages(false);
+            setMessageTarget(null);
+          }}
+          user={messageTarget}
+        />
+      )}
+
+      <UserProfileOverlay
+        visible={profileOverlayVisible}
+        onClose={() => setProfileOverlayVisible(false)}
+        user={selectedUser}
+      />
     </SafeAreaView>
   );
 };
