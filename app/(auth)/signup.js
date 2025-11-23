@@ -31,6 +31,10 @@ export default function SignUp() {
     confirmPassword: "",
   });
 
+  // SHOW/HIDE PASSWORD STATES
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
@@ -111,12 +115,11 @@ export default function SignUp() {
           </View>
 
           <View style={authStyles.formCard}>
-            {/* Header Text */}
             <Text style={[authStyles.welcomeText, { marginBottom: 10 }]}>
               {step === 1 ? "Personal Details" : "Set Password"}
             </Text>
 
-            {/*Step 1 Personal Info*/}
+            {/* STEP 1 */}
             {step === 1 && (
               <>
                 <Text style={authStyles.inputLabel}>School ID Number</Text>
@@ -171,32 +174,58 @@ export default function SignUp() {
               </>
             )}
 
-            {/*Step 2 for Passwords*/}
+            {/* STEP 2 */}
             {step === 2 && (
               <>
+                {/* PASSWORD */}
                 <Text style={authStyles.inputLabel}>Password</Text>
-                <TextInput
-                  style={authStyles.input}
-                  placeholder="At least 6 characters"
-                  placeholderTextColor="#A9A9A9"
-                  secureTextEntry={true}
-                  value={formData.password}
-                  onChangeText={(value) => handleInputChange("password", value)}
-                  editable={!loading}
-                />
+                <View style={{ position: "relative" }}>
+                  <TextInput
+                    style={authStyles.input}
+                    placeholder="At least 6 characters"
+                    placeholderTextColor="#A9A9A9"
+                    secureTextEntry={!showPassword}
+                    value={formData.password}
+                    onChangeText={(value) =>
+                      handleInputChange("password", value)
+                    }
+                    editable={!loading}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={{ position: "absolute", right: 12, top: 18 }}
+                  >
+                    <Text style={{ color: "#A9A9A9" }}>
+                      {showPassword ? "🙈" : "👁️"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
 
+                {/* CONFIRM PASSWORD */}
                 <Text style={authStyles.inputLabel}>Confirm Password</Text>
-                <TextInput
-                  style={authStyles.input}
-                  placeholder="Re-enter your password"
-                  placeholderTextColor="#A9A9A9"
-                  secureTextEntry={true}
-                  value={formData.confirmPassword}
-                  onChangeText={(value) =>
-                    handleInputChange("confirmPassword", value)
-                  }
-                  editable={!loading}
-                />
+                <View style={{ position: "relative" }}>
+                  <TextInput
+                    style={authStyles.input}
+                    placeholder="Re-enter your password"
+                    placeholderTextColor="#A9A9A9"
+                    secureTextEntry={!showConfirmPassword}
+                    value={formData.confirmPassword}
+                    onChangeText={(value) =>
+                      handleInputChange("confirmPassword", value)
+                    }
+                    editable={!loading}
+                  />
+                  <TouchableOpacity
+                    onPress={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    style={{ position: "absolute", right: 12, top: 18 }}
+                  >
+                    <Text style={{ color: "#A9A9A9" }}>
+                      {showConfirmPassword ? "🙈" : "👁️"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
 
                 {/* Back Button */}
                 <TouchableOpacity
@@ -238,7 +267,6 @@ export default function SignUp() {
             )}
           </View>
 
-          {/* Go Back to Login */}
           <View style={authStyles.signupContainer}>
             <Text style={authStyles.signupPrompt}>
               Already have an account?

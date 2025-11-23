@@ -54,6 +54,8 @@ export default function Login() {
     );
   };
 
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <SafeAreaView style={authStyles.container}>
       <KeyboardAvoidingView
@@ -88,15 +90,27 @@ export default function Login() {
             />
 
             <Text style={authStyles.inputLabel}>Password</Text>
-            <TextInput
-              style={authStyles.input}
-              placeholder="Enter Your Password"
-              placeholderTextColor="#A9A9A9"
-              secureTextEntry={true}
-              value={password}
-              onChangeText={setPassword}
-              editable={!loading}
-            />
+
+            <View style={{ position: "relative" }}>
+              <TextInput
+                style={authStyles.input}
+                placeholder="Enter Your Password"
+                placeholderTextColor="#A9A9A9"
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+                editable={!loading}
+              />
+
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={{ position: "absolute", right: 12, top: 18 }}
+              >
+                <Text style={{ color: "#A9A9A9" }}>
+                  {showPassword ? "🙈" : "👁️"}
+                </Text>
+              </TouchableOpacity>
+            </View>
 
             <TouchableOpacity
               style={authStyles.forgotPasswordButton}
