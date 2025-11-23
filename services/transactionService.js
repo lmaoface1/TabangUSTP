@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { createNotification } from './notificationService';
 
 // Get user's transactions
 export const getTransactions = async (status = null) => {
@@ -103,6 +104,15 @@ export const createTransaction = async (transactionData) => {
       .single();
 
     if (error) throw error;
+
+    // Create a notification for the provider
+    await createNotification(
+      data.provider_id,
+      "New Service Request",
+      `You have a new request for "${data.title}".`,
+      "transaction",
+      "/(tabs)/transact"
+    );
     return { data, error: null };
   } catch (error) {
     console.error('Error creating transaction:', error);
@@ -116,7 +126,7 @@ export const acceptTransaction = async (transactionId) => {
     // Get transaction details first
     const { data: transaction, error: txError } = await supabase
       .from('transactions')
-      .select('requester_id, credits')
+      .select('requester_id, credits, title')
       .eq('id', transactionId)
       .single();
 
@@ -151,6 +161,15 @@ export const acceptTransaction = async (transactionId) => {
       .single();
 
     if (error) throw error;
+
+    // Create a notification for the requester
+    await createNotification(
+      data.requester_id,
+      "Request Accepted!",
+      `Your request for "${data.title}" is now in progress.`,
+      "transaction",
+      "/(tabs)/transact"
+    );
     return { data, error: null };
   } catch (error) {
     console.error('Error accepting transaction:', error);
@@ -217,7 +236,7 @@ export const completeTransaction = async (transactionId) => {
     // Get transaction details
     const { data: transaction, error: txError } = await supabase
       .from('transactions')
-      .select('requester_id, provider_id, credits, status')
+      .select('requester_id, provider_id, credits, status, title')
       .eq('id', transactionId)
       .single();
 
@@ -276,6 +295,15 @@ export const completeTransaction = async (transactionId) => {
       throw error;
     }
 
+    // Create a notification for the requester
+    await createNotification(
+      data.requester_id,
+      "Service Completed",
+      `The service for "${data.title}" is complete. Please rate your experience.`,
+      "transaction",
+      "/(tabs)/transact"
+    );
+
     console.log(`✅ Transaction status updated`);
     console.log(`🏁 ========== COMPLETE TRANSACTION FINISHED ==========\n\n`);
 
@@ -289,6 +317,29 @@ export const completeTransaction = async (transactionId) => {
 // Cancel a transaction - NO CREDIT TRANSFER (nothing was deducted yet)
 export const cancelTransaction = async (transactionId) => {
   try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("No user logged in");
+
+    // Get transaction to notify the other user
+    const { data: tx, error: fetchError } = await supabase
+      .from('transactions')
+      .select('requester_id, provider_id, title')
+      .eq('id', transactionId)
+      .single();
+
+    if (fetchError) {
+      console.error("Could not fetch transaction to notify on cancel", fetchError);
+    } else {
+      const otherUserId = user.id === tx.requester_id ? tx.provider_id : tx.requester_id;
+      await createNotification(
+        otherUserId,
+        "Transaction Cancelled",
+        `The transaction for "${tx.title}" has been cancelled.`,
+        "transaction",
+        "/(tabs)/transact"
+      );
+    }
+
     const { data, error } = await supabase
       .from('transactions')
       .update({
@@ -329,6 +380,15 @@ export const rateTransaction = async (transactionId, ratedUserId, rating, review
 
     // Update provider's average rating
     await updateUserRating(ratedUserId);
+
+    // Notify the provider they received a rating
+    await createNotification(
+      ratedUserId,
+      "You've received a rating!",
+      `You received a ${rating}-star rating for a completed service.`,
+      "rating",
+      "/(tabs)/profile"
+    );
 
     return { data, error: null };
   } catch (error) {

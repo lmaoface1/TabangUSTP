@@ -344,12 +344,12 @@ const Home = () => {
 
             <TouchableOpacity
               style={styles.actionCard}
-              onPress={() => router.push("/(tabs)/browse")}
+              onPress={() => router.push("/messageslist")}
             >
               <View style={[styles.actionIconContainer, styles.iconOrange]}>
-                <Text style={styles.actionIcon}>🔍</Text>
+                <Text style={styles.actionIcon}>💬</Text>
               </View>
-              <Text style={styles.actionLabel}>Browse</Text>
+              <Text style={styles.actionLabel}>Messages</Text>
             </TouchableOpacity>
           </View>
 

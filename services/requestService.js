@@ -66,6 +66,15 @@ export const createRequest = async (requestData) => {
       .single();
 
     if (error) throw error;
+
+    // Call the database function to handle notifications
+    const { error: rpcError } = await supabase.rpc('notify_users_for_new_request', {
+      request_id_param: data.id
+    });
+    if (rpcError) {
+      console.error("Error calling notification function:", rpcError);
+    }
+
     return { data, error: null };
   } catch (error) {
     console.error('Error creating request:', error);
