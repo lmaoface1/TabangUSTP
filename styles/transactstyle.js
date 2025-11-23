@@ -1,8 +1,8 @@
 import { StyleSheet } from "react-native";
 
 const DARK_PALETTE = {
-  background: "#262626",
-  card: "#1b1b1f",
+  background: "#19191D",
+  card: "#1F1F23",
   headerText: "#F5E6C8",
   muted: "#9aa4b2",
   accent: "#FFB400",
@@ -39,15 +39,15 @@ export function createTransactStyles(colors) {
     container: { flex: 1, backgroundColor: colors.background },
 
     headerWrapper: {
-      backgroundColor: "#2a2a2a",
+      backgroundColor: "#1F1F23",
       borderBottomLeftRadius: 18,
       borderBottomRightRadius: 18,
       marginBottom: 12,
-      elevation: 3,
-      shadowColor: "#0051ff",
+      elevation: 10,
+      shadowColor: "#FFC107",
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.4,
-      shadowRadius: 6,
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
     },
 
     header: {
@@ -61,14 +61,50 @@ export function createTransactStyles(colors) {
 
     headerTitle: { fontSize: 32, fontWeight: "700", color: "#ffffff" },
 
+    searchContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: "#2A2A2E",
+      marginHorizontal: 24,
+      marginTop: 0,
+      marginBottom: 10,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: "#2a2a2a",
+      elevation: 2,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 4,
+    },
+    searchIcon: {
+      fontSize: 18,
+      marginRight: 5,
+      color: "#cccccc",
+    },
+    searchInput: {
+      flex: 1,
+      fontSize: 15,
+      color: "#ffffff",
+      height: 40,
+    },
+    filterButton: {
+      padding: 8,
+    },
+    filterIcon: {
+      fontSize: 18,
+      color: "#FFC107",
+    },
     tabContainer: {
       flexDirection: "row",
       paddingHorizontal: 24,
       marginBottom: 16,
+      marginLeft: 5,
       gap: 10,
-      backgroundColor: "#2a2a2a",
+      backgroundColor: colors.card,
       alignItems: "center",
-      justifyContent: "center",
       paddingBottom: 10,
       paddingTop: 10,
     },
@@ -77,10 +113,12 @@ export function createTransactStyles(colors) {
       paddingVertical: 8,
       borderRadius: 18,
       backgroundColor: "transparent",
+      borderWidth: 1,
+      borderColor: "#FFC107",
     },
     activeTab: { backgroundColor: colors.accent },
-    tabText: { fontSize: 13, color: colors.muted, fontWeight: "600" },
-    activeTabText: { color: "#fff" },
+    tabText: { fontSize: 14, color: "#FFC107", fontWeight: "600" },
+    activeTabText: { color: "#000000ff" },
 
     cardsContainer: {
       paddingHorizontal: 20,

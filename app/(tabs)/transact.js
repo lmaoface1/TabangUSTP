@@ -64,10 +64,13 @@ export default function Transact() {
     }
 
     const channel = supabase
-      .channel('public:transactions')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, 
+      .channel("public:transactions")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "transactions" },
         () => loadTransactions()
-      ).subscribe();
+      )
+      .subscribe();
 
     return () => supabase.removeChannel(channel);
   }, [user]);
@@ -590,6 +593,21 @@ export default function Transact() {
       <View style={styles.headerWrapper}>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Transactions</Text>
+        </View>
+
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search transactions..."
+            placeholderTextColor="#999"
+            value={() => {}}
+            onChangeText={() => {}}
+            onSubmitEditing={() => {}}
+          />
+          <TouchableOpacity style={styles.filterButton} onPress={() => {}}>
+            <Text style={styles.filterIcon}>⚙</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.tabContainer}>

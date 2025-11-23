@@ -7,24 +7,24 @@ const browseStyles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   loadingText: {
     marginTop: 10,
-    color: '#A9A9A9',
+    color: "#A9A9A9",
     fontSize: 14,
   },
   headerWrapper: {
-    backgroundColor: "#2a2a2a",
+    backgroundColor: "#1F1F23",
     borderBottomLeftRadius: 18,
     borderBottomRightRadius: 18,
     marginBottom: 12,
-    elevation: 3,
-    shadowColor: "#0051ff",
+    elevation: 10,
+    shadowColor: "#FFC107",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
   },
   header: {
     flexDirection: "row",
@@ -42,7 +42,7 @@ const browseStyles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1c1c1e",
+    backgroundColor: "#2A2A2E",
     marginHorizontal: 24,
     marginTop: 0,
     marginBottom: 16,
@@ -79,18 +79,19 @@ const browseStyles = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 24,
     marginBottom: 16,
+    marginLeft: 5,
     gap: 10,
-    backgroundColor: "#2a2a2a",
+    backgroundColor: "#1F1F23",
     alignItems: "center",
-    justifyContent: "center",
     paddingBottom: 10,
+    paddingTop: 5,
   },
   tab: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 22,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 18,
     backgroundColor: "transparent",
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: "#FFC107",
   },
   activeTab: {
@@ -130,6 +131,7 @@ const browseStyles = StyleSheet.create({
   flatListContent: {
     paddingHorizontal: 24,
     paddingBottom: 100,
+    paddingTop: 10,
   },
   card: {
     backgroundColor: "#1c1c1e",
@@ -244,8 +246,8 @@ const browseStyles = StyleSheet.create({
   },
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingVertical: 60,
   },
   emptyIcon: {
@@ -254,13 +256,13 @@ const browseStyles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 18,
-    fontWeight: '600',
-    color: '#ffffff',
+    fontWeight: "600",
+    color: "#ffffff",
     marginBottom: 8,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#A9A9A9',
+    color: "#A9A9A9",
   },
 
   // Modal Styles
@@ -295,13 +297,13 @@ const browseStyles = StyleSheet.create({
     shadowRadius: 8,
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#3a3a3a',
+    borderBottomColor: "#3a3a3a",
   },
   modalTitle: {
     fontSize: 20,
@@ -310,7 +312,7 @@ const browseStyles = StyleSheet.create({
   },
   modalClose: {
     fontSize: 24,
-    color: '#A9A9A9',
+    color: "#A9A9A9",
   },
   modalOption: {
     paddingVertical: 14,
@@ -350,7 +352,7 @@ const browseStyles = StyleSheet.create({
     color: "#FFC107",
     fontSize: 14,
     fontWeight: "700",
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   sectionArrow: {
@@ -373,7 +375,7 @@ const browseStyles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#FFC107",
     marginRight: 10,
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   checkboxSelected: {
     backgroundColor: "#FFC107",
@@ -393,7 +395,7 @@ const browseStyles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "#FFC107",
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   ratingOptionSelected: {
     backgroundColor: "#FFC107",
@@ -462,7 +464,7 @@ const browseStyles = StyleSheet.create({
     color: "#19191D",
     fontSize: 16,
     fontWeight: "700",
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.5,
   },
 });

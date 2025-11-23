@@ -11,7 +11,7 @@ const profileStyles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 16,
-    backgroundColor: "#19191D",
+    backgroundColor: "#1F1F23",
   },
   headerTitle: {
     fontSize: 32,

@@ -11,6 +11,7 @@ import {
   Keyboard,
   ActivityIndicator,
   RefreshControl,
+  Image,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
@@ -37,13 +38,26 @@ const Home = () => {
     }
 
     const transactionsChannel = supabase
-      .channel('public:transactions:home')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, loadHomeData)
+      .channel("public:transactions:home")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "transactions" },
+        loadHomeData
+      )
       .subscribe();
 
     const profileChannel = supabase
       .channel(`public:profiles:home:${user?.id}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user?.id}` }, loadHomeData)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${user?.id}`,
+        },
+        loadHomeData
+      )
       .subscribe();
 
     return () => {
@@ -67,7 +81,7 @@ const Home = () => {
         setRecentActivities(activities.slice(0, 5)); // Show only 5 most recent
       }
     } catch (error) {
-      console.error('Error loading home data:', error);
+      console.error("Error loading home data:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -75,72 +89,76 @@ const Home = () => {
   };
 
   const transformTransactionsToActivities = (transactions) => {
-    return transactions.map(tx => {
-      const isRequester = tx.requester_id === user?.id;
-      const isProvider = tx.provider_id === user?.id;
-      const otherUser = isRequester ? tx.provider : tx.requester;
-      const otherUserName = otherUser?.full_name || 'Unknown';
+    return transactions
+      .map((tx) => {
+        const isRequester = tx.requester_id === user?.id;
+        const isProvider = tx.provider_id === user?.id;
+        const otherUser = isRequester ? tx.provider : tx.requester;
+        const otherUserName = otherUser?.full_name || "Unknown";
 
-      let activity = {
-        id: tx.id,
-        transactionId: tx.id,
-        status: tx.status,
-        createdAt: tx.updated_at || tx.created_at,
-      };
+        let activity = {
+          id: tx.id,
+          transactionId: tx.id,
+          status: tx.status,
+          createdAt: tx.updated_at || tx.created_at,
+        };
 
-      // Set activity details based on status and role
-      switch (tx.status) {
-        case 'completed':
-          if (isProvider) {
-            activity.title = `Earned ${tx.credits} Time Credit${tx.credits > 1 ? 's' : ''}`;
-            activity.description = `${tx.title} for ${otherUserName}`;
-            activity.icon = '✓';
-            activity.iconType = 'success';
-          } else {
-            activity.title = 'Service Completed';
-            activity.description = `${tx.title} by ${otherUserName}`;
-            activity.icon = '✓';
-            activity.iconType = 'success';
-          }
-          break;
+        // Set activity details based on status and role
+        switch (tx.status) {
+          case "completed":
+            if (isProvider) {
+              activity.title = `Earned ${tx.credits} Time Credit${
+                tx.credits > 1 ? "s" : ""
+              }`;
+              activity.description = `${tx.title} for ${otherUserName}`;
+              activity.icon = "✓";
+              activity.iconType = "success";
+            } else {
+              activity.title = "Service Completed";
+              activity.description = `${tx.title} by ${otherUserName}`;
+              activity.icon = "✓";
+              activity.iconType = "success";
+            }
+            break;
 
-        case 'in_progress':
-          if (isProvider) {
-            activity.title = 'Service in Progress';
-            activity.description = `${tx.title} for ${otherUserName}`;
-            activity.icon = '⚙';
-            activity.iconType = 'pending';
-          } else {
-            activity.title = 'Request in Progress';
-            activity.description = `${tx.title} by ${otherUserName}`;
-            activity.icon = '⚙';
-            activity.iconType = 'pending';
-          }
-          break;
+          case "in_progress":
+            if (isProvider) {
+              activity.title = "Service in Progress";
+              activity.description = `${tx.title} for ${otherUserName}`;
+              activity.icon = "⚙";
+              activity.iconType = "pending";
+            } else {
+              activity.title = "Request in Progress";
+              activity.description = `${tx.title} by ${otherUserName}`;
+              activity.icon = "⚙";
+              activity.iconType = "pending";
+            }
+            break;
 
-        case 'pending':
-          if (isProvider) {
-            activity.title = 'New Service Request';
-            activity.description = `${tx.title} from ${otherUserName}`;
-            activity.icon = '+';
-            activity.iconType = 'new';
-          } else {
-            activity.title = 'Request Pending';
-            activity.description = `Waiting for ${otherUserName} to accept`;
-            activity.icon = '🕐';
-            activity.iconType = 'pending';
-          }
-          break;
+          case "pending":
+            if (isProvider) {
+              activity.title = "New Service Request";
+              activity.description = `${tx.title} from ${otherUserName}`;
+              activity.icon = "+";
+              activity.iconType = "new";
+            } else {
+              activity.title = "Request Pending";
+              activity.description = `Waiting for ${otherUserName} to accept`;
+              activity.icon = "🕐";
+              activity.iconType = "pending";
+            }
+            break;
 
-        default:
-          activity.title = tx.title;
-          activity.description = `with ${otherUserName}`;
-          activity.icon = '•';
-          activity.iconType = 'default';
-      }
+          default:
+            activity.title = tx.title;
+            activity.description = `with ${otherUserName}`;
+            activity.icon = "•";
+            activity.iconType = "default";
+        }
 
-      return activity;
-    }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); // Sort by most recent
+        return activity;
+      })
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); // Sort by most recent
   };
 
   const onRefresh = () => {
@@ -168,39 +186,45 @@ const Home = () => {
   };
 
   const formatTimeAgo = (date) => {
-    if (!date) return '';
-    
+    if (!date) return "";
+
     const seconds = Math.floor((new Date() - new Date(date)) / 1000);
-    
-    if (seconds < 60) return 'Just now';
+
+    if (seconds < 60) return "Just now";
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} min${minutes > 1 ? 's' : ''} ago`;
+    if (minutes < 60) return `${minutes} min${minutes > 1 ? "s" : ""} ago`;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
     const days = Math.floor(hours / 24);
-    if (days < 7) return `${days} day${days > 1 ? 's' : ''} ago`;
+    if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`;
     const weeks = Math.floor(days / 7);
-    return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+    return `${weeks} week${weeks > 1 ? "s" : ""} ago`;
   };
 
   const getActivityIconStyle = (iconType) => {
     switch (iconType) {
-      case 'success': return styles.successIcon;
-      case 'new': return styles.newIcon;
-      case 'pending': return styles.pendingIcon;
-      default: return styles.defaultIcon;
+      case "success":
+        return styles.successIcon;
+      case "new":
+        return styles.newIcon;
+      case "pending":
+        return styles.pendingIcon;
+      default:
+        return styles.defaultIcon;
     }
   };
 
   const handleActivityPress = (activity) => {
     // Navigate to transactions tab
-    router.push('/(tabs)/transact');
+    router.push("/(tabs)/transact");
   };
 
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        >
           <ActivityIndicator size="large" color="#FFC107" />
         </View>
       </SafeAreaView>
@@ -210,11 +234,11 @@ const Home = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0051ffff" />
-      <ScrollView 
+      <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl 
-            refreshing={refreshing} 
+          <RefreshControl
+            refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor="#FFC107"
           />
@@ -226,7 +250,7 @@ const Home = () => {
             <View>
               <Text style={styles.welcomeText}>Hello,</Text>
               <Text style={styles.nameText}>
-                {profile?.first_name || 'User'}!
+                {profile?.first_name || "User"}!
               </Text>
             </View>
             <TouchableOpacity
@@ -234,11 +258,14 @@ const Home = () => {
               onPress={openNotifications}
             >
               <View style={styles.notificationWrapper}>
-                <Text style={styles.bellIcon}>🔔</Text>
+                <Image
+                  source={require("../../assets/notifIcon.png")}
+                  style={styles.bellIcon}
+                />
                 {unreadCount > 0 && (
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>
-                      {unreadCount > 9 ? '9+' : unreadCount}
+                      {unreadCount > 9 ? "9+" : unreadCount}
                     </Text>
                   </View>
                 )}
@@ -249,7 +276,9 @@ const Home = () => {
           <View style={styles.balanceCard}>
             <Text style={styles.balanceLabelText}>Your Balance</Text>
             <View style={styles.pointsContainer}>
-              <Text style={styles.pointsAmount}>{profile?.time_credits || 0}</Text>
+              <Text style={styles.pointsAmount}>
+                {profile?.time_credits || 0}
+              </Text>
               <Text style={styles.uPointsText}>Time Credits</Text>
             </View>
             <View style={styles.balanceGlow} />
@@ -262,14 +291,18 @@ const Home = () => {
           <View style={styles.searchContainer}>
             <TextInput
               style={styles.input}
-              placeholder="Search skills or services"
+              placeholder="Search for skills or services"
               placeholderTextColor="#999"
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}
             />
             <View style={styles.searchIconWrapper}>
-              <Text style={styles.searchIcon}>🔍</Text>
+              <Image
+                source={require("../../assets/search.png")}
+                style={styles.searchIcon}
+              />
+              {/* <Text style={styles.searchIcon}>🔍</Text> */}
             </View>
           </View>
 
@@ -278,9 +311,9 @@ const Home = () => {
             <Text style={styles.bodySublabel}>Quick Actions</Text>
           </View>
           <View style={styles.quickActionsContainer}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.actionCard}
-              onPress={() => router.push('/(tabs)/transact')}
+              onPress={() => router.push("/(tabs)/transact")}
             >
               <View style={[styles.actionIconContainer, styles.iconBlue]}>
                 <Text style={styles.actionIcon}>📋</Text>
@@ -298,9 +331,9 @@ const Home = () => {
               <Text style={styles.actionLabel}>Post Request</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.actionCard}
-              onPress={() => router.push('/(tabs)/browse')}
+              onPress={() => router.push("/(tabs)/browse")}
             >
               <View style={[styles.actionIconContainer, styles.iconOrange]}>
                 <Text style={styles.actionIcon}>🔍</Text>
@@ -312,20 +345,25 @@ const Home = () => {
           {/* Recent Activity */}
           <View style={styles.sectionHeader}>
             <Text style={styles.bodySublabel}>Recent Activity</Text>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/transact')}>
+            <TouchableOpacity onPress={() => router.push("/(tabs)/transact")}>
               <Text style={styles.seeAllText}>See All →</Text>
             </TouchableOpacity>
           </View>
-          
+
           <View style={styles.activityContainer}>
             {recentActivities.length > 0 ? (
               recentActivities.map((activity) => (
-                <TouchableOpacity 
-                  key={activity.id} 
+                <TouchableOpacity
+                  key={activity.id}
                   style={styles.activityItem}
                   onPress={() => handleActivityPress(activity)}
                 >
-                  <View style={[styles.activityIconWrapper, getActivityIconStyle(activity.iconType)]}>
+                  <View
+                    style={[
+                      styles.activityIconWrapper,
+                      getActivityIconStyle(activity.iconType),
+                    ]}
+                  >
                     <Text style={styles.activityIconText}>{activity.icon}</Text>
                   </View>
                   <View style={styles.activityContent}>
