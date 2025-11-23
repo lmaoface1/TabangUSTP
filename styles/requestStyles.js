@@ -127,6 +127,75 @@ previewSubtitle: {
 submitButtonDisabled: {
   opacity: 0.5,
 },
+creditsBanner: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  backgroundColor: '#FFC107',
+  paddingVertical: 16,
+  paddingHorizontal: 20,
+  borderRadius: 12,
+  marginBottom: 24,
+},
+creditsBannerLabel: {
+  fontSize: 14,
+  fontWeight: '600',
+  color: '#19191D',
+},
+creditsBannerValue: {
+  fontSize: 20,
+  fontWeight: '700',
+  color: '#19191D',
+},
+
+// Warning Box (Insufficient Credits)
+warningBox: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+  borderWidth: 1,
+  borderColor: '#ef4444',
+  borderRadius: 12,
+  padding: 16,
+  marginBottom: 16,
+},
+warningIcon: {
+  fontSize: 24,
+  marginRight: 12,
+},
+warningText: {
+  fontSize: 16,
+  fontWeight: '700',
+  color: '#ef4444',
+  marginBottom: 4,
+},
+warningSubtext: {
+  fontSize: 13,
+  color: '#ef4444',
+  lineHeight: 18,
+},
+
+// Info Box
+infoBox: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: 'rgba(255, 193, 7, 0.1)',
+  borderWidth: 1,
+  borderColor: 'rgba(255, 193, 7, 0.3)',
+  borderRadius: 12,
+  padding: 16,
+  marginBottom: 20,
+},
+infoIcon: {
+  fontSize: 20,
+  marginRight: 12,
+},
+infoText: {
+  flex: 1,
+  fontSize: 13,
+  color: '#666',
+  lineHeight: 18,
+},
 });
 
 export default requestStyles;

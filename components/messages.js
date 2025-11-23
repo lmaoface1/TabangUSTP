@@ -10,6 +10,7 @@ import {
   Modal,
   ActivityIndicator,
   Image,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
@@ -21,8 +22,10 @@ import {
   subscribeToMessages,
   unsubscribeFromMessages,
 } from "../services/messageService";
+import { createTransaction, validateCredits } from "../services/transactionService";
+import { getUserCredits } from "../services/profileService";
 
-export default function Messages({ visible, onClose, user }) {
+export default function Messages({ visible, onClose, user, postData }) {
   const { user: currentUser } = useAuth();
   const contact = user?.name || "User";
   const contactAvatar = user?.avatar_url;
@@ -33,12 +36,14 @@ export default function Messages({ visible, onClose, user }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [conversationId, setConversationId] = useState(null);
+  const [userCredits, setUserCredits] = useState(0);
   const scrollRef = useRef(null);
   const subscriptionRef = useRef(null);
 
   useEffect(() => {
     if (visible && otherUserId) {
       initializeConversation();
+      checkUserCredits();
     }
 
     return () => {
@@ -48,10 +53,18 @@ export default function Messages({ visible, onClose, user }) {
     };
   }, [visible, otherUserId]);
 
+  const checkUserCredits = async () => {
+    const { data, error } = await getUserCredits();
+    if (!error && data !== null) {
+      setUserCredits(data);
+    } else {
+      setUserCredits(0);
+    }
+  };
+
   const initializeConversation = async () => {
     setLoading(true);
     
-    // Get or create conversation
     const { data: conversation, error: convError } = await getOrCreateConversation(otherUserId);
     
     if (convError || !conversation) {
@@ -62,16 +75,13 @@ export default function Messages({ visible, onClose, user }) {
 
     setConversationId(conversation.id);
 
-    // Load messages
     const { data: messagesData, error: msgError } = await getMessages(conversation.id);
     
     if (!msgError && messagesData) {
       setMessages(messagesData);
-      // Mark messages as read
       await markMessagesAsRead(conversation.id);
     }
 
-    // Subscribe to new messages
     subscriptionRef.current = subscribeToMessages(conversation.id, (newMessage) => {
       setMessages(prev => [...prev, newMessage]);
       markMessagesAsRead(conversation.id);
@@ -80,6 +90,75 @@ export default function Messages({ visible, onClose, user }) {
 
     setLoading(false);
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 100);
+  };
+
+  // Create transaction when user wants to accept a request/offer
+  const handleCreateTransaction = async (requestOrOffer) => {
+    const isRequest = requestOrOffer.type === 'request';
+    const requiredCredits = requestOrOffer.credits;
+
+    // If current user is accepting a REQUEST, they are the PROVIDER
+    // If current user is accepting an OFFER, they are the REQUESTER
+    const isRequester = !isRequest; // Accepting an offer means you're requesting
+    
+    if (isRequester) {
+      // Check if user has enough credits using the correct destructuring
+      const { hasEnough, currentCredits } = await validateCredits(currentUser?.id, requiredCredits);
+      
+      if (!hasEnough) {
+        Alert.alert(
+          'Insufficient Credits',
+          `You need ${requiredCredits} U-Points but have ${currentCredits || 0}.\n\nEarn more credits by completing services for others!`,
+          [{ text: 'OK' }]
+        );
+        // Update the displayed credits
+        setUserCredits(currentCredits || 0);
+        return;
+      }
+    }
+
+    Alert.alert(
+      'Create Transaction',
+      isRequester 
+        ? `You'll request this service for ${requiredCredits} U-Points. Credits will transfer when the service is completed.`
+        : `You'll provide this service and earn ${requiredCredits} U-Points when completed.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Confirm',
+          onPress: async () => {
+            const transactionData = {
+              request_id: isRequest ? requestOrOffer.id : null,
+              offer_id: !isRequest ? requestOrOffer.id : null,
+              requester_id: isRequester ? currentUser.id : otherUserId,
+              provider_id: isRequester ? otherUserId : currentUser.id,
+              title: requestOrOffer.title,
+              description: requestOrOffer.description,
+              time_duration: requestOrOffer.time_needed || requestOrOffer.time_available,
+              credits: requiredCredits,
+            };
+
+            const { data, error } = await createTransaction(transactionData);
+
+            if (error) {
+              if (error.code === 'INSUFFICIENT_CREDITS') {
+                Alert.alert('Insufficient Credits', error.message);
+              } else {
+                Alert.alert('Error', 'Failed to create transaction');
+              }
+            } else {
+              Alert.alert(
+                'Success',
+                'Transaction created! Check the Transactions tab to track progress.',
+                [{ text: 'OK' }]
+              );
+              // Refresh credits
+              checkUserCredits();
+            }
+          }
+        }
+      ]
+    );
   };
 
   const formatTime = (dateString) => {
@@ -102,9 +181,8 @@ export default function Messages({ visible, onClose, user }) {
     
     if (error) {
       console.error('Error sending message:', error);
-      setText(msgText); // Restore text if failed
+      setText(msgText);
     } else {
-      // Add message locally immediately for better UX
       setMessages(prev => [...prev, {
         ...data,
         sender: { id: currentUser.id }
@@ -149,7 +227,28 @@ export default function Messages({ visible, onClose, user }) {
               </View>
             </View>
           </View>
+
+          {/* Credit Badge */}
+          <View style={styles.creditBadge}>
+            <Text style={styles.creditText}>{userCredits} 💰</Text>
+          </View>
         </View>
+
+        {/* Transaction Creation Button (if postData provided) */}
+        {postData && (
+          <TouchableOpacity 
+            style={styles.transactionBanner}
+            onPress={() => handleCreateTransaction(postData)}
+          >
+            <View style={styles.transactionInfo}>
+              <Text style={styles.transactionTitle}>{postData.title}</Text>
+              <Text style={styles.transactionSubtitle}>
+                {postData.type === 'request' ? 'Accept & Earn' : 'Request Service'}: {postData.credits} U-Points
+              </Text>
+            </View>
+            <Text style={styles.transactionArrow}>→</Text>
+          </TouchableOpacity>
+        )}
 
         {loading ? (
           <View style={styles.loadingContainer}>
@@ -239,13 +338,15 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     backgroundColor: "#19191D",
     borderBottomWidth: 1,
     borderColor: "#2A2A2E",
   },
   headerLeft: { 
     flexDirection: "row", 
-    alignItems: "center" 
+    alignItems: "center",
+    flex: 1,
   },
   iconTouch: { 
     paddingVertical: 4, 
@@ -296,6 +397,45 @@ const styles = StyleSheet.create({
   status: { 
     color: "#9aa4b2", 
     fontSize: 11 
+  },
+  creditBadge: {
+    backgroundColor: "#FFC107",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  creditText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#19191D",
+  },
+  transactionBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2A2A2E",
+    marginHorizontal: 16,
+    marginVertical: 12,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#FFC107",
+  },
+  transactionInfo: {
+    flex: 1,
+  },
+  transactionTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#FFF",
+    marginBottom: 4,
+  },
+  transactionSubtitle: {
+    fontSize: 13,
+    color: "#FFC107",
+  },
+  transactionArrow: {
+    fontSize: 20,
+    color: "#FFC107",
   },
   chatContent: {
     paddingHorizontal: 16,

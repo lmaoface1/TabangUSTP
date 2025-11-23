@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 
-// Get all requests with user profile info
+// Get all requests with user profile info (excluding those with active transactions)
 export const getRequests = async () => {
   try {
     const { data, error } = await supabase
@@ -18,7 +18,25 @@ export const getRequests = async () => {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return { data, error: null };
+
+    // Filter out requests that already have pending or in_progress transactions
+    const availableRequests = [];
+    
+    for (const request of data || []) {
+      // Check if this request has any active transactions
+      const { data: transactions } = await supabase
+        .from('transactions')
+        .select('id, status')
+        .eq('request_id', request.id)
+        .in('status', ['pending', 'in_progress']);
+
+      // Only show requests without active transactions
+      if (!transactions || transactions.length === 0) {
+        availableRequests.push(request);
+      }
+    }
+
+    return { data: availableRequests, error: null };
   } catch (error) {
     console.error('Error fetching requests:', error);
     return { data: null, error };
@@ -71,6 +89,24 @@ export const getUserRequests = async () => {
     return { data, error: null };
   } catch (error) {
     console.error('Error fetching user requests:', error);
+    return { data: null, error };
+  }
+};
+
+// Update request status
+export const updateRequestStatus = async (requestId, status) => {
+  try {
+    const { data, error } = await supabase
+      .from('requests')
+      .update({ status, updated_at: new Date() })
+      .eq('id', requestId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error updating request status:', error);
     return { data: null, error };
   }
 };

@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 
-// Get all offers with user profile info
+// Get all offers with user profile info (excluding those with active transactions)
 export const getOffers = async () => {
   try {
     const { data, error } = await supabase
@@ -18,7 +18,25 @@ export const getOffers = async () => {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    return { data, error: null };
+
+    // Filter out offers that already have pending or in_progress transactions
+    const availableOffers = [];
+    
+    for (const offer of data || []) {
+      // Check if this offer has any active transactions
+      const { data: transactions } = await supabase
+        .from('transactions')
+        .select('id, status')
+        .eq('offer_id', offer.id)
+        .in('status', ['pending', 'in_progress']);
+
+      // Only show offers without active transactions
+      if (!transactions || transactions.length === 0) {
+        availableOffers.push(offer);
+      }
+    }
+
+    return { data: availableOffers, error: null };
   } catch (error) {
     console.error('Error fetching offers:', error);
     return { data: null, error };
@@ -71,6 +89,24 @@ export const getUserOffers = async () => {
     return { data, error: null };
   } catch (error) {
     console.error('Error fetching user offers:', error);
+    return { data: null, error };
+  }
+};
+
+// Update offer status
+export const updateOfferStatus = async (offerId, status) => {
+  try {
+    const { data, error } = await supabase
+      .from('offers')
+      .update({ status, updated_at: new Date() })
+      .eq('id', offerId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error updating offer status:', error);
     return { data: null, error };
   }
 };
