@@ -115,6 +115,75 @@ previewSubtitle: {
 submitButtonDisabled: {
   opacity: 0.5,
 },
+// Credit Balance Banner
+creditsBanner: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  backgroundColor: '#FFC107',
+  paddingVertical: 16,
+  paddingHorizontal: 20,
+  borderRadius: 12,
+  marginBottom: 16,
+},
+creditsBannerLabel: {
+  fontSize: 14,
+  fontWeight: '600',
+  color: '#19191D',
+},
+creditsBannerValue: {
+  fontSize: 20,
+  fontWeight: '700',
+  color: '#19191D',
+},
+
+// Earnings Banner
+earningsBanner: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: 'rgba(16, 185, 129, 0.15)',
+  borderWidth: 1,
+  borderColor: '#10B981',
+  borderRadius: 12,
+  padding: 16,
+  marginBottom: 24,
+},
+earningsIcon: {
+  fontSize: 28,
+  marginRight: 12,
+},
+earningsLabel: {
+  fontSize: 13,
+  color: '#A9A9A9',
+  marginBottom: 2,
+},
+earningsValue: {
+  fontSize: 18,
+  fontWeight: '700',
+  color: '#10B981',
+},
+
+// Info Box
+infoBox: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: 'rgba(255, 193, 7, 0.1)',
+  borderWidth: 1,
+  borderColor: 'rgba(255, 193, 7, 0.3)',
+  borderRadius: 12,
+  padding: 16,
+  marginBottom: 20,
+},
+infoIcon: {
+  fontSize: 20,
+  marginRight: 12,
+},
+infoText: {
+  flex: 1,
+  fontSize: 13,
+  color: '#A9A9A9',
+  lineHeight: 18,
+},
 });
 
 export default offerStyles;

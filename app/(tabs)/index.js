@@ -57,6 +57,16 @@ const Home = () => {
       // Fetch profile
       const { data: profileData } = await getUserProfile();
       if (profileData) {
+        // Ensure credits are at least 1 if null or 0
+        if (!profileData.time_credits || profileData.time_credits < 1) {
+          // Update profile to have 1 credit
+          await supabase
+            .from('profiles')
+            .update({ time_credits: 1 })
+            .eq('id', user?.id);
+          
+          profileData.time_credits = 1;
+        }
         setProfile(profileData);
       }
 
@@ -197,6 +207,9 @@ const Home = () => {
     router.push('/(tabs)/transact');
   };
 
+  // Safe credit display - always show at least 1
+  const displayCredits = profile?.time_credits || 1;
+
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -249,8 +262,8 @@ const Home = () => {
           <View style={styles.balanceCard}>
             <Text style={styles.balanceLabelText}>Your Balance</Text>
             <View style={styles.pointsContainer}>
-              <Text style={styles.pointsAmount}>{profile?.time_credits || 0}</Text>
-              <Text style={styles.uPointsText}>Time Credits</Text>
+              <Text style={styles.pointsAmount}>{displayCredits}</Text>
+              <Text style={styles.uPointsText}>Time Credit{displayCredits !== 1 ? 's' : ''}</Text>
             </View>
             <View style={styles.balanceGlow} />
           </View>

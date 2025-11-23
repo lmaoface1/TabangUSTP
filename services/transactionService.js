@@ -13,12 +13,14 @@ export const getTransactions = async (status = null) => {
         requester:requester_id (
           id,
           full_name,
-          avatar_url
+          avatar_url,
+          time_credits
         ),
         provider:provider_id (
           id,
           full_name,
-          avatar_url
+          avatar_url,
+          time_credits
         ),
         ratings:transaction_ratings (
           id,
@@ -44,12 +46,52 @@ export const getTransactions = async (status = null) => {
   }
 };
 
+// Validate if user has enough credits
+export const validateCredits = async (userId, requiredCredits) => {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('time_credits')
+      .eq('id', userId)
+      .single();
+
+    if (error) throw error;
+    
+    const hasEnough = data.time_credits >= requiredCredits;
+    return { 
+      hasEnough, 
+      currentCredits: data.time_credits,
+      error: null 
+    };
+  } catch (error) {
+    console.error('Error validating credits:', error);
+    return { hasEnough: false, currentCredits: 0, error };
+  }
+};
+
 // Create a new transaction (when user accepts a request/offer)
 export const createTransaction = async (transactionData) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No user logged in');
 
+    // Validate requester has enough credits
+    const { hasEnough, currentCredits } = await validateCredits(
+      transactionData.requester_id, 
+      transactionData.credits
+    );
+
+    if (!hasEnough) {
+      return { 
+        data: null, 
+        error: { 
+          message: `Insufficient credits. You have ${currentCredits} but need ${transactionData.credits}`,
+          code: 'INSUFFICIENT_CREDITS'
+        }
+      };
+    }
+
+    // Create transaction with pending status
     const { data, error } = await supabase
       .from('transactions')
       .insert([{
@@ -68,9 +110,35 @@ export const createTransaction = async (transactionData) => {
   }
 };
 
-// Accept a transaction (move to in_progress)
+// Accept a transaction (move to in_progress) - NO CREDIT TRANSFER YET
 export const acceptTransaction = async (transactionId) => {
   try {
+    // Get transaction details first
+    const { data: transaction, error: txError } = await supabase
+      .from('transactions')
+      .select('requester_id, credits')
+      .eq('id', transactionId)
+      .single();
+
+    if (txError) throw txError;
+
+    // Verify requester still has enough credits
+    const { hasEnough, currentCredits } = await validateCredits(
+      transaction.requester_id,
+      transaction.credits
+    );
+
+    if (!hasEnough) {
+      return {
+        data: null,
+        error: {
+          message: `Requester has insufficient credits (${currentCredits}/${transaction.credits})`,
+          code: 'INSUFFICIENT_CREDITS'
+        }
+      };
+    }
+
+    // Update status to in_progress (credits still not transferred)
     const { data, error } = await supabase
       .from('transactions')
       .update({
@@ -111,9 +179,86 @@ export const updateProgress = async (transactionId, progress) => {
   }
 };
 
-// Complete a transaction
+// Transfer credits from requester to provider
+const transferCredits = async (requesterId, providerId, credits, transactionId = null) => {
+  try {
+    console.log(`🔄 Starting credit transfer: ${credits} credits from ${requesterId} to ${providerId}`);
+
+    // Call the database function that bypasses RLS and prevents double-transfers
+    const { data, error } = await supabase
+      .rpc('transfer_credits', {
+        from_user_id: requesterId,
+        to_user_id: providerId,
+        credit_amount: credits,
+        transaction_id: transactionId
+      });
+
+    if (error) {
+      console.error('❌ Error transferring credits:', error);
+      throw error;
+    }
+
+    console.log('✅ Credit transfer result:', data);
+    return { success: true, error: null };
+  } catch (error) {
+    console.error('❌ Error transferring credits:', error);
+    return { success: false, error };
+  }
+};
+
+// Complete a transaction - THIS IS WHERE CREDITS TRANSFER
 export const completeTransaction = async (transactionId) => {
   try {
+    console.log(`\n\n🏁 ========== COMPLETE TRANSACTION CALLED ==========`);
+    console.log(`🕐 Timestamp: ${new Date().toISOString()}`);
+    console.log(`🆔 Transaction ID: ${transactionId}`);
+    console.log(`📱 Call Stack:`, new Error().stack);
+
+    // Get transaction details
+    const { data: transaction, error: txError } = await supabase
+      .from('transactions')
+      .select('requester_id, provider_id, credits, status')
+      .eq('id', transactionId)
+      .single();
+
+    if (txError) {
+      console.error('❌ Error fetching transaction:', txError);
+      throw txError;
+    }
+
+    console.log(`📋 Transaction Details:`, JSON.stringify(transaction, null, 2));
+
+    // Check if already completed
+    if (transaction.status === 'completed') {
+      console.log('⚠️ Transaction already completed, STOPPING');
+      return { data: transaction, error: null };
+    }
+
+    console.log(`💸 Calling transferCredits...`);
+    console.log(`   From: ${transaction.requester_id}`);
+    console.log(`   To: ${transaction.provider_id}`);
+    console.log(`   Amount: ${transaction.credits}`);
+    console.log(`   TxID: ${transactionId}`);
+
+    // Call the database function
+    const { data: transferResult, error: transferError } = await supabase
+      .rpc('transfer_credits', {
+        from_user_id: transaction.requester_id,
+        to_user_id: transaction.provider_id,
+        credit_amount: transaction.credits,
+        transaction_id: transactionId
+      });
+
+    console.log(`💰 Transfer Result:`, JSON.stringify(transferResult, null, 2));
+
+    if (transferError) {
+      console.error('❌ Transfer Error:', transferError);
+      throw transferError;
+    }
+
+    console.log(`✅ Transfer successful, updating transaction status...`);
+
+    // Update transaction status
     const { data, error } = await supabase
       .from('transactions')
       .update({
@@ -126,15 +271,22 @@ export const completeTransaction = async (transactionId) => {
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      console.error('❌ Error updating transaction:', error);
+      throw error;
+    }
+
+    console.log(`✅ Transaction status updated`);
+    console.log(`🏁 ========== COMPLETE TRANSACTION FINISHED ==========\n\n`);
+
     return { data, error: null };
   } catch (error) {
-    console.error('Error completing transaction:', error);
+    console.error('❌ CRITICAL ERROR in completeTransaction:', error);
     return { data: null, error };
   }
 };
 
-// Cancel a transaction
+// Cancel a transaction - NO CREDIT TRANSFER (nothing was deducted yet)
 export const cancelTransaction = async (transactionId) => {
   try {
     const { data, error } = await supabase
@@ -174,10 +326,46 @@ export const rateTransaction = async (transactionId, ratedUserId, rating, review
       .single();
 
     if (error) throw error;
+
+    // Update provider's average rating
+    await updateUserRating(ratedUserId);
+
     return { data, error: null };
   } catch (error) {
     console.error('Error rating transaction:', error);
     return { data: null, error };
+  }
+};
+
+// Update user's average rating
+const updateUserRating = async (userId) => {
+  try {
+    // Get all ratings for this user
+    const { data: ratings, error } = await supabase
+      .from('transaction_ratings')
+      .select('rating')
+      .eq('rated_id', userId);
+
+    if (error) throw error;
+
+    if (ratings && ratings.length > 0) {
+      const totalRating = ratings.reduce((sum, r) => sum + r.rating, 0);
+      const avgRating = totalRating / ratings.length;
+
+      await supabase
+        .from('profiles')
+        .update({
+          rating: avgRating,
+          total_ratings: ratings.length,
+          updated_at: new Date()
+        })
+        .eq('id', userId);
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating user rating:', error);
+    return { success: false };
   }
 };
 

@@ -44,6 +44,12 @@ export default function Transact() {
   const [refreshing, setRefreshing] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
   const [messageTarget, setMessageTarget] = useState(null);
+  
+  // Track which transaction is being processed to prevent double-taps
+  const [completingTx, setCompletingTx] = useState(null);
+  const [acceptingTx, setAcceptingTx] = useState(null);
+  const [cancellingTx, setDeclingTx] = useState(null);
+
   const [ratingPopup, setRatingPopup] = useState({
     visible: false,
     transactionId: null,
@@ -187,6 +193,8 @@ export default function Transact() {
 
   // PROVIDER ACTION: Accept transaction
   const handleAccept = async (transactionId) => {
+    if (acceptingTx === transactionId) return; // Prevent double-tap
+
     Alert.alert(
       "Accept Transaction",
       "Are you sure you want to accept this request? You will be committed to providing this service.",
@@ -195,7 +203,12 @@ export default function Transact() {
         {
           text: "Accept",
           onPress: async () => {
+            setAcceptingTx(transactionId);
+
             const { error } = await acceptTransaction(transactionId);
+            
+            setAcceptingTx(null);
+
             if (error) {
               Alert.alert("Error", "Failed to accept transaction");
             } else {
@@ -214,6 +227,8 @@ export default function Transact() {
 
   // PROVIDER ACTION: Decline transaction
   const handleDecline = (transactionId) => {
+    if (cancellingTx === transactionId) return; // Prevent double-tap
+
     Alert.alert(
       "Decline Transaction",
       "Are you sure you want to decline this request?",
@@ -223,7 +238,12 @@ export default function Transact() {
           text: "Yes, Decline",
           style: "destructive",
           onPress: async () => {
+            setDeclingTx(transactionId);
+
             const { error } = await cancelTransaction(transactionId);
+            
+            setDeclingTx(null);
+
             if (error) {
               Alert.alert("Error", "Failed to decline transaction");
             } else {
@@ -237,6 +257,8 @@ export default function Transact() {
 
   // REQUESTER ACTION: Cancel transaction
   const handleCancel = (transactionId) => {
+    if (cancellingTx === transactionId) return; // Prevent double-tap
+
     Alert.alert(
       "Cancel Request",
       "Are you sure you want to cancel this request?",
@@ -246,7 +268,12 @@ export default function Transact() {
           text: "Yes, Cancel",
           style: "destructive",
           onPress: async () => {
+            setDeclingTx(transactionId);
+
             const { error } = await cancelTransaction(transactionId);
+            
+            setDeclingTx(null);
+
             if (error) {
               Alert.alert("Error", "Failed to cancel request");
             } else {
@@ -259,28 +286,50 @@ export default function Transact() {
   };
 
   // PROVIDER ACTION: Mark as complete
-  const handleComplete = (transaction) => {
-    Alert.alert(
-      "Complete Transaction",
-      "Are you sure you have completed this service? The requester will be asked to confirm and rate your service.",
-      [
-        { text: "Not Yet", style: "cancel" },
-        {
-          text: "Yes, Complete",
-          onPress: async () => {
-            const { error } = await completeTransaction(transaction.id);
-            if (error) {
-              Alert.alert("Error", "Failed to complete transaction");
-            } else {
-              Alert.alert("Success", "Transaction marked as complete!");
-              loadTransactions();
-              setActiveTab("completed");
-            }
-          },
+ const handleComplete = (transaction) => {
+  console.log(`\n🎯 handleComplete CALLED`);
+  console.log(`🕐 Timestamp: ${new Date().toISOString()}`);
+  console.log(`🆔 Transaction ID: ${transaction.id}`);
+  console.log(`🔒 Already completing?: ${completingTx === transaction.id}`);
+
+  if (completingTx === transaction.id) {
+    console.log(`⚠️ BLOCKED: Already completing this transaction`);
+    return;
+  }
+
+  Alert.alert(
+    "Complete Transaction",
+    "Are you sure you have completed this service?",
+    [
+      { text: "Not Yet", style: "cancel" },
+      {
+        text: "Yes, Complete",
+        onPress: async () => {
+          console.log(`✅ User confirmed completion`);
+          console.log(`🔒 Setting completingTx to: ${transaction.id}`);
+          
+          setCompletingTx(transaction.id);
+
+          console.log(`📞 Calling completeTransaction...`);
+          const { error } = await completeTransaction(transaction.id);
+          
+          console.log(`🔓 Clearing completingTx`);
+          setCompletingTx(null);
+
+          if (error) {
+            console.error(`❌ Error from completeTransaction:`, error);
+            Alert.alert("Error", "Failed to complete transaction");
+          } else {
+            console.log(`✅ Success!`);
+            Alert.alert("Success", "Transaction marked as complete!");
+            loadTransactions();
+            setActiveTab("completed");
+          }
         },
-      ]
-    );
-  };
+      },
+    ]
+  );
+};
 
   // REQUESTER ACTION: Rate the provider after completion
   const handleRateProvider = (transaction) => {
@@ -309,7 +358,11 @@ export default function Transact() {
     );
 
     if (error) {
-      Alert.alert("Error", "Failed to submit rating");
+      if (error.code === '23505') {
+        Alert.alert("Notice", "You have already rated this transaction.");
+      } else {
+        Alert.alert("Error", "Failed to submit rating");
+      }
     } else {
       Alert.alert("Success", "Thank you for your rating!");
       setRatingPopup({
@@ -362,6 +415,9 @@ export default function Transact() {
     const { isRequester, isProvider } = transaction;
     const roleLabel = isProvider ? "You're providing" : "You requested";
     const roleColor = isProvider ? "#10B981" : "#FFC107";
+    const isProcessing = completingTx === transaction.id || 
+                        acceptingTx === transaction.id || 
+                        cancellingTx === transaction.id;
 
     return (
       <View key={transaction.id} style={styles.card}>
@@ -417,10 +473,16 @@ export default function Transact() {
             {isProvider && (
               <View style={styles.buttonContainer}>
                 <TouchableOpacity
-                  style={styles.acceptButton}
+                  style={[
+                    styles.acceptButton,
+                    isProcessing && { opacity: 0.5 }
+                  ]}
                   onPress={() => handleAccept(transaction.id)}
+                  disabled={isProcessing}
                 >
-                  <Text style={styles.acceptButtonText}>Accept</Text>
+                  <Text style={styles.acceptButtonText}>
+                    {acceptingTx === transaction.id ? "Accepting..." : "Accept"}
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.messageButton}
@@ -429,10 +491,16 @@ export default function Transact() {
                   <Text style={styles.messageButtonText}>Message</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={styles.cancelButton}
+                  style={[
+                    styles.cancelButton,
+                    isProcessing && { opacity: 0.5 }
+                  ]}
                   onPress={() => handleDecline(transaction.id)}
+                  disabled={isProcessing}
                 >
-                  <Text style={styles.cancelButtonText}>Decline</Text>
+                  <Text style={styles.cancelButtonText}>
+                    {cancellingTx === transaction.id ? "Declining..." : "Decline"}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -447,10 +515,16 @@ export default function Transact() {
                   <Text style={styles.messageButtonText}>Message</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={styles.cancelButton}
+                  style={[
+                    styles.cancelButton,
+                    isProcessing && { opacity: 0.5 }
+                  ]}
                   onPress={() => handleCancel(transaction.id)}
+                  disabled={isProcessing}
                 >
-                  <Text style={styles.cancelButtonText}>Cancel Request</Text>
+                  <Text style={styles.cancelButtonText}>
+                    {cancellingTx === transaction.id ? "Cancelling..." : "Cancel Request"}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -474,11 +548,15 @@ export default function Transact() {
                   <Text style={styles.messageButtonText}>Message</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={styles.completeButton}
+                  style={[
+                    styles.completeButton,
+                    isProcessing && { opacity: 0.5 }
+                  ]}
                   onPress={() => handleComplete(transaction)}
+                  disabled={isProcessing}
                 >
                   <Text style={styles.completeButtonText}>
-                    ✓ Mark as Complete
+                    {completingTx === transaction.id ? "Completing..." : "✓ Mark as Complete"}
                   </Text>
                 </TouchableOpacity>
               </View>
