@@ -1,4 +1,11 @@
-import { View, Text, TouchableOpacity, ScrollView, Image, Alert } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Alert,
+} from "react-native";
 import React, { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import settingStyles from "../../styles/settingStyles";
@@ -21,21 +28,17 @@ export default function SettingsScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert(
-      "Logout",
-      "Are you sure you want to logout?",
-      [
-        { text: "Cancel", style: "cancel" },
-        { 
-          text: "Logout", 
-          style: "destructive",
-          onPress: async () => {
-            await signOut();
-            router.replace("/(auth)/login");
-          }
+    Alert.alert("Logout", "Are you sure you want to logout?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Logout",
+        style: "destructive",
+        onPress: async () => {
+          await signOut();
+          router.replace("/(auth)/login");
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const settingsOptions = [
@@ -102,7 +105,10 @@ export default function SettingsScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={settingStyles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={settingStyles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={settingStyles.backButton}
+          >
             <Text style={settingStyles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={settingStyles.headerTitle}>Settings</Text>
@@ -110,17 +116,25 @@ export default function SettingsScreen() {
         </View>
 
         {/* Profile Card */}
-        <TouchableOpacity 
+        <TouchableOpacity
           style={settingStyles.profileCard}
           onPress={() => router.push("/settings/editprofile")}
         >
           <Image
-            source={profile?.avatar_url ? { uri: profile.avatar_url } : require("../../assets/john.png")}
+            source={
+              profile?.avatar_url
+                ? { uri: profile.avatar_url }
+                : require("../../assets/john.png")
+            }
             style={settingStyles.profileAvatar}
           />
           <View style={settingStyles.profileInfo}>
-            <Text style={settingStyles.profileName}>{profile?.full_name || "User"}</Text>
-            <Text style={settingStyles.profileEmail}>{profile?.email || ""}</Text>
+            <Text style={settingStyles.profileName}>
+              {profile?.full_name || "User"}
+            </Text>
+            <Text style={settingStyles.profileEmail}>
+              {profile?.email || ""}
+            </Text>
           </View>
           <Text style={settingStyles.chevron}>›</Text>
         </TouchableOpacity>
@@ -132,14 +146,18 @@ export default function SettingsScreen() {
               key={item.id}
               style={[
                 settingStyles.optionItem,
-                index === settingsOptions.length - 1 && { borderBottomWidth: 0 }
+                index === settingsOptions.length - 1 && {
+                  borderBottomWidth: 0,
+                },
               ]}
               onPress={item.action}
             >
               <Text style={settingStyles.optionIcon}>{item.icon}</Text>
               <View style={settingStyles.optionInfo}>
                 <Text style={settingStyles.optionLabel}>{item.label}</Text>
-                <Text style={settingStyles.optionSubtitle}>{item.subtitle}</Text>
+                <Text style={settingStyles.optionSubtitle}>
+                  {item.subtitle}
+                </Text>
               </View>
               <Text style={settingStyles.chevron}>›</Text>
             </TouchableOpacity>
@@ -147,7 +165,10 @@ export default function SettingsScreen() {
         </View>
 
         {/* Logout Button */}
-        <TouchableOpacity style={settingStyles.logoutButton} onPress={handleLogout}>
+        <TouchableOpacity
+          style={settingStyles.logoutButton}
+          onPress={handleLogout}
+        >
           <Text style={settingStyles.logoutIcon}>🚪</Text>
           <Text style={settingStyles.logoutText}>Logout</Text>
         </TouchableOpacity>

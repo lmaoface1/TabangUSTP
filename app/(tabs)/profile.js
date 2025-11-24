@@ -28,6 +28,7 @@ import {
   uploadFeaturedWork,
   deleteFeaturedWork,
 } from "../../services/storageService";
+import { isAdmin } from "../../services/adminService";
 
 const Profile = () => {
   const router = useRouter();
@@ -40,7 +41,16 @@ const Profile = () => {
   const [userSkills, setUserSkills] = useState([]);
   const [featuredWorks, setFeaturedWorks] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [isUserAdmin, setIsUserAdmin] = useState(false);
 
+  useEffect(() => {
+    checkAdminStatus();
+  }, []);
+
+  const checkAdminStatus = async () => {
+    const adminStatus = await isAdmin();
+    setIsUserAdmin(adminStatus);
+  };
   useEffect(() => {
     loadProfileData();
 
@@ -232,6 +242,15 @@ const Profile = () => {
               />
             </View>
           </TouchableOpacity>
+          {isUserAdmin && (
+            <TouchableOpacity
+              style={profileStyles.adminAccessButton}
+              onPress={() => router.push("/admin")}
+            >
+              <Text style={profileStyles.adminAccessIcon}>🛡️</Text>
+              <Text style={profileStyles.adminAccessText}>Admin Panel</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Profile Banner */}
