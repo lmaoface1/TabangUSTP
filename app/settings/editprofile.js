@@ -12,12 +12,16 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
+import { useAuth } from "../../contexts/AuthContext";
 import { getUserProfile, updateUserProfile } from "../../services/profileService";
+import { uploadAvatar, uploadBanner } from "../../services/storageService";
 
 const EditProfile = () => {
   const router = useRouter();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(null); // 'avatar' or 'banner'
   const [profile, setProfile] = useState(null);
   const [formData, setFormData] = useState({
     first_name: "",
@@ -54,18 +58,41 @@ const EditProfile = () => {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: true,
       aspect: type === "avatar" ? [1, 1] : [16, 9],
       quality: 0.8,
     });
 
-    if (!result.canceled) {
-      const uri = result.assets[0].uri;
+    if (result.canceled) return;
+
+    // Upload to Supabase Storage
+    setUploadingImage(type);
+    const imageUri = result.assets[0].uri;
+
+    try {
+      let uploadResult;
+
+      if (type === "avatar") {
+        uploadResult = await uploadAvatar(user.id, imageUri);
+      } else {
+        uploadResult = await uploadBanner(user.id, imageUri);
+      }
+
+      if (uploadResult.error) throw uploadResult.error;
+
+      // Update form data with new URL
       setFormData(prev => ({
         ...prev,
-        [type === "avatar" ? "avatar_url" : "banner_url"]: uri,
+        [type === "avatar" ? "avatar_url" : "banner_url"]: uploadResult.url,
       }));
+
+      Alert.alert("Success", `${type === "avatar" ? "Avatar" : "Banner"} uploaded!`);
+    } catch (error) {
+      console.error("Upload error:", error);
+      Alert.alert("Error", "Failed to upload image");
+    } finally {
+      setUploadingImage(null);
     }
   };
 
@@ -110,7 +137,11 @@ const EditProfile = () => {
         </View>
 
         {/* Banner Image */}
-        <TouchableOpacity style={styles.bannerContainer} onPress={() => pickImage("banner")}>
+        <TouchableOpacity 
+          style={styles.bannerContainer} 
+          onPress={() => pickImage("banner")}
+          disabled={uploadingImage !== null}
+        >
           <Image
             source={formData.banner_url 
               ? { uri: formData.banner_url } 
@@ -118,12 +149,20 @@ const EditProfile = () => {
             style={styles.bannerImage}
           />
           <View style={styles.bannerOverlay}>
-            <Text style={styles.changePhotoText}>📷 Change Banner</Text>
+            {uploadingImage === "banner" ? (
+              <ActivityIndicator size="large" color="#FFF" />
+            ) : (
+              <Text style={styles.changePhotoText}>📷 Change Banner</Text>
+            )}
           </View>
         </TouchableOpacity>
 
         {/* Avatar */}
-        <TouchableOpacity style={styles.avatarContainer} onPress={() => pickImage("avatar")}>
+        <TouchableOpacity 
+          style={styles.avatarContainer} 
+          onPress={() => pickImage("avatar")}
+          disabled={uploadingImage !== null}
+        >
           <Image
             source={formData.avatar_url 
               ? { uri: formData.avatar_url } 
@@ -131,7 +170,11 @@ const EditProfile = () => {
             style={styles.avatar}
           />
           <View style={styles.avatarOverlay}>
-            <Text style={styles.avatarOverlayText}>📷</Text>
+            {uploadingImage === "avatar" ? (
+              <ActivityIndicator size="small" color="#19191D" />
+            ) : (
+              <Text style={styles.avatarOverlayText}>📷</Text>
+            )}
           </View>
         </TouchableOpacity>
 
