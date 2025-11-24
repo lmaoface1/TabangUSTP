@@ -22,11 +22,11 @@ import {
 } from "../../services/profileService";
 import { getFeaturedWorks } from "../../services/featuredWorksService";
 import { getUserReviews } from "../../services/reviewService";
-import { 
-  uploadAvatar, 
-  uploadBanner, 
+import {
+  uploadAvatar,
+  uploadBanner,
   uploadFeaturedWork,
-  deleteFeaturedWork 
+  deleteFeaturedWork,
 } from "../../services/storageService";
 
 const Profile = () => {
@@ -46,9 +46,10 @@ const Profile = () => {
 
     const channel = supabase
       .channel(`public:profiles:${user?.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public' }, 
-        () => loadProfileData()
-      ).subscribe();
+      .on("postgres_changes", { event: "*", schema: "public" }, () =>
+        loadProfileData()
+      )
+      .subscribe();
 
     return () => supabase.removeChannel(channel);
   }, [user]);
@@ -91,7 +92,7 @@ const Profile = () => {
 
     // Pick image
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: type === "avatar" ? [1, 1] : type === "banner" ? [16, 9] : [4, 3],
       quality: 0.8,
@@ -121,13 +122,11 @@ const Profile = () => {
         uploadResult = await uploadFeaturedWork(user.id, imageUri);
         if (uploadResult.url) {
           // Add to featured_works table
-          const { error } = await supabase
-            .from('featured_works')
-            .insert({
-              user_id: user.id,
-              image_url: uploadResult.url,
-              display_order: featuredWorks.length,
-            });
+          const { error } = await supabase.from("featured_works").insert({
+            user_id: user.id,
+            image_url: uploadResult.url,
+            display_order: featuredWorks.length,
+          });
 
           if (error) throw error;
           Alert.alert("Success", "Featured work added!");
@@ -159,15 +158,17 @@ const Profile = () => {
           onPress: async () => {
             try {
               // Delete from storage
-              const { success, error: storageError } = await deleteFeaturedWork(work.image_url);
-              
+              const { success, error: storageError } = await deleteFeaturedWork(
+                work.image_url
+              );
+
               if (!success) throw storageError;
 
               // Delete from database
               const { error: dbError } = await supabase
-                .from('featured_works')
+                .from("featured_works")
                 .delete()
-                .eq('id', work.id);
+                .eq("id", work.id);
 
               if (dbError) throw dbError;
 
@@ -185,7 +186,10 @@ const Profile = () => {
 
   const renderStars = (rating) => {
     return [...Array(5)].map((_, i) => (
-      <Text key={i} style={{ color: i < rating ? '#FFC107' : '#3a3a3a', fontSize: 14 }}>
+      <Text
+        key={i}
+        style={{ color: i < rating ? "#FFC107" : "#3a3a3a", fontSize: 14 }}
+      >
         ★
       </Text>
     ));
@@ -194,7 +198,9 @@ const Profile = () => {
   if (loading) {
     return (
       <SafeAreaView style={profileStyles.container}>
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <View
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        >
           <ActivityIndicator size="large" color="#FFC107" />
         </View>
       </SafeAreaView>
@@ -205,13 +211,26 @@ const Profile = () => {
     <SafeAreaView style={profileStyles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFC107" />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#FFC107"
+          />
+        }
       >
         {/* Header */}
         <View style={profileStyles.header}>
-          <Text style={profileStyles.headerTitle}>Profile</Text>
-          <TouchableOpacity style={profileStyles.settingsButton} onPress={goToSettings}>
-            <Image source={require("../../assets/settingicon.png")} style={profileStyles.settingsIcon} />
+          <TouchableOpacity
+            style={profileStyles.settingsButton}
+            onPress={goToSettings}
+          >
+            <View style={profileStyles.settingButtonWrapper}>
+              <Image
+                source={require("../../assets/settingsIcon.png")}
+                style={profileStyles.settingsIcon}
+              />
+            </View>
           </TouchableOpacity>
         </View>
 
@@ -222,12 +241,23 @@ const Profile = () => {
           disabled={uploadingImage}
         >
           <Image
-            source={profile?.banner_url ? { uri: profile.banner_url } : { uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif" }}
+            source={
+              profile?.banner_url
+                ? { uri: profile.banner_url }
+                : {
+                    uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
+                  }
+            }
             style={profileStyles.bannerImage}
             resizeMode="cover"
           />
           {uploadingImage && (
-            <View style={[profileStyles.bannerOverlay, { backgroundColor: 'rgba(0,0,0,0.6)' }]}>
+            <View
+              style={[
+                profileStyles.bannerOverlay,
+                { backgroundColor: "rgba(0,0,0,0.6)" },
+              ]}
+            >
               <ActivityIndicator size="large" color="#FFC107" />
             </View>
           )}
@@ -237,7 +267,11 @@ const Profile = () => {
             disabled={uploadingImage}
           >
             <Image
-              source={profile?.avatar_url ? { uri: profile.avatar_url } : require("../../assets/john.png")}
+              source={
+                profile?.avatar_url
+                  ? { uri: profile.avatar_url }
+                  : require("../../assets/john.png")
+              }
               style={profileStyles.avatar}
               resizeMode="cover"
             />
@@ -251,19 +285,27 @@ const Profile = () => {
 
         {/* Name and Stats */}
         <View style={profileStyles.nameContainer}>
-          <Text style={profileStyles.nameText}>{profile?.full_name || "User Name"}</Text>
+          <Text style={profileStyles.nameText}>
+            {profile?.full_name || "User Name"}
+          </Text>
           <View style={profileStyles.statsRow}>
             <View style={profileStyles.statItem}>
-              <Text style={profileStyles.statValue}>{profile?.time_credits || 0}</Text>
+              <Text style={profileStyles.statValue}>
+                {profile?.time_credits || 0}
+              </Text>
               <Text style={profileStyles.statLabel}>U-Points</Text>
             </View>
             <View style={profileStyles.statDivider} />
             <View style={profileStyles.statItem}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={profileStyles.statValue}>{profile?.rating?.toFixed(1) || '0.0'}</Text>
-                <Text style={{ color: '#FFC107', marginLeft: 4 }}>★</Text>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={profileStyles.statValue}>
+                  {profile?.rating?.toFixed(1) || "0.0"}
+                </Text>
+                <Text style={{ color: "#FFC107", marginLeft: 4 }}>★</Text>
               </View>
-              <Text style={profileStyles.statLabel}>{profile?.total_ratings || 0} reviews</Text>
+              <Text style={profileStyles.statLabel}>
+                {profile?.total_ratings || 0} reviews
+              </Text>
             </View>
           </View>
         </View>
@@ -298,11 +340,25 @@ const Profile = () => {
         <View style={profileStyles.section}>
           <View style={profileStyles.sectionHeader}>
             <Text style={profileStyles.sectionTitle}>Featured Works</Text>
-            <TouchableOpacity onPress={() => pickAndUploadImage("work")} disabled={uploadingImage}>
-              <Text style={[profileStyles.editIcon, uploadingImage && { opacity: 0.5 }]}>+</Text>
+            <TouchableOpacity
+              onPress={() => pickAndUploadImage("work")}
+              disabled={uploadingImage}
+            >
+              <Text
+                style={[
+                  profileStyles.editIcon,
+                  uploadingImage && { opacity: 0.5 },
+                ]}
+              >
+                +
+              </Text>
             </TouchableOpacity>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={profileStyles.worksScrollContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={profileStyles.worksScrollContainer}
+          >
             {featuredWorks.length > 0 ? (
               featuredWorks.map((work) => (
                 <TouchableOpacity
@@ -310,7 +366,11 @@ const Profile = () => {
                   style={profileStyles.workCard}
                   onLongPress={() => handleDeleteFeaturedWork(work)}
                 >
-                  <Image source={{ uri: work.image_url }} style={profileStyles.workImage} resizeMode="cover" />
+                  <Image
+                    source={{ uri: work.image_url }}
+                    style={profileStyles.workImage}
+                    resizeMode="cover"
+                  />
                 </TouchableOpacity>
               ))
             ) : (
@@ -321,32 +381,48 @@ const Profile = () => {
 
         {/* Reviews Section */}
         <View style={profileStyles.section}>
-          <Text style={profileStyles.sectionTitle}>Reviews ({reviews.length})</Text>
+          <Text style={profileStyles.sectionTitle}>
+            Reviews ({reviews.length})
+          </Text>
           {reviews.length > 0 ? (
             reviews.map((review) => (
               <View key={review.id} style={profileStyles.reviewCard}>
                 <View style={profileStyles.reviewHeader}>
                   <Image
-                    source={review.rater?.avatar_url ? { uri: review.rater.avatar_url } : require("../../assets/john.png")}
+                    source={
+                      review.rater?.avatar_url
+                        ? { uri: review.rater.avatar_url }
+                        : require("../../assets/john.png")
+                    }
                     style={profileStyles.reviewerAvatar}
                   />
                   <View style={profileStyles.reviewerInfo}>
-                    <Text style={profileStyles.reviewerName}>{review.rater?.full_name || 'Anonymous'}</Text>
-                    <View style={{ flexDirection: 'row' }}>{renderStars(review.rating)}</View>
+                    <Text style={profileStyles.reviewerName}>
+                      {review.rater?.full_name || "Anonymous"}
+                    </Text>
+                    <View style={{ flexDirection: "row" }}>
+                      {renderStars(review.rating)}
+                    </View>
                   </View>
                   <Text style={profileStyles.reviewDate}>
                     {new Date(review.created_at).toLocaleDateString()}
                   </Text>
                 </View>
-                <Text style={profileStyles.reviewText}>{review.review || 'No comment provided.'}</Text>
-                <Text style={profileStyles.reviewService}>Service: {review.transactions?.title || 'N/A'}</Text>
+                <Text style={profileStyles.reviewText}>
+                  {review.review || "No comment provided."}
+                </Text>
+                <Text style={profileStyles.reviewService}>
+                  Service: {review.transactions?.title || "N/A"}
+                </Text>
               </View>
             ))
           ) : (
             <View style={profileStyles.emptyReviews}>
               <Text style={profileStyles.emptyIcon}>📝</Text>
               <Text style={profileStyles.emptyText}>No reviews yet</Text>
-              <Text style={profileStyles.emptySubtext}>Complete services to receive reviews!</Text>
+              <Text style={profileStyles.emptySubtext}>
+                Complete services to receive reviews!
+              </Text>
             </View>
           )}
         </View>
@@ -356,7 +432,5 @@ const Profile = () => {
     </SafeAreaView>
   );
 };
-
-
 
 export default Profile;

@@ -60,8 +60,8 @@ export default function Layout() {
               <Image
                 source={
                   focused
-                    ? require("../../assets/activehome.png")
-                    : require("../../assets/home.png")
+                    ? require("../../assets/tabBarIcons/activehome.png")
+                    : require("../../assets/tabBarIcons/home.png")
                 }
                 style={{ width: 25, height: 25, tintColor: color }}
               />
@@ -76,8 +76,8 @@ export default function Layout() {
               <Image
                 source={
                   focused
-                    ? require("../../assets/activebrowse.png")
-                    : require("../../assets/browse.png")
+                    ? require("../../assets/tabBarIcons/activebrowse.png")
+                    : require("../../assets/tabBarIcons/browse.png")
                 }
                 style={{
                   width: 27,
@@ -102,7 +102,7 @@ export default function Layout() {
               >
                 <View style={styles.createButton}>
                   <Image
-                    source={require("../../assets/plus.png")}
+                    source={require("../../assets/tabBarIcons/plus.png")}
                     style={{ width: 35, height: 35 }}
                   />
                 </View>
@@ -118,8 +118,8 @@ export default function Layout() {
               <Image
                 source={
                   focused
-                    ? require("../../assets/activetransaction.png")
-                    : require("../../assets/transaction.png")
+                    ? require("../../assets/tabBarIcons/activetransaction.png")
+                    : require("../../assets/tabBarIcons/transaction.png")
                 }
                 style={{ width: 25, height: 25, tintColor: color }}
               />
@@ -134,8 +134,8 @@ export default function Layout() {
               <Image
                 source={
                   focused
-                    ? require("../../assets/activeprofile.png")
-                    : require("../../assets/profile.png")
+                    ? require("../../assets/tabBarIcons/activeprofile.png")
+                    : require("../../assets/tabBarIcons/profile.png")
                 }
                 style={{ width: 25, height: 25, tintColor: color }}
               />

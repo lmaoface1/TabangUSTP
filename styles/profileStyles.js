@@ -6,37 +6,50 @@ const profileStyles = StyleSheet.create({
     backgroundColor: "#19191D",
   },
   header: {
+    position: "absolute",
+    zIndex: 10,
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 16,
-    backgroundColor: "#1F1F23",
+    backgroundColor: "transparent",
+    width: "100%",
+    justifyContent: "flex-end",
+    alignItems: "center",
   },
   headerTitle: {
     fontSize: 32,
     fontWeight: "700",
     color: "#ffffff",
   },
-  settingsButton: {
+
+  settingButtonWrapper: {
+    position: "relative",
     width: 40,
-    height: 45,
+    height: 40,
+    marginTop: 10,
+    backgroundColor: "rgba(255, 193, 7, 0.1)",
+    borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 193, 7, 0.3)",
   },
+
   settingsIcon: {
     tintColor: "#FFC107",
-    height: 27,
-    width: 27,
+    height: 20,
+    width: 20,
   },
   profileBanner: {
-    height: 180,
+    height: 230,
     position: "relative",
     marginBottom: 60,
   },
   bannerImage: {
     width: "100%",
     height: "100%",
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
   avatarWrapper: {
     position: "absolute",
@@ -73,7 +86,8 @@ const profileStyles = StyleSheet.create({
     backgroundColor: "#2A2A2E",
     borderRadius: 16,
     paddingVertical: 16,
-    paddingHorizontal: 32,
+    paddingHorizontal: 15,
+    gap: 10,
   },
   statItem: {
     alignItems: "center",
@@ -92,7 +106,7 @@ const profileStyles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 40,
-    backgroundColor: "#3a3a3a",
+    backgroundColor: "#FFC107",
   },
   section: {
     paddingHorizontal: 24,

@@ -75,10 +75,10 @@ const Home = () => {
         if (!profileData.time_credits || profileData.time_credits < 1) {
           // Update profile to have 1 credit
           await supabase
-            .from('profiles')
+            .from("profiles")
             .update({ time_credits: 1 })
-            .eq('id', user?.id);
-          
+            .eq("id", user?.id);
+
           profileData.time_credits = 1;
         }
         setProfile(profileData);
@@ -290,7 +290,9 @@ const Home = () => {
             <Text style={styles.balanceLabelText}>Your Balance</Text>
             <View style={styles.pointsContainer}>
               <Text style={styles.pointsAmount}>{displayCredits}</Text>
-              <Text style={styles.uPointsText}>Time Credit{displayCredits !== 1 ? 's' : ''}</Text>
+              <Text style={styles.uPointsText}>
+                Time Credit{displayCredits !== 1 ? "s" : ""}
+              </Text>
             </View>
             <View style={styles.balanceGlow} />
           </View>
@@ -329,7 +331,7 @@ const Home = () => {
               <View style={[styles.actionIconContainer, styles.iconBlue]}>
                 <Text style={styles.actionIcon}>📋</Text>
               </View>
-              <Text style={styles.actionLabel}>Transactions</Text>
+              <Text style={styles.actionLabel}>Pendings</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
