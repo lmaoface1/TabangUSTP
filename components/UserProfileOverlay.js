@@ -21,13 +21,23 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
     if (visible && user?.id) {
       loadUserData();
     }
-  }, [visible, user]);
+  }, [visible, user?.id]);
 
   const loadUserData = async () => {
     setLoading(true);
-    const { data } = await getUserProfileWithReviews(user.id);
-    if (data) setProfileData(data);
-    setLoading(false);
+    try {
+      const { data, error } = await getUserProfileWithReviews(user.id);
+      if (error) {
+        console.error('Error loading user profile:', error);
+      }
+      if (data) {
+        setProfileData(data);
+      }
+    } catch (error) {
+      console.error('Error loading user data:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const renderStars = (rating) => {

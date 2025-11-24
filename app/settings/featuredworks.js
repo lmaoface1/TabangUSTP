@@ -20,6 +20,7 @@ import {
 const FeaturedWorks = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
   const [works, setWorks] = useState([]);
 
   useEffect(() => {
@@ -33,6 +34,8 @@ const FeaturedWorks = () => {
   };
 
   const handleAddWork = async () => {
+    if (uploading) return; // Prevent multiple uploads
+
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
       Alert.alert("Permission needed", "Please grant camera roll permission");
@@ -43,20 +46,31 @@ const FeaturedWorks = () => {
       mediaTypes: ['images'],
       allowsEditing: true,
       quality: 0.8,
+      aspect: [1, 1],
     });
 
     if (!result.canceled) {
+      setUploading(true);
       const uri = result.assets[0].uri;
-      const { error } = await addFeaturedWork(uri);
+      
+      console.log('📤 Starting upload...');
+      
+      const { data, error } = await addFeaturedWork(uri);
+      
+      setUploading(false);
+
       if (error) {
-        Alert.alert("Error", "Failed to add featured work");
+        console.error('Upload error:', error);
+        Alert.alert("Error", "Failed to add featured work. Please try again.");
       } else {
+        console.log('✅ Upload complete!');
+        Alert.alert("Success", "Featured work added successfully!");
         loadWorks();
       }
     }
   };
 
-  const handleDeleteWork = (workId) => {
+  const handleDeleteWork = (work) => {
     Alert.alert(
       "Delete Work",
       "Are you sure you want to delete this featured work?",
@@ -66,10 +80,11 @@ const FeaturedWorks = () => {
           text: "Delete",
           style: "destructive",
           onPress: async () => {
-            const { error } = await deleteFeaturedWork(workId);
+            const { error } = await deleteFeaturedWork(work.id);
             if (error) {
               Alert.alert("Error", "Failed to delete work");
             } else {
+              Alert.alert("Success", "Featured work deleted!");
               loadWorks();
             }
           },
@@ -97,8 +112,14 @@ const FeaturedWorks = () => {
             <Text style={styles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Featured Works</Text>
-          <TouchableOpacity onPress={handleAddWork}>
-            <Text style={styles.addButton}>+ Add</Text>
+          <TouchableOpacity 
+            onPress={handleAddWork}
+            disabled={uploading}
+            style={{ opacity: uploading ? 0.5 : 1 }}
+          >
+            <Text style={styles.addButton}>
+              {uploading ? "Uploading..." : "+ Add"}
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -106,9 +127,17 @@ const FeaturedWorks = () => {
         <View style={styles.infoCard}>
           <Text style={styles.infoIcon}>💡</Text>
           <Text style={styles.infoText}>
-            Showcase your best work to potential clients. Long press on any image to delete it.
+            Showcase your best work to potential clients. Tap on any image to delete it.
           </Text>
         </View>
+
+        {/* Upload Progress */}
+        {uploading && (
+          <View style={styles.uploadingCard}>
+            <ActivityIndicator size="small" color="#FFC107" />
+            <Text style={styles.uploadingText}>Uploading image...</Text>
+          </View>
+        )}
 
         {/* Works Grid */}
         <View style={styles.worksGrid}>
@@ -116,23 +145,30 @@ const FeaturedWorks = () => {
             <TouchableOpacity
               key={work.id}
               style={styles.workCard}
-              onLongPress={() => handleDeleteWork(work.id)}
+              onPress={() => handleDeleteWork(work)}
+              activeOpacity={0.8}
             >
-              <Image source={{ uri: work.image_url }} style={styles.workImage} />
+              <Image 
+                source={{ uri: work.image_url }} 
+                style={styles.workImage}
+                resizeMode="cover"
+              />
               <View style={styles.deleteOverlay}>
-                <Text style={styles.deleteText}>Hold to delete</Text>
+                <Text style={styles.deleteText}>Tap to delete</Text>
               </View>
             </TouchableOpacity>
           ))}
 
           {/* Add Card */}
-          <TouchableOpacity style={styles.addCard} onPress={handleAddWork}>
-            <Text style={styles.addCardIcon}>+</Text>
-            <Text style={styles.addCardText}>Add Work</Text>
-          </TouchableOpacity>
+          {!uploading && (
+            <TouchableOpacity style={styles.addCard} onPress={handleAddWork}>
+              <Text style={styles.addCardIcon}>+</Text>
+              <Text style={styles.addCardText}>Add Work</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
-        {works.length === 0 && (
+        {works.length === 0 && !uploading && (
           <View style={styles.emptyState}>
             <Text style={styles.emptyIcon}>🖼️</Text>
             <Text style={styles.emptyTitle}>No featured works yet</Text>
@@ -190,7 +226,7 @@ const styles = {
     alignItems: "center",
     backgroundColor: "rgba(255, 193, 7, 0.1)",
     marginHorizontal: 20,
-    marginBottom: 24,
+    marginBottom: 16,
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
@@ -205,6 +241,21 @@ const styles = {
     fontSize: 14,
     color: "#A9A9A9",
     lineHeight: 20,
+  },
+  uploadingCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2C2C2E",
+    marginHorizontal: 20,
+    marginBottom: 16,
+    padding: 16,
+    borderRadius: 12,
+  },
+  uploadingText: {
+    fontSize: 14,
+    color: "#FFC107",
+    marginLeft: 12,
+    fontWeight: "600",
   },
   worksGrid: {
     flexDirection: "row",
@@ -228,13 +279,14 @@ const styles = {
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "rgba(0,0,0,0.6)",
+    backgroundColor: "rgba(0,0,0,0.7)",
     paddingVertical: 8,
     alignItems: "center",
   },
   deleteText: {
     fontSize: 12,
-    color: "#A9A9A9",
+    color: "#FFC107",
+    fontWeight: "600",
   },
   addCard: {
     width: "47%",
@@ -260,6 +312,7 @@ const styles = {
   emptyState: {
     alignItems: "center",
     paddingVertical: 40,
+    paddingHorizontal: 20,
   },
   emptyIcon: {
     fontSize: 48,
@@ -275,7 +328,7 @@ const styles = {
     fontSize: 14,
     color: "#A9A9A9",
     textAlign: "center",
-    paddingHorizontal: 40,
+    paddingHorizontal: 20,
   },
 };
 
