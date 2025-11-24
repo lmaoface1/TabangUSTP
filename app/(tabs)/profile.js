@@ -227,7 +227,7 @@ const Profile = () => {
           >
             <View style={profileStyles.settingButtonWrapper}>
               <Image
-                source={require("../../assets/settingsIcon.png")}
+                source={require("../../assets/mainIcons/settingsIcon.png")}
                 style={profileStyles.settingsIcon}
               />
             </View>

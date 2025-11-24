@@ -62,9 +62,9 @@ const profileStyles = StyleSheet.create({
     elevation: 8,
   },
   avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 150,
+    height: 150,
+    borderRadius: 80,
     borderWidth: 4,
     borderColor: "#FFC107",
   },

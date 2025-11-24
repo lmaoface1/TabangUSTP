@@ -272,7 +272,7 @@ const Home = () => {
             >
               <View style={styles.notificationWrapper}>
                 <Image
-                  source={require("../../assets/notifIcon.png")}
+                  source={require("../../assets/mainIcons/notifIcon.png")}
                   style={styles.bellIcon}
                 />
                 {unreadCount > 0 && (
@@ -302,6 +302,12 @@ const Home = () => {
         <View style={styles.bodyContainer}>
           {/* Search */}
           <View style={styles.searchContainer}>
+            <View style={styles.searchIconWrapper}>
+              <Image
+                source={require("../../assets/mainIcons/search.png")}
+                style={styles.searchIcon}
+              />
+            </View>
             <TextInput
               style={styles.input}
               placeholder="Search for skills or services"
@@ -310,13 +316,6 @@ const Home = () => {
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}
             />
-            <View style={styles.searchIconWrapper}>
-              <Image
-                source={require("../../assets/search.png")}
-                style={styles.searchIcon}
-              />
-              {/* <Text style={styles.searchIcon}>🔍</Text> */}
-            </View>
           </View>
 
           {/* Quick Actions */}
@@ -329,7 +328,10 @@ const Home = () => {
               onPress={() => router.push("/(tabs)/transact")}
             >
               <View style={[styles.actionIconContainer, styles.iconBlue]}>
-                <Text style={styles.actionIcon}>📋</Text>
+                <Image
+                  source={require("../../assets/mainIcons/pending.png")}
+                  style={styles.actionIcon}
+                />
               </View>
               <Text style={styles.actionLabel}>Pendings</Text>
             </TouchableOpacity>
@@ -339,7 +341,10 @@ const Home = () => {
               onPress={openPostRequest}
             >
               <View style={[styles.actionIconContainer, styles.iconPurple]}>
-                <Text style={styles.actionIcon}>📄</Text>
+                <Image
+                  source={require("../../assets/mainIcons/pencil.png")}
+                  style={styles.actionIcon}
+                />
               </View>
               <Text style={styles.actionLabel}>Post Request</Text>
             </TouchableOpacity>
@@ -349,7 +354,10 @@ const Home = () => {
               onPress={() => router.push("/messageslist")}
             >
               <View style={[styles.actionIconContainer, styles.iconOrange]}>
-                <Text style={styles.actionIcon}>💬</Text>
+                <Image
+                  source={require("../../assets/mainIcons/message.png")}
+                  style={styles.actionIcon}
+                />
               </View>
               <Text style={styles.actionLabel}>Messages</Text>
             </TouchableOpacity>

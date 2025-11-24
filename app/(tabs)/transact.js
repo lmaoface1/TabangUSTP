@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  TextInput,
-  ActivityIndicator,
-  RefreshControl,
-  Alert,
-} from "react-native";
-import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
   useColorScheme,
+  Image,
+  TextInput,
+  ActivityIndicator,
+  RefreshControl,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
@@ -44,7 +43,7 @@ export default function Transact() {
   const [refreshing, setRefreshing] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
   const [messageTarget, setMessageTarget] = useState(null);
-  
+
   // Track which transaction is being processed to prevent double-taps
   const [completingTx, setCompletingTx] = useState(null);
   const [acceptingTx, setAcceptingTx] = useState(null);
@@ -209,7 +208,7 @@ export default function Transact() {
             setAcceptingTx(transactionId);
 
             const { error } = await acceptTransaction(transactionId);
-            
+
             setAcceptingTx(null);
 
             if (error) {
@@ -244,7 +243,7 @@ export default function Transact() {
             setDeclingTx(transactionId);
 
             const { error } = await cancelTransaction(transactionId);
-            
+
             setDeclingTx(null);
 
             if (error) {
@@ -274,7 +273,7 @@ export default function Transact() {
             setDeclingTx(transactionId);
 
             const { error } = await cancelTransaction(transactionId);
-            
+
             setDeclingTx(null);
 
             if (error) {
@@ -289,50 +288,50 @@ export default function Transact() {
   };
 
   // PROVIDER ACTION: Mark as complete
- const handleComplete = (transaction) => {
-  console.log(`\n🎯 handleComplete CALLED`);
-  console.log(`🕐 Timestamp: ${new Date().toISOString()}`);
-  console.log(`🆔 Transaction ID: ${transaction.id}`);
-  console.log(`🔒 Already completing?: ${completingTx === transaction.id}`);
+  const handleComplete = (transaction) => {
+    console.log(`\n🎯 handleComplete CALLED`);
+    console.log(`🕐 Timestamp: ${new Date().toISOString()}`);
+    console.log(`🆔 Transaction ID: ${transaction.id}`);
+    console.log(`🔒 Already completing?: ${completingTx === transaction.id}`);
 
-  if (completingTx === transaction.id) {
-    console.log(`⚠️ BLOCKED: Already completing this transaction`);
-    return;
-  }
+    if (completingTx === transaction.id) {
+      console.log(`⚠️ BLOCKED: Already completing this transaction`);
+      return;
+    }
 
-  Alert.alert(
-    "Complete Transaction",
-    "Are you sure you have completed this service?",
-    [
-      { text: "Not Yet", style: "cancel" },
-      {
-        text: "Yes, Complete",
-        onPress: async () => {
-          console.log(`✅ User confirmed completion`);
-          console.log(`🔒 Setting completingTx to: ${transaction.id}`);
-          
-          setCompletingTx(transaction.id);
+    Alert.alert(
+      "Complete Transaction",
+      "Are you sure you have completed this service?",
+      [
+        { text: "Not Yet", style: "cancel" },
+        {
+          text: "Yes, Complete",
+          onPress: async () => {
+            console.log(`✅ User confirmed completion`);
+            console.log(`🔒 Setting completingTx to: ${transaction.id}`);
 
-          console.log(`📞 Calling completeTransaction...`);
-          const { error } = await completeTransaction(transaction.id);
-          
-          console.log(`🔓 Clearing completingTx`);
-          setCompletingTx(null);
+            setCompletingTx(transaction.id);
 
-          if (error) {
-            console.error(`❌ Error from completeTransaction:`, error);
-            Alert.alert("Error", "Failed to complete transaction");
-          } else {
-            console.log(`✅ Success!`);
-            Alert.alert("Success", "Transaction marked as complete!");
-            loadTransactions();
-            setActiveTab("completed");
-          }
+            console.log(`📞 Calling completeTransaction...`);
+            const { error } = await completeTransaction(transaction.id);
+
+            console.log(`🔓 Clearing completingTx`);
+            setCompletingTx(null);
+
+            if (error) {
+              console.error(`❌ Error from completeTransaction:`, error);
+              Alert.alert("Error", "Failed to complete transaction");
+            } else {
+              console.log(`✅ Success!`);
+              Alert.alert("Success", "Transaction marked as complete!");
+              loadTransactions();
+              setActiveTab("completed");
+            }
+          },
         },
-      },
-    ]
-  );
-};
+      ]
+    );
+  };
 
   // REQUESTER ACTION: Rate the provider after completion
   const handleRateProvider = (transaction) => {
@@ -361,7 +360,7 @@ export default function Transact() {
     );
 
     if (error) {
-      if (error.code === '23505') {
+      if (error.code === "23505") {
         Alert.alert("Notice", "You have already rated this transaction.");
       } else {
         Alert.alert("Error", "Failed to submit rating");
@@ -418,9 +417,10 @@ export default function Transact() {
     const { isRequester, isProvider } = transaction;
     const roleLabel = isProvider ? "You're providing" : "You requested";
     const roleColor = isProvider ? "#10B981" : "#FFC107";
-    const isProcessing = completingTx === transaction.id || 
-                        acceptingTx === transaction.id || 
-                        cancellingTx === transaction.id;
+    const isProcessing =
+      completingTx === transaction.id ||
+      acceptingTx === transaction.id ||
+      cancellingTx === transaction.id;
 
     return (
       <View key={transaction.id} style={styles.card}>
@@ -478,7 +478,7 @@ export default function Transact() {
                 <TouchableOpacity
                   style={[
                     styles.acceptButton,
-                    isProcessing && { opacity: 0.5 }
+                    isProcessing && { opacity: 0.5 },
                   ]}
                   onPress={() => handleAccept(transaction.id)}
                   disabled={isProcessing}
@@ -496,13 +496,15 @@ export default function Transact() {
                 <TouchableOpacity
                   style={[
                     styles.cancelButton,
-                    isProcessing && { opacity: 0.5 }
+                    isProcessing && { opacity: 0.5 },
                   ]}
                   onPress={() => handleDecline(transaction.id)}
                   disabled={isProcessing}
                 >
                   <Text style={styles.cancelButtonText}>
-                    {cancellingTx === transaction.id ? "Declining..." : "Decline"}
+                    {cancellingTx === transaction.id
+                      ? "Declining..."
+                      : "Decline"}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -520,13 +522,15 @@ export default function Transact() {
                 <TouchableOpacity
                   style={[
                     styles.cancelButton,
-                    isProcessing && { opacity: 0.5 }
+                    isProcessing && { opacity: 0.5 },
                   ]}
                   onPress={() => handleCancel(transaction.id)}
                   disabled={isProcessing}
                 >
                   <Text style={styles.cancelButtonText}>
-                    {cancellingTx === transaction.id ? "Cancelling..." : "Cancel Request"}
+                    {cancellingTx === transaction.id
+                      ? "Cancelling..."
+                      : "Cancel Request"}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -553,13 +557,15 @@ export default function Transact() {
                 <TouchableOpacity
                   style={[
                     styles.completeButton,
-                    isProcessing && { opacity: 0.5 }
+                    isProcessing && { opacity: 0.5 },
                   ]}
                   onPress={() => handleComplete(transaction)}
                   disabled={isProcessing}
                 >
                   <Text style={styles.completeButtonText}>
-                    {completingTx === transaction.id ? "Completing..." : "✓ Mark as Complete"}
+                    {completingTx === transaction.id
+                      ? "Completing..."
+                      : "✓ Mark as Complete"}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -675,6 +681,12 @@ export default function Transact() {
 
         {/* Search Bar */}
         <View style={styles.searchContainer}>
+          <View style={styles.searchIconWrapper}>
+            <Image
+              source={require("../../assets/mainIcons/search.png")}
+              style={styles.searchIcon}
+            />
+          </View>
           <TextInput
             style={styles.searchInput}
             placeholder="Search transactions..."
@@ -684,7 +696,11 @@ export default function Transact() {
             onSubmitEditing={() => {}}
           />
           <TouchableOpacity style={styles.filterButton} onPress={() => {}}>
-            <Text style={styles.filterIcon}>⚙</Text>
+            <Image
+              source={require("../../assets/mainIcons/filterIcon.png")}
+              style={styles.filterIcon}
+            />
+            {/* <Text style={browseStyles.filterIcon}>⚙</Text> */}
           </TouchableOpacity>
         </View>
 
@@ -749,13 +765,23 @@ export default function Transact() {
           currentTabData.map((transaction) => renderCard(transaction))
         ) : (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyIcon}>
+            <Image
+              style={styles.emptyIcon}
+              source={
+                activeTab === "pending"
+                  ? require("../../assets/mainIcons/pending.png")
+                  : activeTab === "inProgress"
+                  ? require("../../assets/mainIcons/progress.png")
+                  : require("../../assets/mainIcons/complete.png")
+              }
+            />
+            {/* <Text style={styles.emptyIcon}>
               {activeTab === "pending"
-                ? "📋"
+                ? "🕐"
                 : activeTab === "inProgress"
                 ? "⚙️"
                 : "✅"}
-            </Text>
+            </Text> */}
             <Text style={styles.emptyText}>
               No {activeTab === "inProgress" ? "in progress" : activeTab}{" "}
               transactions

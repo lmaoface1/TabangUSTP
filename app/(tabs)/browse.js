@@ -71,63 +71,64 @@ const Browse = () => {
     loadData();
 
     const channel = supabase
-      .channel('public:requests_and_offers')
-      .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'requests' }, 
+      .channel("public:requests_and_offers")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "requests" },
         () => loadData()
       )
-      .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'offers' }, 
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "offers" },
         () => loadData()
       )
       .subscribe();
 
     return () => supabase.removeChannel(channel);
-
   }, []);
 
   const loadData = async () => {
     try {
       const [requestsData, offersData] = await Promise.all([
         getRequests(),
-        getOffers()
+        getOffers(),
       ]);
 
       if (requestsData.data) {
-        const transformedRequests = requestsData.data.map(req => ({
+        const transformedRequests = requestsData.data.map((req) => ({
           id: req.id,
           title: req.title,
-          name: req.profiles?.full_name || 'Unknown User',
+          name: req.profiles?.full_name || "Unknown User",
           description: req.description,
           credits: req.credits,
-          avatar: req.profiles?.avatar_url || 'https://i.pravatar.cc/200',
+          avatar: req.profiles?.avatar_url || "https://i.pravatar.cc/200",
           rating: req.profiles?.rating || 0,
           category: req.category,
           time_needed: req.time_needed,
           profileData: req.profiles,
-          type: 'request',
+          type: "request",
         }));
         setRequests(transformedRequests);
       }
 
       if (offersData.data) {
-        const transformedOffers = offersData.data.map(offer => ({
+        const transformedOffers = offersData.data.map((offer) => ({
           id: offer.id,
           title: offer.skill_title,
-          name: offer.profiles?.full_name || 'Unknown User',
+          name: offer.profiles?.full_name || "Unknown User",
           description: offer.description,
           credits: offer.credits,
-          avatar: offer.profiles?.avatar_url || 'https://i.pravatar.cc/200',
+          avatar: offer.profiles?.avatar_url || "https://i.pravatar.cc/200",
           rating: offer.profiles?.rating || 0,
           category: offer.category,
           time_available: offer.time_available,
           profileData: offer.profiles,
-          type: 'offer',
+          type: "offer",
         }));
         setOffers(transformedOffers);
       }
     } catch (error) {
-      console.error('Error loading data:', error);
+      console.error("Error loading data:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -189,7 +190,7 @@ const Browse = () => {
   // Handle message button press
   const handleMessagePress = async (item) => {
     if (item.profileData?.id === user?.id) {
-      Alert.alert('Oops!', 'You cannot message yourself.');
+      Alert.alert("Oops!", "You cannot message yourself.");
       return;
     }
 
@@ -236,7 +237,10 @@ const Browse = () => {
             setProfileOverlayVisible(true);
           }}
         >
-          <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
+          <Image
+            source={{ uri: item.avatar }}
+            style={browseStyles.profileImage}
+          />
         </TouchableOpacity>
         <View style={browseStyles.cardInfo}>
           <View style={browseStyles.cardHeader}>
@@ -255,11 +259,13 @@ const Browse = () => {
             <View style={browseStyles.ratingContainer}>
               <Text style={browseStyles.ratingStar}>★</Text>
               <Text style={browseStyles.ratingText}>
-                {item.rating ? item.rating.toFixed(1) : '0.0'}
+                {item.rating ? item.rating.toFixed(1) : "0.0"}
               </Text>
             </View>
             <View style={browseStyles.creditsBadge}>
-              <Text style={browseStyles.creditsText}>{item.credits} U-Points</Text>
+              <Text style={browseStyles.creditsText}>
+                {item.credits} U-Points
+              </Text>
             </View>
           </View>
         </View>
@@ -280,7 +286,9 @@ const Browse = () => {
 
   const toggleTempCategory = (cat) => {
     if (tempSelectedCategories.includes(cat)) {
-      setTempSelectedCategories(tempSelectedCategories.filter((c) => c !== cat));
+      setTempSelectedCategories(
+        tempSelectedCategories.filter((c) => c !== cat)
+      );
     } else {
       setTempSelectedCategories([...tempSelectedCategories, cat]);
     }
@@ -346,6 +354,12 @@ const Browse = () => {
 
           {/* Search Bar */}
           <View style={browseStyles.searchContainer}>
+            <View style={browseStyles.searchIconWrapper}>
+              <Image
+                source={require("../../assets/mainIcons/search.png")}
+                style={browseStyles.searchIcon}
+              />
+            </View>
             <TextInput
               style={browseStyles.searchInput}
               placeholder="Search requests or offers..."
@@ -354,27 +368,50 @@ const Browse = () => {
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}
             />
-            <TouchableOpacity style={browseStyles.filterButton} onPress={openFilterModal}>
-              <Text style={browseStyles.filterIcon}>⚙</Text>
+            <TouchableOpacity
+              style={browseStyles.filterButton}
+              onPress={openFilterModal}
+            >
+              <Image
+                source={require("../../assets/mainIcons/filterIcon.png")}
+                style={browseStyles.filterIcon}
+              />
+              {/* <Text style={browseStyles.filterIcon}>⚙</Text> */}
             </TouchableOpacity>
           </View>
 
           {/* Tabs */}
           <View style={browseStyles.tabsContainer}>
             <TouchableOpacity
-              style={[browseStyles.tab, activeTab === "Requests" && browseStyles.activeTab]}
+              style={[
+                browseStyles.tab,
+                activeTab === "Requests" && browseStyles.activeTab,
+              ]}
               onPress={() => setActiveTab("Requests")}
             >
-              <Text style={[browseStyles.tabText, activeTab === "Requests" && browseStyles.activeTabText]}>
+              <Text
+                style={[
+                  browseStyles.tabText,
+                  activeTab === "Requests" && browseStyles.activeTabText,
+                ]}
+              >
                 Requests
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[browseStyles.tab, activeTab === "Offers" && browseStyles.activeTab]}
+              style={[
+                browseStyles.tab,
+                activeTab === "Offers" && browseStyles.activeTab,
+              ]}
               onPress={() => setActiveTab("Offers")}
             >
-              <Text style={[browseStyles.tabText, activeTab === "Offers" && browseStyles.activeTabText]}>
+              <Text
+                style={[
+                  browseStyles.tabText,
+                  activeTab === "Offers" && browseStyles.activeTabText,
+                ]}
+              >
                 Offers
               </Text>
             </TouchableOpacity>
@@ -445,11 +482,16 @@ const Browse = () => {
                           style={browseStyles.checkboxRow}
                           onPress={() => toggleTempCategory(category)}
                         >
-                          <View style={[
-                            browseStyles.checkbox,
-                            tempSelectedCategories.includes(category) && browseStyles.checkboxSelected
-                          ]} />
-                          <Text style={browseStyles.checkboxLabel}>{category}</Text>
+                          <View
+                            style={[
+                              browseStyles.checkbox,
+                              tempSelectedCategories.includes(category) &&
+                                browseStyles.checkboxSelected,
+                            ]}
+                          />
+                          <Text style={browseStyles.checkboxLabel}>
+                            {category}
+                          </Text>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -462,7 +504,9 @@ const Browse = () => {
                     style={browseStyles.sectionHeader}
                     onPress={() => toggleSection("rating")}
                   >
-                    <Text style={browseStyles.sectionTitle}>Minimum Rating</Text>
+                    <Text style={browseStyles.sectionTitle}>
+                      Minimum Rating
+                    </Text>
                     <Text style={browseStyles.sectionArrow}>
                       {openSections.rating ? "▲" : "▼"}
                     </Text>
@@ -476,11 +520,16 @@ const Browse = () => {
                             key={r}
                             style={[
                               browseStyles.ratingOption,
-                              tempMinRating === r && browseStyles.ratingOptionSelected
+                              tempMinRating === r &&
+                                browseStyles.ratingOptionSelected,
                             ]}
-                            onPress={() => setTempMinRating(tempMinRating === r ? null : r)}
+                            onPress={() =>
+                              setTempMinRating(tempMinRating === r ? null : r)
+                            }
                           >
-                            <Text style={browseStyles.ratingOptionText}>{r}★</Text>
+                            <Text style={browseStyles.ratingOptionText}>
+                              {r}★
+                            </Text>
                           </TouchableOpacity>
                         ))}
                       </View>
@@ -494,7 +543,9 @@ const Browse = () => {
                     style={browseStyles.sectionHeader}
                     onPress={() => toggleSection("timeCost")}
                   >
-                    <Text style={browseStyles.sectionTitle}>Time Credit Cost</Text>
+                    <Text style={browseStyles.sectionTitle}>
+                      Time Credit Cost
+                    </Text>
                     <Text style={browseStyles.sectionArrow}>
                       {openSections.timeCost ? "▲" : "▼"}
                     </Text>
@@ -534,8 +585,13 @@ const Browse = () => {
                 </View>
 
                 {/* Apply Button */}
-                <TouchableOpacity style={browseStyles.applyButton} onPress={applyFilters}>
-                  <Text style={browseStyles.applyButtonText}>Apply Filters</Text>
+                <TouchableOpacity
+                  style={browseStyles.applyButton}
+                  onPress={applyFilters}
+                >
+                  <Text style={browseStyles.applyButtonText}>
+                    Apply Filters
+                  </Text>
                 </TouchableOpacity>
               </ScrollView>
             </View>
