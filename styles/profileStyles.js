@@ -222,6 +222,27 @@ const profileStyles = StyleSheet.create({
     color: "#A9A9A9",
     fontStyle: "italic",
   },
+  adminAccessButton: {
+    backgroundColor: "#FFC107",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    marginHorizontal: 20,
+    marginTop: 12,
+    marginBottom: 20,
+  },
+  adminAccessIcon: {
+    fontSize: 20,
+    marginRight: 8,
+  },
+  adminAccessText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#19191D",
+  },
 });
 
 export default profileStyles;
