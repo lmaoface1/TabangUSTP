@@ -51,34 +51,57 @@ const Profile = () => {
     const adminStatus = await isAdmin();
     setIsUserAdmin(adminStatus);
   };
+
   useEffect(() => {
-    loadProfileData();
+    // ✅ FIXED: Only load data if user exists
+    if (user?.id) {
+      loadProfileData();
 
-    const channel = supabase
-      .channel(`public:profiles:${user?.id}`)
-      .on("postgres_changes", { event: "*", schema: "public" }, () =>
-        loadProfileData()
-      )
-      .subscribe();
+      const channel = supabase
+        .channel(`public:profiles:${user.id}`)
+        .on("postgres_changes", { event: "*", schema: "public" }, () =>
+          loadProfileData()
+        )
+        .subscribe();
 
-    return () => supabase.removeChannel(channel);
+      return () => supabase.removeChannel(channel);
+    } else {
+      // User logged out, clear data
+      setProfile(null);
+      setUserSkills([]);
+      setFeaturedWorks([]);
+      setReviews([]);
+      setLoading(false);
+    }
   }, [user]);
 
   const loadProfileData = async () => {
     try {
+      // ✅ FIXED: Check if user exists before making requests
+      if (!user?.id) {
+        console.log('⚠️ No user logged in, skipping profile data load');
+        setLoading(false);
+        setRefreshing(false);
+        return;
+      }
+
       const [profileRes, skillsRes, worksRes, reviewsRes] = await Promise.all([
         getUserProfile(),
         getUserSkills(),
         getFeaturedWorks(),
-        getUserReviews(user?.id),
+        getUserReviews(user.id), // ✅ Pass user.id explicitly
       ]);
 
+      // ✅ FIXED: Only update state if we got data (user still logged in)
       if (profileRes.data) setProfile(profileRes.data);
       if (skillsRes.data) setUserSkills(skillsRes.data);
       if (worksRes.data) setFeaturedWorks(worksRes.data);
       if (reviewsRes.data) setReviews(reviewsRes.data);
     } catch (error) {
-      console.error("Error loading profile:", error);
+      // ✅ FIXED: Don't show errors during logout
+      if (user?.id) {
+        console.error("Error loading profile:", error);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -86,6 +109,8 @@ const Profile = () => {
   };
 
   const onRefresh = () => {
+    // ✅ FIXED: Only refresh if user is logged in
+    if (!user?.id) return;
     setRefreshing(true);
     loadProfileData();
   };
@@ -204,6 +229,19 @@ const Profile = () => {
       </Text>
     ));
   };
+
+  // ✅ FIXED: Show login prompt if no user
+  if (!user) {
+    return (
+      <SafeAreaView style={profileStyles.container}>
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <Text style={{ color: "#A9A9A9", fontSize: 16 }}>
+            Please log in to view your profile
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (loading) {
     return (
