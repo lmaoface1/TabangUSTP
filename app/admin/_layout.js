@@ -14,10 +14,8 @@ export default function AdminLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="dashboard" />
       <Stack.Screen name="users" />
-      <Stack.Screen name="reports" />
       <Stack.Screen name="content" />
       <Stack.Screen name="analytics" />
-      <Stack.Screen name="settings" />
       <Stack.Screen name="logs" />
     </Stack>
   );

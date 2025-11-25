@@ -27,12 +27,11 @@ export const isAdmin = async () => {
 // Get dashboard overview stats
 export const getDashboardStats = async () => {
   try {
-    const [users, transactions, requests, offers, reports] = await Promise.all([
+    const [users, transactions, requests, offers] = await Promise.all([
       supabase.from('profiles').select('id', { count: 'exact', head: true }),
       supabase.from('transactions').select('id', { count: 'exact', head: true }),
       supabase.from('requests').select('id', { count: 'exact', head: true }),
       supabase.from('offers').select('id', { count: 'exact', head: true }),
-      supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     ]);
 
     // Get total credits in circulation
@@ -48,7 +47,6 @@ export const getDashboardStats = async () => {
         totalTransactions: transactions.count || 0,
         totalRequests: requests.count || 0,
         totalOffers: offers.count || 0,
-        pendingReports: reports.count || 0,
         totalCredits,
       },
       error: null,
@@ -257,81 +255,6 @@ export const deleteUserAccount = async (userId, reason) => {
   }
 };
 
-// ============ REPORTS MANAGEMENT ============
-
-// Get all reports
-export const getReports = async (status = null) => {
-  try {
-    let query = supabase
-      .from('reports')
-      .select(`
-        *,
-        reporter:reporter_id(id, full_name, email, avatar_url),
-        reported_user:reported_user_id(id, full_name, email, avatar_url)
-      `)
-      .order('created_at', { ascending: false });
-
-    if (status) {
-      query = query.eq('status', status);
-    }
-
-    const { data, error } = await query;
-    if (error) throw error;
-    return { data, error: null };
-  } catch (error) {
-    console.error('Error fetching reports:', error);
-    return { data: null, error };
-  }
-};
-
-// Resolve report
-export const resolveReport = async (reportId, action) => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    const { data, error } = await supabase
-      .from('reports')
-      .update({
-        status: 'resolved',
-        reviewed_by: user.id,
-        reviewed_at: new Date(),
-      })
-      .eq('id', reportId)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return { data, error: null };
-  } catch (error) {
-    console.error('Error resolving report:', error);
-    return { data: null, error };
-  }
-};
-
-// Dismiss report
-export const dismissReport = async (reportId) => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    const { data, error } = await supabase
-      .from('reports')
-      .update({
-        status: 'dismissed',
-        reviewed_by: user.id,
-        reviewed_at: new Date(),
-      })
-      .eq('id', reportId)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return { data, error: null };
-  } catch (error) {
-    console.error('Error dismissing report:', error);
-    return { data: null, error };
-  }
-};
-
 // ============ CONTENT MODERATION ============
 
 // Delete post (request or offer)
@@ -370,7 +293,7 @@ export const getContentForModeration = async (type = 'requests') => {
       .from(type)
       .select(`
         *,
-        profiles:user_id(id, full_name, email)
+        profiles:user_id(id, full_name, email, avatar_url)
       `)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -392,7 +315,7 @@ export const getAdminActions = async (limit = 50) => {
       .from('admin_actions')
       .select(`
         *,
-        admin:admin_id(id, full_name, email)
+        admin:admin_id(id, full_name, email, avatar_url)
       `)
       .order('created_at', { ascending: false })
       .limit(limit);
@@ -401,54 +324,6 @@ export const getAdminActions = async (limit = 50) => {
     return { data, error: null };
   } catch (error) {
     console.error('Error fetching admin actions:', error);
-    return { data: null, error };
-  }
-};
-
-// ============ SYSTEM SETTINGS ============
-
-// Get system settings
-export const getSystemSettings = async () => {
-  try {
-    const { data, error } = await supabase
-      .from('system_settings')
-      .select('*');
-
-    if (error) throw error;
-    
-    // Convert array to object for easier access
-    const settings = {};
-    data?.forEach(setting => {
-      settings[setting.key] = setting.value;
-    });
-
-    return { data: settings, error: null };
-  } catch (error) {
-    console.error('Error fetching settings:', error);
-    return { data: null, error };
-  }
-};
-
-// Update system setting
-export const updateSystemSetting = async (key, value) => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    const { data, error } = await supabase
-      .from('system_settings')
-      .update({
-        value,
-        updated_by: user.id,
-        updated_at: new Date(),
-      })
-      .eq('key', key)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return { data, error: null };
-  } catch (error) {
-    console.error('Error updating setting:', error);
     return { data: null, error };
   }
 };
