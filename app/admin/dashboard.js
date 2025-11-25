@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
+import { StyleSheet } from "react-native"; // Added import for StyleSheet
 import { useRouter } from "expo-router";
 import { getDashboardStats, getRecentActivity } from "../../services/adminService";
 
@@ -65,7 +66,7 @@ const AdminDashboard = () => {
         }
       >
         {/* Header */}
-        <View style={styles.header}>
+        <View style={styles.headerContainer}>
           <View>
             <Text style={styles.headerTitle}>Admin Dashboard</Text>
             <Text style={styles.headerSubtitle}>Tabang USTP Management</Text>
@@ -76,128 +77,145 @@ const AdminDashboard = () => {
         </View>
 
         {/* Stats Cards */}
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>👥</Text>
-            <Text style={styles.statValue}>{stats?.totalUsers || 0}</Text>
-            <Text style={styles.statLabel}>Total Users</Text>
+        <View style={styles.bodyContainer}>
+          <View style={styles.statsGrid}>
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>👥</Text>
+              <Text style={styles.statValue}>{stats?.totalUsers || 0}</Text>
+              <Text style={styles.statLabel}>Total Users</Text>
+            </View>
+
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>💼</Text>
+              <Text style={styles.statValue}>{stats?.totalTransactions || 0}</Text>
+              <Text style={styles.statLabel}>Transactions</Text>
+            </View>
+
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>📋</Text>
+              <Text style={styles.statValue}>{stats?.totalRequests || 0}</Text>
+              <Text style={styles.statLabel}>Requests</Text>
+            </View>
+
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>💡</Text>
+              <Text style={styles.statValue}>{stats?.totalOffers || 0}</Text>
+              <Text style={styles.statLabel}>Offers</Text>
+            </View>
+
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>💰</Text>
+              <Text style={styles.statValue}>{stats?.totalCredits || 0}</Text>
+              <Text style={styles.statLabel}>Total Credits</Text>
+            </View>
+
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>⭐</Text>
+              <Text style={styles.statValue}>
+                {stats?.totalUsers > 0 
+                  ? ((stats?.totalTransactions || 0) / stats.totalUsers).toFixed(1)
+                  : "0.0"}
+              </Text>
+              <Text style={styles.statLabel}>Avg Activity</Text>
+            </View>
           </View>
 
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>💼</Text>
-            <Text style={styles.statValue}>{stats?.totalTransactions || 0}</Text>
-            <Text style={styles.statLabel}>Transactions</Text>
+          {/* Quick Actions */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.bodySublabel}>Quick Actions</Text>
           </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>📋</Text>
-            <Text style={styles.statValue}>{stats?.totalRequests || 0}</Text>
-            <Text style={styles.statLabel}>Requests</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>💡</Text>
-            <Text style={styles.statValue}>{stats?.totalOffers || 0}</Text>
-            <Text style={styles.statLabel}>Offers</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>💰</Text>
-            <Text style={styles.statValue}>{stats?.totalCredits || 0}</Text>
-            <Text style={styles.statLabel}>Total Credits</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>⭐</Text>
-            <Text style={styles.statValue}>
-              {stats?.totalUsers > 0 
-                ? ((stats?.totalTransactions || 0) / stats.totalUsers).toFixed(1)
-                : "0.0"}
-            </Text>
-            <Text style={styles.statLabel}>Avg Activity</Text>
-          </View>
-        </View>
-
-        {/* Quick Actions */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
           <View style={styles.actionsGrid}>
             <TouchableOpacity
               style={styles.actionCard}
               onPress={() => router.push("admin/users")}
             >
-              <Text style={styles.actionIcon}>👥</Text>
-              <Text style={styles.actionText}>Manage Users</Text>
+              <View style={[styles.actionIconContainer, styles.iconBlue]}>
+                <Text style={styles.actionIcon}>👥</Text>
+              </View>
+              <Text style={styles.actionLabel}>Manage Users</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionCard}
               onPress={() => router.push("admin/content")}
             >
-              <Text style={styles.actionIcon}>📝</Text>
-              <Text style={styles.actionText}>Content Moderation</Text>
+              <View style={[styles.actionIconContainer, styles.iconPurple]}>
+                <Text style={styles.actionIcon}>📝</Text>
+              </View>
+              <Text style={styles.actionLabel}>Content Moderation</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionCard}
               onPress={() => router.push("admin/analytics")}
             >
-              <Text style={styles.actionIcon}>📊</Text>
-              <Text style={styles.actionText}>Analytics</Text>
+              <View style={[styles.actionIconContainer, styles.iconOrange]}>
+                <Text style={styles.actionIcon}>📊</Text>
+              </View>
+              <Text style={styles.actionLabel}>Analytics</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionCard}
               onPress={() => router.push("admin/logs")}
             >
-              <Text style={styles.actionIcon}>📜</Text>
-              <Text style={styles.actionText}>Admin Logs</Text>
+              <View style={[styles.actionIconContainer, styles.iconBlue]}>
+                <Text style={styles.actionIcon}>📜</Text>
+              </View>
+              <Text style={styles.actionLabel}>Admin Logs</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionCard}
               onPress={() => router.push("/(tabs)")}
             >
-              <Text style={styles.actionIcon}>🏠</Text>
-              <Text style={styles.actionText}>Back to App</Text>
+              <View style={[styles.actionIconContainer, styles.iconPurple]}>
+                <Text style={styles.actionIcon}>🏠</Text>
+              </View>
+              <Text style={styles.actionLabel}>Back to App</Text>
             </TouchableOpacity>
           </View>
-        </View>
 
-        {/* Recent Activity */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-          {recentActivity.length > 0 ? (
-            recentActivity.map((activity) => (
-              <View key={activity.id} style={styles.activityCard}>
-                <View style={styles.activityHeader}>
-                  <Text style={styles.activityTitle} numberOfLines={1}>
-                    {activity.title}
-                  </Text>
-                  <View style={[styles.statusBadge, { 
-                    backgroundColor: activity.status === 'completed' ? '#10B981' : '#FFC107' 
-                  }]}>
-                    <Text style={styles.statusText}>
-                      {activity.status}
+          {/* Recent Activity */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.bodySublabel}>Recent Activity</Text>
+          </View>
+
+          <View style={styles.activityContainer}>
+            {recentActivity.length > 0 ? (
+              recentActivity.map((activity) => (
+                <View key={activity.id} style={styles.activityItem}>
+                  <View style={styles.activityIconWrapper}>
+                    <Text style={styles.activityIconText}>
+                      {activity.status === 'completed' ? '✓' : activity.status === 'pending' ? '🕐' : '⚙'}
                     </Text>
                   </View>
+                  <View style={styles.activityContent}>
+                    <Text style={styles.activityTitle} numberOfLines={1}>
+                      {activity.title}
+                    </Text>
+                    <Text style={styles.activityDescription} numberOfLines={1}>
+                      {activity.requester?.full_name} → {activity.provider?.full_name}
+                    </Text>
+                    <View style={styles.activityFooter}>
+                      <Text style={styles.activityCredits}>{activity.credits} Time Credits</Text>
+                      <Text style={styles.activityTime}>
+                        {new Date(activity.created_at).toLocaleDateString()}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
-                <Text style={styles.activitySubtitle} numberOfLines={1}>
-                  {activity.requester?.full_name} → {activity.provider?.full_name}
+              ))
+            ) : (
+              <View style={styles.emptyActivityContainer}>
+                <Text style={styles.emptyActivityIcon}>📭</Text>
+                <Text style={styles.emptyActivityText}>No recent activity</Text>
+                <Text style={styles.emptyActivitySubtext}>
+                  Activity will appear here as users interact.
                 </Text>
-                <View style={styles.activityFooter}>
-                  <Text style={styles.activityCredits}>{activity.credits} U-Points</Text>
-                  <Text style={styles.activityDate}>
-                    {new Date(activity.created_at).toLocaleDateString()}
-                  </Text>
-                </View>
               </View>
-            ))
-          ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>No recent activity</Text>
-            </View>
-          )}
+            )}
+          </View>
         </View>
 
         <View style={{ height: 100 }} />
@@ -206,7 +224,7 @@ const AdminDashboard = () => {
   );
 };
 
-const styles = {
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#19191D",
@@ -216,18 +234,26 @@ const styles = {
     justifyContent: "center",
     alignItems: "center",
   },
-  header: {
+  headerContainer: {
+    backgroundColor: "#1F1F23",
+    padding: 24,
+    paddingBottom: 32,
+    borderBottomRightRadius: 32,
+    borderBottomLeftRadius: 32,
+    marginBottom: 20,
+    elevation: 10,
+    shadowColor: "#FFC107",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 24,
   },
   headerTitle: {
     fontSize: 28,
     fontWeight: "700",
-    color: "#ffffff",
+    color: "#FFFFFF",
   },
   headerSubtitle: {
     fontSize: 14,
@@ -245,18 +271,29 @@ const styles = {
     fontWeight: "700",
     color: "#19191D",
   },
+  bodyContainer: {
+    paddingHorizontal: 24,
+    paddingBottom: 100,
+  },
   statsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    paddingHorizontal: 16,
     gap: 12,
+    marginBottom: 32,
   },
   statCard: {
     width: "31%",
     backgroundColor: "#2A2A2E",
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     alignItems: "center",
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    borderWidth: 1,
+    borderColor: "#3A3A3E",
   },
   statIcon: {
     fontSize: 32,
@@ -273,75 +310,111 @@ const styles = {
     color: "#A9A9A9",
     textAlign: "center",
   },
-  section: {
-    paddingHorizontal: 20,
-    marginTop: 24,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#ffffff",
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 16,
+  },
+  bodySublabel: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#FFFFFF",
   },
   actionsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 12,
+    marginBottom: 32,
   },
   actionCard: {
-    width: "48%",
     backgroundColor: "#2A2A2E",
-    borderRadius: 12,
+    borderRadius: 20,
     padding: 16,
     alignItems: "center",
+    width: "31%",
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
     borderWidth: 1,
-    borderColor: "#3a3a3a",
-    position: "relative",
+    borderColor: "#3A3A3E",
+  },
+  actionIconContainer: {
+    width: 65,
+    height: 65,
+    borderRadius: 15,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  iconBlue: {
+    backgroundColor: "transparent",
+  },
+  iconPurple: {
+    backgroundColor: "transparent",
+  },
+  iconOrange: {
+    backgroundColor: "transparent",
   },
   actionIcon: {
     fontSize: 28,
-    marginBottom: 8,
+    color: "#FFC107",
   },
-  actionText: {
-    fontSize: 11,
-    color: "#ffffff",
+  actionLabel: {
+    fontSize: 12,
+    color: "#FFFFFF",
     textAlign: "center",
     fontWeight: "600",
+    lineHeight: 16,
   },
-  activityCard: {
-    backgroundColor: "#2A2A2E",
-    borderRadius: 12,
-    padding: 16,
+  activityContainer: {
     marginBottom: 12,
   },
-  activityHeader: {
+  activityItem: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    backgroundColor: "#2A2A2E",
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 12,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    borderWidth: 1,
+    borderColor: "#3A3A3E",
     alignItems: "center",
-    marginBottom: 8,
+  },
+  activityIconWrapper: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 14,
+    backgroundColor: "#FFC107",
+  },
+  activityIconText: {
+    fontSize: 24,
+    color: "#19191D",
+    fontWeight: "700",
+  },
+  activityContent: {
+    flex: 1,
   },
   activityTitle: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#ffffff",
-    flex: 1,
-    marginRight: 8,
-  },
-  statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusText: {
-    fontSize: 10,
+    fontSize: 16,
     fontWeight: "700",
-    color: "#19191D",
-    textTransform: "uppercase",
+    color: "#FFFFFF",
+    marginBottom: 4,
   },
-  activitySubtitle: {
-    fontSize: 13,
+  activityDescription: {
+    fontSize: 14,
     color: "#A9A9A9",
-    marginBottom: 8,
+    marginBottom: 4,
+    lineHeight: 18,
   },
   activityFooter: {
     flexDirection: "row",
@@ -353,20 +426,45 @@ const styles = {
     color: "#FFC107",
     fontWeight: "600",
   },
-  activityDate: {
-    fontSize: 11,
-    color: "#666",
+  activityTime: {
+    fontSize: 12,
+    color: "#7A7A7A",
+    fontWeight: "500",
   },
-  emptyState: {
+  activityArrow: {
+    width: 28,
+    height: 28,
+    backgroundColor: "rgba(255, 193, 7, 0.1)",
+    borderRadius: 14,
+    justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 32,
-    backgroundColor: "#2A2A2E",
-    borderRadius: 12,
+    marginLeft: 8,
   },
-  emptyText: {
+  arrowIcon: {
+    fontSize: 20,
+    color: "#FFC107",
+    fontWeight: "600",
+  },
+  emptyActivityContainer: {
+    alignItems: "center",
+    paddingVertical: 30,
+    paddingHorizontal: 20,
+  },
+  emptyActivityIcon: {
+    fontSize: 40,
+    marginBottom: 12,
+  },
+  emptyActivityText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#FFFFFF",
+    marginBottom: 6,
+  },
+  emptyActivitySubtext: {
+    fontSize: 13,
     color: "#A9A9A9",
-    fontSize: 14,
+    textAlign: "center",
   },
-};
+});
 
 export default AdminDashboard;

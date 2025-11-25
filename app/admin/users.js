@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Modal,
 } from "react-native";
+import { StyleSheet } from "react-native"; // Added import for StyleSheet
 import { useRouter } from "expo-router";
 import {
   getAllUsers,
@@ -139,29 +140,37 @@ const AdminUsers = () => {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Text style={styles.backIcon}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>User Management</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      <View style={styles.headerContainer}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Text style={styles.backIcon}>←</Text>
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>User Management</Text>
+          <View style={{ width: 40 }} />
+        </View>
 
-      {/* Search */}
-      <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search users..."
-          placeholderTextColor="#A9A9A9"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
+        {/* Search */}
+        <View style={styles.searchContainer}>
+          <View style={styles.searchIconWrapper}>
+            <Image
+              source={require("../../assets/mainIcons/search.png")}
+              style={styles.searchIcon}
+            />
+          </View>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search users..."
+            placeholderTextColor="#A9A9A9"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
 
-      {/* Stats */}
-      <View style={styles.statsRow}>
-        <Text style={styles.statsText}>Total: {totalCount} users</Text>
-        <Text style={styles.statsText}>Page: {page}</Text>
+        {/* Stats */}
+        <View style={styles.statsRow}>
+          <Text style={styles.statsText}>Total: {totalCount} users</Text>
+          <Text style={styles.statsText}>Page: {page}</Text>
+        </View>
       </View>
 
       {loading ? (
@@ -169,7 +178,7 @@ const AdminUsers = () => {
           <ActivityIndicator size="large" color="#FFC107" />
         </View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView showsVerticalScrollIndicator={false} style={styles.bodyContainer}>
           {users.map((user) => (
             <View key={user.id} style={styles.userCard}>
               <View style={styles.userHeader}>
@@ -355,16 +364,28 @@ const AdminUsers = () => {
   );
 };
 
-const styles = {
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#19191D",
+  },
+  headerContainer: {
+    backgroundColor: "#1F1F23",
+    paddingBottom: 20,
+    borderBottomRightRadius: 32,
+    borderBottomLeftRadius: 32,
+    marginBottom: 20,
+    elevation: 10,
+    shadowColor: "#FFC107",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     paddingVertical: 16,
   },
   backButton: {
@@ -378,31 +399,55 @@ const styles = {
     color: "#FFC107",
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 28,
     fontWeight: "700",
-    color: "#ffffff",
+    color: "#FFFFFF",
   },
   searchContainer: {
-    paddingHorizontal: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2A2A2E",
+    marginHorizontal: 24,
     marginBottom: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#2a2a2a",
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    gap: 10,
+  },
+  searchIconWrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  searchIcon: {
+    height: 23,
+    width: 23,
+    tintColor: "#FFC107",
   },
   searchInput: {
-    backgroundColor: "#2A2A2E",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    flex: 1,
     fontSize: 15,
-    color: "#ffffff",
+    color: "#FFFFFF",
   },
   statsRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     marginBottom: 16,
   },
   statsText: {
     fontSize: 13,
     color: "#A9A9A9",
+  },
+  bodyContainer: {
+    paddingHorizontal: 24,
+    paddingBottom: 100,
   },
   loadingContainer: {
     flex: 1,
@@ -410,11 +455,17 @@ const styles = {
     alignItems: "center",
   },
   userCard: {
-    backgroundColor: "#2A2A2E",
-    marginHorizontal: 20,
-    marginBottom: 12,
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: "#1c1c1e",  
+    borderRadius: 16,           
+    padding: 12,                
+    marginBottom: 16,           
+    borderWidth: 1,
+    borderColor: "#2a2a2a",     
+    elevation: 2,               
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,        
+    shadowRadius: 4,            
   },
   userHeader: {
     flexDirection: "row",
@@ -433,7 +484,7 @@ const styles = {
   userName: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#ffffff",
+    color: "#FFFFFF",
   },
   userEmail: {
     fontSize: 13,
@@ -501,7 +552,7 @@ const styles = {
   actionButtonText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#ffffff",
+    color: "#FFFFFF",
   },
   pagination: {
     flexDirection: "row",
@@ -527,11 +578,11 @@ const styles = {
   },
   pageText: {
     fontSize: 14,
-    color: "#ffffff",
+    color: "#FFFFFF",
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.8)",
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -583,6 +634,7 @@ const styles = {
     fontWeight: "600",
     color: "#19191D",
   },
-};
+});
+
 
 export default AdminUsers;
