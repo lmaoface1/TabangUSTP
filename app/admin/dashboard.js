@@ -22,6 +22,8 @@ const AdminDashboard = () => {
     loadDashboard();
   }, []);
 
+  // Remove any testAuth code if you added it!
+
   const loadDashboard = async () => {
     try {
       const [statsRes, activityRes] = await Promise.all([
@@ -122,7 +124,7 @@ const AdminDashboard = () => {
           <View style={styles.actionsGrid}>
             <TouchableOpacity
               style={styles.actionCard}
-              onPress={() => router.push("/admin/users")}
+              onPress={() => router.push("admin/users")}
             >
               <Text style={styles.actionIcon}>👥</Text>
               <Text style={styles.actionText}>Manage Users</Text>
@@ -130,7 +132,7 @@ const AdminDashboard = () => {
 
             <TouchableOpacity
               style={styles.actionCard}
-              onPress={() => router.push("/admin/content")}
+              onPress={() => router.push("admin/content")}
             >
               <Text style={styles.actionIcon}>📝</Text>
               <Text style={styles.actionText}>Content Moderation</Text>
@@ -138,7 +140,7 @@ const AdminDashboard = () => {
 
             <TouchableOpacity
               style={styles.actionCard}
-              onPress={() => router.push("/admin/analytics")}
+              onPress={() => router.push("admin/analytics")}
             >
               <Text style={styles.actionIcon}>📊</Text>
               <Text style={styles.actionText}>Analytics</Text>
@@ -146,7 +148,7 @@ const AdminDashboard = () => {
 
             <TouchableOpacity
               style={styles.actionCard}
-              onPress={() => router.push("/admin/logs")}
+              onPress={() => router.push("admin/logs")}
             >
               <Text style={styles.actionIcon}>📜</Text>
               <Text style={styles.actionText}>Admin Logs</Text>
@@ -158,15 +160,6 @@ const AdminDashboard = () => {
             >
               <Text style={styles.actionIcon}>🏠</Text>
               <Text style={styles.actionText}>Back to App</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.actionCard, styles.actionCardDisabled]}
-              disabled
-            >
-              <Text style={styles.actionIcon}>⚙️</Text>
-              <Text style={styles.actionText}>Settings</Text>
-              <Text style={styles.comingSoonBadge}>Soon</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -296,7 +289,7 @@ const styles = {
     gap: 12,
   },
   actionCard: {
-    width: "31%",
+    width: "48%",
     backgroundColor: "#2A2A2E",
     borderRadius: 12,
     padding: 16,
@@ -304,9 +297,6 @@ const styles = {
     borderWidth: 1,
     borderColor: "#3a3a3a",
     position: "relative",
-  },
-  actionCardDisabled: {
-    opacity: 0.5,
   },
   actionIcon: {
     fontSize: 28,
@@ -317,18 +307,6 @@ const styles = {
     color: "#ffffff",
     textAlign: "center",
     fontWeight: "600",
-  },
-  comingSoonBadge: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    backgroundColor: "#FFC107",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-    fontSize: 8,
-    fontWeight: "700",
-    color: "#19191D",
   },
   activityCard: {
     backgroundColor: "#2A2A2E",

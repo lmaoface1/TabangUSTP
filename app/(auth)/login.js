@@ -13,6 +13,7 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
+import { supabase } from "../../lib/supabase";
 import authStyles from "../../styles/login-signupStyles";
 
 export default function Login() {
@@ -21,6 +22,7 @@ export default function Login() {
   const [schoolId, setSchoolId] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
     if (!schoolId || !password) {
@@ -32,14 +34,46 @@ export default function Login() {
     const email = `${schoolId}@ustp.edu.ph`;
 
     setLoading(true);
-    const { error } = await signIn(email, password);
-    setLoading(false);
+    
+    try {
+      const { error } = await signIn(email, password);
 
-    if (error) {
-      Alert.alert("Login Error", error.message);
-    } else {
+      if (error) {
+        Alert.alert("Login Error", error.message);
+        setLoading(false);
+        return;
+      }
+
+      // ✅ Check if user is banned
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .single();
+
+        if (profile?.role === 'banned') {
+          // User is banned - sign them out
+          await supabase.auth.signOut();
+          setLoading(false);
+          Alert.alert(
+            "Account Banned",
+            "Your account has been banned. Please contact support at support@ustp.edu.ph for more information."
+          );
+          return;
+        }
+      }
+
       // Navigate to tabs after successful login
+      setLoading(false);
       router.replace("/(tabs)");
+      
+    } catch (error) {
+      console.error("Login error:", error);
+      setLoading(false);
+      Alert.alert("Error", "An unexpected error occurred during login");
     }
   };
 
@@ -53,8 +87,6 @@ export default function Login() {
       "Forgot password feature will be available soon"
     );
   };
-
-  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <SafeAreaView style={authStyles.container}>
@@ -131,7 +163,7 @@ export default function Login() {
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={authStyles.loginButtonText}>Sign In </Text>
+                <Text style={authStyles.loginButtonText}>Sign In</Text>
               )}
             </TouchableOpacity>
           </View>

@@ -138,12 +138,23 @@ export const getUserDetails = async (userId) => {
   }
 };
 
-// Ban user
+// Ban user - FIXED VERSION
 export const banUser = async (userId, reason) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
-    // Log admin action
+    // First, update the user role
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ role: 'banned' })
+      .eq('id', userId);
+
+    if (error) {
+      console.error('Ban user error:', error);
+      throw error;
+    }
+
+    // Then log the admin action
     await supabase.from('admin_actions').insert([{
       admin_id: user.id,
       action_type: 'ban_user',
@@ -152,27 +163,37 @@ export const banUser = async (userId, reason) => {
       reason,
     }]);
 
-    // Update user role to banned
-    const { data, error } = await supabase
+    // Fetch the updated user data
+    const { data: updatedUser } = await supabase
       .from('profiles')
-      .update({ role: 'banned' })
+      .select('*')
       .eq('id', userId)
-      .select()
       .single();
 
-    if (error) throw error;
-    return { data, error: null };
+    return { data: updatedUser, error: null };
   } catch (error) {
     console.error('Error banning user:', error);
     return { data: null, error };
   }
 };
 
-// Unban user
+// Unban user - FIXED VERSION
 export const unbanUser = async (userId) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
+    // Update user role
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ role: 'user' })
+      .eq('id', userId);
+
+    if (error) {
+      console.error('Unban user error:', error);
+      throw error;
+    }
+
+    // Log action
     await supabase.from('admin_actions').insert([{
       admin_id: user.id,
       action_type: 'unban_user',
@@ -180,26 +201,36 @@ export const unbanUser = async (userId) => {
       target_id: userId,
     }]);
 
-    const { data, error } = await supabase
+    // Fetch updated user
+    const { data: updatedUser } = await supabase
       .from('profiles')
-      .update({ role: 'user' })
+      .select('*')
       .eq('id', userId)
-      .select()
       .single();
 
-    if (error) throw error;
-    return { data, error: null };
+    return { data: updatedUser, error: null };
   } catch (error) {
     console.error('Error unbanning user:', error);
     return { data: null, error };
   }
 };
 
-// Adjust user credits
+// Adjust user credits - FIXED VERSION
 export const adjustUserCredits = async (userId, newAmount, reason) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
+    // Update credits
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ time_credits: newAmount })
+      .eq('id', userId);
+
+    if (error) {
+      console.error('Adjust credits error:', error);
+      throw error;
+    }
+
     // Log action
     await supabase.from('admin_actions').insert([{
       admin_id: user.id,
@@ -210,16 +241,14 @@ export const adjustUserCredits = async (userId, newAmount, reason) => {
       reason,
     }]);
 
-    // Update credits
-    const { data, error } = await supabase
+    // Fetch updated user
+    const { data: updatedUser } = await supabase
       .from('profiles')
-      .update({ time_credits: newAmount })
+      .select('*')
       .eq('id', userId)
-      .select()
       .single();
 
-    if (error) throw error;
-    return { data, error: null };
+    return { data: updatedUser, error: null };
   } catch (error) {
     console.error('Error adjusting credits:', error);
     return { data: null, error };

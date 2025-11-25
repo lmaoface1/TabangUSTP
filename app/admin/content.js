@@ -82,9 +82,11 @@ const AdminContent = () => {
         </Text>
       </View>
 
-      <Text style={styles.contentTitle}>{item.title}</Text>
+      <Text style={styles.contentTitle}>
+        {item.title || item.skill_title || "Untitled"}
+      </Text>
       <Text style={styles.contentDescription} numberOfLines={3}>
-        {item.description}
+        {item.description || item.service_description || "No description"}
       </Text>
 
       <View style={styles.contentMeta}>

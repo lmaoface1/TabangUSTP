@@ -61,11 +61,13 @@ const AdminUsers = () => {
     const { error } = await banUser(selectedUser.id, actionReason);
     if (error) {
       Alert.alert("Error", "Failed to ban user");
+      console.error("Ban error:", error);
     } else {
-      Alert.alert("Success", "User has been banned");
+      Alert.alert("Success", `${selectedUser.full_name} has been banned`);
       setActionModalVisible(false);
       setActionReason("");
-      loadUsers();
+      // Reload users to show updated status
+      await loadUsers();
     }
   };
 
@@ -81,9 +83,11 @@ const AdminUsers = () => {
             const { error } = await unbanUser(user.id);
             if (error) {
               Alert.alert("Error", "Failed to unban user");
+              console.error("Unban error:", error);
             } else {
-              Alert.alert("Success", "User has been unbanned");
-              loadUsers();
+              Alert.alert("Success", `${user.full_name} has been unbanned`);
+              // Reload users to show updated status
+              await loadUsers();
             }
           },
         },
@@ -112,12 +116,14 @@ const AdminUsers = () => {
     const { error } = await adjustUserCredits(selectedUser.id, amount, actionReason);
     if (error) {
       Alert.alert("Error", "Failed to adjust credits");
+      console.error("Adjust credits error:", error);
     } else {
-      Alert.alert("Success", `Credits updated to ${amount}`);
+      Alert.alert("Success", `Credits updated to ${amount} for ${selectedUser.full_name}`);
       setCreditModalVisible(false);
       setActionReason("");
       setNewCreditAmount("");
-      loadUsers();
+      // Reload users to show updated credits
+      await loadUsers();
     }
   };
 
@@ -222,7 +228,7 @@ const AdminUsers = () => {
 
                 <TouchableOpacity
                   style={[styles.actionButton, styles.viewButton]}
-                  onPress={() => router.push(`/admin/user-details/${user.id}`)}
+                  onPress={() => router.push(`admin/user-details/${user.id}`)}
                 >
                   <Text style={styles.actionButtonText}>👁️ View</Text>
                 </TouchableOpacity>
