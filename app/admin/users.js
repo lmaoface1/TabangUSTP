@@ -29,7 +29,7 @@ const AdminUsers = () => {
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [filterBanned, setFilterBanned] = useState(params?.filter === "banned");
-  
+
   const [selectedUser, setSelectedUser] = useState(null);
   const [actionModalVisible, setActionModalVisible] = useState(false);
   const [creditModalVisible, setCreditModalVisible] = useState(false);
@@ -43,12 +43,12 @@ const AdminUsers = () => {
   const loadUsers = async () => {
     setLoading(true);
     const { data, count } = await getAllUsers(page, 20, searchQuery);
-    
+
     let filteredData = data || [];
     if (filterBanned) {
-      filteredData = filteredData.filter(user => user.role === 'banned');
+      filteredData = filteredData.filter((user) => user.role === "banned");
     }
-    
+
     setUsers(filteredData);
     setTotalCount(count || 0);
     setLoading(false);
@@ -116,7 +116,11 @@ const AdminUsers = () => {
       return;
     }
 
-    const { error } = await adjustUserCredits(selectedUser.id, amount, actionReason);
+    const { error } = await adjustUserCredits(
+      selectedUser.id,
+      amount,
+      actionReason
+    );
     if (error) {
       Alert.alert("Error", "Failed to adjust credits");
     } else {
@@ -130,10 +134,14 @@ const AdminUsers = () => {
 
   const getRoleBadgeColor = (role) => {
     switch (role) {
-      case 'admin': return '#FFC107';
-      case 'banned': return '#ef4444';
-      case 'deleted': return '#666';
-      default: return '#10B981';
+      case "admin":
+        return "#FFC107";
+      case "banned":
+        return "#ef4444";
+      case "deleted":
+        return "#666";
+      default:
+        return "#10B981";
     }
   };
 
@@ -142,7 +150,10 @@ const AdminUsers = () => {
       {/* Header */}
       <View style={adminStyles.headerWrapper}>
         <View style={adminStyles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={adminStyles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={adminStyles.backButton}
+          >
             <Text style={adminStyles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={adminStyles.headerTitle}>User Management</Text>
@@ -174,34 +185,58 @@ const AdminUsers = () => {
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
           {users.map((user) => (
-            <View key={user.id} style={[adminStyles.card, { marginHorizontal: 20 }]}>
+            <View
+              key={user.id}
+              style={[adminStyles.card, { marginHorizontal: 20 }]}
+            >
               <View style={adminStyles.cardHeader}>
                 <Image
-                  source={user.avatar_url ? { uri: user.avatar_url } : require("../../assets/john.png")}
+                  source={
+                    user.avatar_url
+                      ? { uri: user.avatar_url }
+                      : require("../../assets/avatar.jpg")
+                  }
                   style={adminStyles.avatar}
                 />
                 <View style={{ flex: 1 }}>
-                  <Text style={adminStyles.userName}>{user.full_name || "No Name"}</Text>
+                  <Text style={adminStyles.userName}>
+                    {user.full_name || "No Name"}
+                  </Text>
                   <Text style={adminStyles.userEmail}>{user.email}</Text>
-                  <Text style={adminStyles.userSchoolId}>ID: {user.school_id || "N/A"}</Text>
+                  <Text style={adminStyles.userSchoolId}>
+                    ID: {user.school_id || "N/A"}
+                  </Text>
                 </View>
-                <View style={[adminStyles.roleBadge, { backgroundColor: getRoleBadgeColor(user.role) }]}>
-                  <Text style={adminStyles.roleBadgeText}>{user.role || "user"}</Text>
+                <View
+                  style={[
+                    adminStyles.roleBadge,
+                    { backgroundColor: getRoleBadgeColor(user.role) },
+                  ]}
+                >
+                  <Text style={adminStyles.roleBadgeText}>
+                    {user.role || "user"}
+                  </Text>
                 </View>
               </View>
 
               <View style={adminStyles.userStats}>
                 <View style={adminStyles.userStat}>
                   <Text style={adminStyles.userStatLabel}>Credits</Text>
-                  <Text style={adminStyles.userStatValue}>{user.time_credits || 0}</Text>
+                  <Text style={adminStyles.userStatValue}>
+                    {user.time_credits || 0}
+                  </Text>
                 </View>
                 <View style={adminStyles.userStat}>
                   <Text style={adminStyles.userStatLabel}>Rating</Text>
-                  <Text style={adminStyles.userStatValue}>{user.rating?.toFixed(1) || "0.0"} ★</Text>
+                  <Text style={adminStyles.userStatValue}>
+                    {user.rating?.toFixed(1) || "0.0"} ★
+                  </Text>
                 </View>
                 <View style={adminStyles.userStat}>
                   <Text style={adminStyles.userStatLabel}>Reviews</Text>
-                  <Text style={adminStyles.userStatValue}>{user.total_ratings || 0}</Text>
+                  <Text style={adminStyles.userStatValue}>
+                    {user.total_ratings || 0}
+                  </Text>
                 </View>
               </View>
 
@@ -213,7 +248,7 @@ const AdminUsers = () => {
                   <Text style={adminStyles.actionButtonText}>💰 Credits</Text>
                 </TouchableOpacity>
 
-                {user.role === 'banned' ? (
+                {user.role === "banned" ? (
                   <TouchableOpacity
                     style={[adminStyles.actionButton, adminStyles.unbanButton]}
                     onPress={() => handleUnbanUser(user)}
@@ -242,7 +277,10 @@ const AdminUsers = () => {
           {/* Pagination */}
           <View style={adminStyles.pagination}>
             <TouchableOpacity
-              style={[adminStyles.pageButton, page === 1 && adminStyles.pageButtonDisabled]}
+              style={[
+                adminStyles.pageButton,
+                page === 1 && adminStyles.pageButtonDisabled,
+              ]}
               onPress={() => setPage(page - 1)}
               disabled={page === 1}
             >
@@ -250,7 +288,10 @@ const AdminUsers = () => {
             </TouchableOpacity>
             <Text style={adminStyles.pageText}>Page {page}</Text>
             <TouchableOpacity
-              style={[adminStyles.pageButton, users.length < 20 && adminStyles.pageButtonDisabled]}
+              style={[
+                adminStyles.pageButton,
+                users.length < 20 && adminStyles.pageButtonDisabled,
+              ]}
               onPress={() => setPage(page + 1)}
               disabled={users.length < 20}
             >
@@ -289,7 +330,10 @@ const AdminUsers = () => {
                 <Text style={adminStyles.modalButtonText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[adminStyles.modalButton, adminStyles.modalConfirmButton]}
+                style={[
+                  adminStyles.modalButton,
+                  adminStyles.modalConfirmButton,
+                ]}
                 onPress={confirmBan}
               >
                 <Text style={adminStyles.modalButtonText}>Ban User</Text>
@@ -335,7 +379,10 @@ const AdminUsers = () => {
                 <Text style={adminStyles.modalButtonText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[adminStyles.modalButton, adminStyles.modalConfirmButton]}
+                style={[
+                  adminStyles.modalButton,
+                  adminStyles.modalConfirmButton,
+                ]}
                 onPress={confirmAdjustCredits}
               >
                 <Text style={adminStyles.modalButtonText}>Update</Text>

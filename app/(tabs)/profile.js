@@ -79,7 +79,7 @@ const Profile = () => {
     try {
       // ✅ FIXED: Check if user exists before making requests
       if (!user?.id) {
-        console.log('⚠️ No user logged in, skipping profile data load');
+        console.log("⚠️ No user logged in, skipping profile data load");
         setLoading(false);
         setRefreshing(false);
         return;
@@ -234,7 +234,9 @@ const Profile = () => {
   if (!user) {
     return (
       <SafeAreaView style={profileStyles.container}>
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <View
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        >
           <Text style={{ color: "#A9A9A9", fontSize: 16 }}>
             Please log in to view your profile
           </Text>
@@ -269,6 +271,18 @@ const Profile = () => {
       >
         {/* Header */}
         <View style={profileStyles.header}>
+          {/* {isUserAdmin && (
+            <TouchableOpacity
+              style={profileStyles.adminAccessButton}
+              onPress={() => router.push("/admin")}
+            >
+              <Image
+                source={require("../../assets/mainIcons/admin.png")}
+                style={profileStyles.adminAccessIcon}
+              />
+              <Text style={profileStyles.adminAccessText}>Admin Panel</Text>
+            </TouchableOpacity>
+          )} */}
           <TouchableOpacity
             style={profileStyles.settingsButton}
             onPress={goToSettings}
@@ -280,15 +294,6 @@ const Profile = () => {
               />
             </View>
           </TouchableOpacity>
-          {isUserAdmin && (
-            <TouchableOpacity
-              style={profileStyles.adminAccessButton}
-              onPress={() => router.push("/admin")}
-            >
-              <Text style={profileStyles.adminAccessIcon}>🛡️</Text>
-              <Text style={profileStyles.adminAccessText}>Admin Panel</Text>
-            </TouchableOpacity>
-          )}
         </View>
 
         {/* Profile Banner */}
@@ -301,9 +306,7 @@ const Profile = () => {
             source={
               profile?.banner_url
                 ? { uri: profile.banner_url }
-                : {
-                    uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
-                  }
+                : require("../../assets/coverphoto.jpg")
             }
             style={profileStyles.bannerImage}
             resizeMode="cover"
@@ -327,7 +330,7 @@ const Profile = () => {
               source={
                 profile?.avatar_url
                   ? { uri: profile.avatar_url }
-                  : require("../../assets/john.png")
+                  : require("../../assets/avatar.jpg")
               }
               style={profileStyles.avatar}
               resizeMode="cover"
@@ -345,6 +348,18 @@ const Profile = () => {
           <Text style={profileStyles.nameText}>
             {profile?.full_name || "User Name"}
           </Text>
+          {isUserAdmin && (
+            <TouchableOpacity
+              style={profileStyles.adminAccessButton}
+              onPress={() => router.push("/admin")}
+            >
+              <Image
+                source={require("../../assets/mainIcons/admin.png")}
+                style={profileStyles.adminAccessIcon}
+              />
+              <Text style={profileStyles.adminAccessText}>Admin Panel</Text>
+            </TouchableOpacity>
+          )}
           <View style={profileStyles.statsRow}>
             <View style={profileStyles.statItem}>
               <Text style={profileStyles.statValue}>
@@ -449,7 +464,7 @@ const Profile = () => {
                     source={
                       review.rater?.avatar_url
                         ? { uri: review.rater.avatar_url }
-                        : require("../../assets/john.png")
+                        : require("../../assets/avatar.jpg")
                     }
                     style={profileStyles.reviewerAvatar}
                   />

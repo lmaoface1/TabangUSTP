@@ -155,9 +155,7 @@ const EditProfile = () => {
             source={
               formData.banner_url
                 ? { uri: formData.banner_url }
-                : {
-                    uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
-                  }
+                : require("../../assets/coverphoto.jpg")
             }
             style={styles.bannerImage}
           />
@@ -186,7 +184,7 @@ const EditProfile = () => {
             source={
               formData.avatar_url
                 ? { uri: formData.avatar_url }
-                : require("../../assets/john.png")
+                : require("../../assets/avatar.jpg")
             }
             style={styles.avatar}
           />

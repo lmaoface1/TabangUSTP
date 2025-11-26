@@ -124,13 +124,13 @@ export default function SettingsScreen() {
             source={
               profile?.avatar_url
                 ? { uri: profile.avatar_url }
-                : require("../../assets/john.png")
+                : require("../../assets/avatar.jpg")
             }
             style={settingStyles.profileAvatar}
           />
           <View style={settingStyles.profileInfo}>
             <Text style={settingStyles.profileName}>
-              {profile?.full_name || "User"}
+              {profile?.full_name || ""}
             </Text>
             <Text style={settingStyles.profileEmail}>
               {profile?.email || ""}

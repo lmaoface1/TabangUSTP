@@ -37,12 +37,18 @@ const AdminLogs = () => {
 
   const getActionIcon = (actionType) => {
     switch (actionType) {
-      case "ban_user": return "🚫";
-      case "unban_user": return "✅";
-      case "adjust_credits": return "💰";
-      case "delete_user": return "🗑️";
-      case "delete_post": return "📝";
-      default: return "📋";
+      case "ban_user":
+        return "🚫";
+      case "unban_user":
+        return "✅";
+      case "adjust_credits":
+        return "💰";
+      case "delete_user":
+        return "🗑️";
+      case "delete_post":
+        return "📝";
+      default:
+        return "📋";
     }
   };
 
@@ -62,16 +68,19 @@ const AdminLogs = () => {
   };
 
   const formatActionType = (type) => {
-    return type.split("_").map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1)
-    ).join(" ");
+    return type
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
   };
 
   const renderLog = (log) => (
     <View key={log.id} style={styles.logCard}>
       <View style={styles.logHeader}>
         <View style={styles.logIcon}>
-          <Text style={styles.logIconText}>{getActionIcon(log.action_type)}</Text>
+          <Text style={styles.logIconText}>
+            {getActionIcon(log.action_type)}
+          </Text>
         </View>
         <View style={styles.logHeaderContent}>
           <View style={styles.logTitleRow}>
@@ -106,13 +115,15 @@ const AdminLogs = () => {
             source={
               log.admin?.avatar_url
                 ? { uri: log.admin.avatar_url }
-                : require("../../assets/john.png")
+                : require("../../assets/avatar.jpg")
             }
             style={styles.adminAvatar}
           />
           <View>
             <Text style={styles.adminLabel}>Admin:</Text>
-            <Text style={styles.adminName}>{log.admin?.full_name || "Unknown"}</Text>
+            <Text style={styles.adminName}>
+              {log.admin?.full_name || "Unknown"}
+            </Text>
             <Text style={styles.adminEmail}>{log.admin?.email}</Text>
           </View>
         </View>
@@ -141,9 +152,8 @@ const AdminLogs = () => {
     </View>
   );
 
-  const filteredLogs = filter === "all" 
-    ? logs 
-    : logs.filter(log => log.action_type === filter);
+  const filteredLogs =
+    filter === "all" ? logs : logs.filter((log) => log.action_type === filter);
 
   if (loading) {
     return (
@@ -159,7 +169,10 @@ const AdminLogs = () => {
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.backButton}
+        >
           <Text style={styles.backIcon}>←</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Admin Action Logs</Text>
@@ -174,7 +187,10 @@ const AdminLogs = () => {
         contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
       >
         <TouchableOpacity
-          style={[styles.filterChip, filter === "all" && styles.filterChipActive]}
+          style={[
+            styles.filterChip,
+            filter === "all" && styles.filterChipActive,
+          ]}
           onPress={() => setFilter("all")}
         >
           <Text
@@ -188,7 +204,10 @@ const AdminLogs = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.filterChip, filter === "ban_user" && styles.filterChipActive]}
+          style={[
+            styles.filterChip,
+            filter === "ban_user" && styles.filterChipActive,
+          ]}
           onPress={() => setFilter("ban_user")}
         >
           <Text
@@ -202,7 +221,10 @@ const AdminLogs = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.filterChip, filter === "adjust_credits" && styles.filterChipActive]}
+          style={[
+            styles.filterChip,
+            filter === "adjust_credits" && styles.filterChipActive,
+          ]}
           onPress={() => setFilter("adjust_credits")}
         >
           <Text
@@ -216,7 +238,10 @@ const AdminLogs = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.filterChip, filter === "delete_post" && styles.filterChipActive]}
+          style={[
+            styles.filterChip,
+            filter === "delete_post" && styles.filterChipActive,
+          ]}
           onPress={() => setFilter("delete_post")}
         >
           <Text
@@ -239,7 +264,11 @@ const AdminLogs = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFC107" />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#FFC107"
+          />
         }
       >
         {filteredLogs.length > 0 ? (

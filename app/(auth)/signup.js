@@ -199,9 +199,14 @@ export default function SignUp() {
                     onPress={() => setShowPassword(!showPassword)}
                     style={{ position: "absolute", right: 12, top: 18 }}
                   >
-                    <Text style={{ color: "#A9A9A9" }}>
-                      {showPassword ? "🙈" : "👁️"}
-                    </Text>
+                    <Image
+                      style={authStyles.showpassIcon}
+                      source={
+                        showPassword
+                          ? require("../../assets/authIcons/noshowpassword.png")
+                          : require("../../assets/authIcons/showpassword.png")
+                      }
+                    />
                   </TouchableOpacity>
                 </View>
 
@@ -223,9 +228,14 @@ export default function SignUp() {
                     onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                     style={{ position: "absolute", right: 12, top: 18 }}
                   >
-                    <Text style={{ color: "#A9A9A9" }}>
-                      {showConfirmPassword ? "🙈" : "👁️"}
-                    </Text>
+                    <Image
+                      style={authStyles.showpassIcon}
+                      source={
+                        showConfirmPassword
+                          ? require("../../assets/authIcons/noshowpassword.png")
+                          : require("../../assets/authIcons/showpassword.png")
+                      }
+                    />
                   </TouchableOpacity>
                 </View>
 

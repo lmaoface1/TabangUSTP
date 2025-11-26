@@ -13,7 +13,10 @@ import {
   TextInput,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { getContentForModeration, deletePost } from "../../services/adminService";
+import {
+  getContentForModeration,
+  deletePost,
+} from "../../services/adminService";
 import adminStyles from "../../styles/adminStyles";
 
 const AdminContent = () => {
@@ -69,16 +72,26 @@ const AdminContent = () => {
 
   const renderContentItem = (item) => (
     <View key={item.id} style={[adminStyles.card, { marginHorizontal: 20 }]}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 12 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginBottom: 12,
+        }}
+      >
         <View style={[adminStyles.roleBadge, { backgroundColor: "#FFC107" }]}>
           <Text style={adminStyles.roleBadgeText}>
             {contentType === "requests" ? "📋 REQUEST" : "💡 OFFER"}
           </Text>
         </View>
-        <Text style={adminStyles.activityDate}>{new Date(item.created_at).toLocaleDateString()}</Text>
+        <Text style={adminStyles.activityDate}>
+          {new Date(item.created_at).toLocaleDateString()}
+        </Text>
       </View>
 
-      <Text style={adminStyles.cardTitle}>{item.title || item.skill_title || "Untitled"}</Text>
+      <Text style={adminStyles.cardTitle}>
+        {item.title || item.skill_title || "Untitled"}
+      </Text>
       <Text style={adminStyles.cardSubtitle} numberOfLines={3}>
         {item.description || item.service_description || "No description"}
       </Text>
@@ -100,8 +113,15 @@ const AdminContent = () => {
 
       <View style={adminStyles.cardHeader}>
         <Image
-          source={item.profiles?.avatar_url ? { uri: item.profiles.avatar_url } : require("../../assets/john.png")}
-          style={[adminStyles.avatar, { width: 40, height: 40, borderRadius: 20 }]}
+          source={
+            item.profiles?.avatar_url
+              ? { uri: item.profiles.avatar_url }
+              : require("../../assets/avatar.jpg")
+          }
+          style={[
+            adminStyles.avatar,
+            { width: 40, height: 40, borderRadius: 20 },
+          ]}
         />
         <View style={{ flex: 1 }}>
           <Text style={adminStyles.userName}>{item.profiles?.full_name}</Text>
@@ -111,13 +131,23 @@ const AdminContent = () => {
 
       <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
         <TouchableOpacity
-          style={[adminStyles.actionButton, adminStyles.viewButton, { flex: 1 }]}
-          onPress={() => Alert.alert("Info", `Viewing ${item.title || item.skill_title}`)}
+          style={[
+            adminStyles.actionButton,
+            adminStyles.viewButton,
+            { flex: 1 },
+          ]}
+          onPress={() =>
+            Alert.alert("Info", `Viewing ${item.title || item.skill_title}`)
+          }
         >
           <Text style={adminStyles.actionButtonText}>👁️ Info</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[adminStyles.actionButton, adminStyles.deleteButton, { flex: 1 }]}
+          style={[
+            adminStyles.actionButton,
+            adminStyles.deleteButton,
+            { flex: 1 },
+          ]}
           onPress={() => handleDeletePress(item)}
         >
           <Text style={adminStyles.actionButtonText}>🗑️ Delete</Text>
@@ -125,7 +155,15 @@ const AdminContent = () => {
       </View>
 
       {item.image_url && (
-        <Image source={{ uri: item.image_url }} style={{ width: "100%", height: 200, borderRadius: 12, marginTop: 12 }} />
+        <Image
+          source={{ uri: item.image_url }}
+          style={{
+            width: "100%",
+            height: 200,
+            borderRadius: 12,
+            marginTop: 12,
+          }}
+        />
       )}
     </View>
   );
@@ -135,7 +173,10 @@ const AdminContent = () => {
       {/* Header */}
       <View style={adminStyles.headerWrapper}>
         <View style={adminStyles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={adminStyles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={adminStyles.backButton}
+          >
             <Text style={adminStyles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={adminStyles.headerTitle}>Content Moderation</Text>
@@ -145,19 +186,35 @@ const AdminContent = () => {
         {/* Tabs */}
         <View style={adminStyles.tabContainer}>
           <TouchableOpacity
-            style={[adminStyles.tab, contentType === "requests" && adminStyles.activeTab]}
+            style={[
+              adminStyles.tab,
+              contentType === "requests" && adminStyles.activeTab,
+            ]}
             onPress={() => setContentType("requests")}
           >
-            <Text style={[adminStyles.tabText, contentType === "requests" && adminStyles.activeTabText]}>
+            <Text
+              style={[
+                adminStyles.tabText,
+                contentType === "requests" && adminStyles.activeTabText,
+              ]}
+            >
               📋 Requests
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[adminStyles.tab, contentType === "offers" && adminStyles.activeTab]}
+            style={[
+              adminStyles.tab,
+              contentType === "offers" && adminStyles.activeTab,
+            ]}
             onPress={() => setContentType("offers")}
           >
-            <Text style={[adminStyles.tabText, contentType === "offers" && adminStyles.activeTabText]}>
+            <Text
+              style={[
+                adminStyles.tabText,
+                contentType === "offers" && adminStyles.activeTabText,
+              ]}
+            >
               💡 Offers
             </Text>
           </TouchableOpacity>
@@ -165,7 +222,9 @@ const AdminContent = () => {
       </View>
 
       <View style={adminStyles.statsRow}>
-        <Text style={adminStyles.statsText}>{content.length} {contentType} found</Text>
+        <Text style={adminStyles.statsText}>
+          {content.length} {contentType} found
+        </Text>
       </View>
 
       {loading ? (
@@ -175,7 +234,13 @@ const AdminContent = () => {
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFC107" />}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor="#FFC107"
+            />
+          }
         >
           {content.length > 0 ? (
             content.map((item) => renderContentItem(item))
@@ -183,7 +248,9 @@ const AdminContent = () => {
             <View style={adminStyles.emptyState}>
               <Text style={adminStyles.emptyIcon}>📭</Text>
               <Text style={adminStyles.emptyText}>No {contentType} found</Text>
-              <Text style={adminStyles.emptySubtext}>All {contentType} have been reviewed</Text>
+              <Text style={adminStyles.emptySubtext}>
+                All {contentType} have been reviewed
+              </Text>
             </View>
           )}
           <View style={{ height: 100 }} />
@@ -198,9 +265,14 @@ const AdminContent = () => {
             <Text style={adminStyles.modalSubtitle}>
               Delete "{selectedItem?.title || selectedItem?.skill_title}"?
             </Text>
-            <Text style={[adminStyles.modalSubtitle, { color: "#ef4444" }]}>⚠️ This action cannot be undone</Text>
+            <Text style={[adminStyles.modalSubtitle, { color: "#ef4444" }]}>
+              ⚠️ This action cannot be undone
+            </Text>
             <TextInput
-              style={[adminStyles.modalInput, { minHeight: 80, textAlignVertical: "top" }]}
+              style={[
+                adminStyles.modalInput,
+                { minHeight: 80, textAlignVertical: "top" },
+              ]}
               placeholder="Reason for deletion..."
               placeholderTextColor="#A9A9A9"
               value={deleteReason}
@@ -218,7 +290,10 @@ const AdminContent = () => {
                 <Text style={adminStyles.modalButtonText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[adminStyles.modalButton, { backgroundColor: "#ef4444" }]}
+                style={[
+                  adminStyles.modalButton,
+                  { backgroundColor: "#ef4444" },
+                ]}
                 onPress={confirmDelete}
               >
                 <Text style={adminStyles.modalButtonText}>Delete</Text>

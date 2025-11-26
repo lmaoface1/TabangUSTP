@@ -82,9 +82,7 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
                   source={
                     profileData?.profile?.banner_url
                       ? { uri: profileData.profile.banner_url }
-                      : {
-                          uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
-                        }
+                      : require("../assets/coverphoto.jpg")
                   }
                   style={styles.banner}
                 />
@@ -93,7 +91,7 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
                     source={
                       profileData?.profile?.avatar_url
                         ? { uri: profileData.profile.avatar_url }
-                        : require("../assets/john.png")
+                        : require("../assets/avatar.jpg")
                     }
                     style={styles.avatar}
                   />
@@ -185,7 +183,7 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
                           source={
                             review.rater?.avatar_url
                               ? { uri: review.rater.avatar_url }
-                              : require("../assets/john.png")
+                              : require("../assets/avatar.jpg")
                           }
                           style={styles.reviewerAvatar}
                         />
