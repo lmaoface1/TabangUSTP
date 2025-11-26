@@ -29,6 +29,7 @@ import {
   updateProgress,
   calculateProgress,
 } from "../../services/transactionService";
+import { getUserProfile } from "../../services/profileService";
 import { supabase } from "../../lib/supabase";
 
 export default function Transact() {
@@ -44,7 +45,9 @@ export default function Transact() {
   const [showMessages, setShowMessages] = useState(false);
   const [messageTarget, setMessageTarget] = useState(null);
 
-  // Track which transaction is being processed to prevent double-taps
+  // ✅ Track current user's credits
+  const [userCredits, setUserCredits] = useState(0);
+
   const [completingTx, setCompletingTx] = useState(null);
   const [acceptingTx, setAcceptingTx] = useState(null);
   const [cancellingTx, setDeclingTx] = useState(null);
@@ -66,18 +69,45 @@ export default function Transact() {
   useEffect(() => {
     if (user) {
       loadTransactions();
+      loadUserCredits();
     }
 
+    // ✅ Listen to transaction changes
     const channel = supabase
       .channel("public:transactions")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "transactions" },
-        () => loadTransactions()
+        () => {
+          console.log("📊 Transaction updated, refreshing...");
+          loadTransactions();
+          loadUserCredits();
+        }
       )
       .subscribe();
 
-    return () => supabase.removeChannel(channel);
+    // ✅ Listen to profile changes (for credit updates)
+    const profileChannel = supabase
+      .channel(`profile-changes-${user?.id}`)
+      .on(
+        "postgres_changes",
+        { 
+          event: "UPDATE", 
+          schema: "public", 
+          table: "profiles", 
+          filter: `id=eq.${user?.id}` 
+        },
+        (payload) => {
+          console.log("💰 Profile updated, refreshing credits...", payload);
+          loadUserCredits();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+      supabase.removeChannel(profileChannel);
+    };
   }, [user]);
 
   // Auto-update progress for in-progress transactions
@@ -88,14 +118,27 @@ export default function Transact() {
         inProgress: prev.inProgress.map((tx) => ({
           ...tx,
           progress: tx.isProvider
-            ? tx.progress // Provider controls progress manually
-            : calculateProgress(tx.started_at, tx.time_duration), // Auto-calculate for requester view
+            ? tx.progress
+            : calculateProgress(tx.started_at, tx.time_duration),
         })),
       }));
     }, 60000);
 
     return () => clearInterval(interval);
   }, []);
+
+  // ✅ Load user's current credits
+  const loadUserCredits = async () => {
+    try {
+      const { data, error } = await getUserProfile();
+      if (data && !error) {
+        console.log("💰 Credits loaded:", data.time_credits);
+        setUserCredits(data.time_credits);
+      }
+    } catch (error) {
+      console.error("Error loading user credits:", error);
+    }
+  };
 
   const loadTransactions = async () => {
     try {
@@ -111,11 +154,8 @@ export default function Transact() {
       const completed = [];
 
       data?.forEach((tx) => {
-        // Determine user's role in this transaction
         const isRequester = tx.requester_id === user?.id;
         const isProvider = tx.provider_id === user?.id;
-
-        // Get the other person's info
         const otherUser = isRequester ? tx.provider : tx.requester;
         const otherUserId = isRequester ? tx.provider_id : tx.requester_id;
 
@@ -123,14 +163,11 @@ export default function Transact() {
           id: tx.id,
           title: tx.title,
           description: tx.description,
-          // Show who you're transacting with
           otherUserName: otherUser?.full_name || "Unknown",
           otherUserAvatar: otherUser?.avatar_url,
           otherUserId: otherUserId,
-          // Role flags
           isRequester,
           isProvider,
-          // Transaction details
           status: tx.status,
           progress:
             tx.status === "in_progress"
@@ -142,11 +179,9 @@ export default function Transact() {
           completed_at: tx.completed_at,
           created_at: tx.created_at,
           icon: getStatusIcon(tx.status),
-          // Rating info
           rating: tx.ratings?.[0]?.rating || null,
           review: tx.ratings?.[0]?.review || null,
           hasRated: tx.ratings?.some((r) => r.rater_id === user?.id),
-          // For provider to rate requester or vice versa
           provider_id: tx.provider_id,
           requester_id: tx.requester_id,
         };
@@ -191,11 +226,11 @@ export default function Transact() {
   const onRefresh = () => {
     setRefreshing(true);
     loadTransactions();
+    loadUserCredits();
   };
 
-  // PROVIDER ACTION: Accept transaction
   const handleAccept = async (transactionId) => {
-    if (acceptingTx === transactionId) return; // Prevent double-tap
+    if (acceptingTx === transactionId) return;
 
     Alert.alert(
       "Accept Transaction",
@@ -206,9 +241,7 @@ export default function Transact() {
           text: "Accept",
           onPress: async () => {
             setAcceptingTx(transactionId);
-
             const { error } = await acceptTransaction(transactionId);
-
             setAcceptingTx(null);
 
             if (error) {
@@ -227,9 +260,8 @@ export default function Transact() {
     );
   };
 
-  // PROVIDER ACTION: Decline transaction
   const handleDecline = (transactionId) => {
-    if (cancellingTx === transactionId) return; // Prevent double-tap
+    if (cancellingTx === transactionId) return;
 
     Alert.alert(
       "Decline Transaction",
@@ -241,9 +273,7 @@ export default function Transact() {
           style: "destructive",
           onPress: async () => {
             setDeclingTx(transactionId);
-
             const { error } = await cancelTransaction(transactionId);
-
             setDeclingTx(null);
 
             if (error) {
@@ -257,9 +287,8 @@ export default function Transact() {
     );
   };
 
-  // REQUESTER ACTION: Cancel transaction
   const handleCancel = (transactionId) => {
-    if (cancellingTx === transactionId) return; // Prevent double-tap
+    if (cancellingTx === transactionId) return;
 
     Alert.alert(
       "Cancel Request",
@@ -271,9 +300,7 @@ export default function Transact() {
           style: "destructive",
           onPress: async () => {
             setDeclingTx(transactionId);
-
             const { error } = await cancelTransaction(transactionId);
-
             setDeclingTx(null);
 
             if (error) {
@@ -287,7 +314,6 @@ export default function Transact() {
     );
   };
 
-  // PROVIDER ACTION: Mark as complete
   const handleComplete = (transaction) => {
     console.log(`\n🎯 handleComplete CALLED`);
     console.log(`🕐 Timestamp: ${new Date().toISOString()}`);
@@ -301,7 +327,7 @@ export default function Transact() {
 
     Alert.alert(
       "Complete Transaction",
-      "Are you sure you have completed this service?",
+      "Are you sure you have completed this service? Credits will be transferred immediately.",
       [
         { text: "Not Yet", style: "cancel" },
         {
@@ -322,10 +348,25 @@ export default function Transact() {
               console.error(`❌ Error from completeTransaction:`, error);
               Alert.alert("Error", "Failed to complete transaction");
             } else {
-              console.log(`✅ Success!`);
-              Alert.alert("Success", "Transaction marked as complete!");
-              loadTransactions();
-              setActiveTab("completed");
+              console.log(`✅ Transaction completed successfully!`);
+              
+              // ✅ Force immediate credit refresh
+              console.log("🔄 Force refreshing credits...");
+              await loadUserCredits();
+              
+              Alert.alert(
+                "Success", 
+                "Transaction completed! Credits have been transferred.",
+                [
+                  {
+                    text: "OK",
+                    onPress: () => {
+                      loadTransactions();
+                      setActiveTab("completed");
+                    }
+                  }
+                ]
+              );
             }
           },
         },
@@ -333,12 +374,11 @@ export default function Transact() {
     );
   };
 
-  // REQUESTER ACTION: Rate the provider after completion
   const handleRateProvider = (transaction) => {
     setRatingPopup({
       visible: true,
       transactionId: transaction.id,
-      ratedUserId: transaction.provider_id, // Rating the provider
+      ratedUserId: transaction.provider_id,
       rating: 0,
       review: "",
     });
@@ -424,7 +464,6 @@ export default function Transact() {
 
     return (
       <View key={transaction.id} style={styles.card}>
-        {/* Role Badge */}
         <View
           style={[
             styles.roleBadge,
@@ -463,7 +502,6 @@ export default function Transact() {
           </View>
         </View>
 
-        {/* PENDING STATUS */}
         {transaction.status === "pending" && (
           <>
             <Text style={styles.description}>{transaction.description}</Text>
@@ -472,7 +510,6 @@ export default function Transact() {
               <Text style={styles.creditsValue}>{transaction.credits}</Text>
             </View>
 
-            {/* PROVIDER VIEW - Can Accept or Decline */}
             {isProvider && (
               <View style={styles.buttonContainer}>
                 <TouchableOpacity
@@ -510,7 +547,6 @@ export default function Transact() {
               </View>
             )}
 
-            {/* REQUESTER VIEW - Can Cancel or Message */}
             {isRequester && (
               <View style={styles.buttonContainer}>
                 <TouchableOpacity
@@ -538,14 +574,12 @@ export default function Transact() {
           </>
         )}
 
-        {/* IN PROGRESS STATUS */}
         {transaction.status === "in_progress" && (
           <>
             <Text style={styles.progressLabel}>Progress</Text>
             {renderProgressBar(transaction.progress)}
             <Text style={styles.progressText}>{transaction.progress}%</Text>
 
-            {/* PROVIDER VIEW - Can Message and Mark Complete */}
             {isProvider && (
               <View style={styles.buttonContainer}>
                 <TouchableOpacity
@@ -571,7 +605,6 @@ export default function Transact() {
               </View>
             )}
 
-            {/* REQUESTER VIEW - Can only Message and wait */}
             {isRequester && (
               <View style={styles.buttonContainer}>
                 <TouchableOpacity
@@ -587,7 +620,6 @@ export default function Transact() {
           </>
         )}
 
-        {/* COMPLETED STATUS */}
         {transaction.status === "completed" && (
           <>
             <Text style={styles.completedInfo}>
@@ -608,7 +640,6 @@ export default function Transact() {
               </Text>
             </View>
 
-            {/* Show existing rating */}
             {transaction.rating && (
               <>
                 <Text style={styles.ratingLabel}>Service Rating:</Text>
@@ -622,7 +653,6 @@ export default function Transact() {
               </>
             )}
 
-            {/* ONLY REQUESTER can rate the provider */}
             {isRequester && !transaction.hasRated && (
               <TouchableOpacity
                 style={styles.rateButton}
@@ -632,12 +662,10 @@ export default function Transact() {
               </TouchableOpacity>
             )}
 
-            {/* Show confirmation if requester already rated */}
             {isRequester && transaction.hasRated && (
               <Text style={styles.ratedText}>✓ You've rated this service</Text>
             )}
 
-            {/* Provider just sees a thank you message */}
             {isProvider && !transaction.rating && (
               <Text style={styles.waitingRatingText}>
                 Waiting for requester to rate your service
@@ -677,9 +705,12 @@ export default function Transact() {
       <View style={styles.headerWrapper}>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Transactions</Text>
+          {/* ✅ Show current credits in header */}
+          <View style={styles.creditsDisplay}>
+            <Text style={styles.creditsDisplayText}>💰 {userCredits}</Text>
+          </View>
         </View>
 
-        {/* Search Bar */}
         <View style={styles.searchContainer}>
           <View style={styles.searchIconWrapper}>
             <Image
@@ -700,7 +731,6 @@ export default function Transact() {
               source={require("../../assets/mainIcons/filterIcon.png")}
               style={styles.filterIcon}
             />
-            {/* <Text style={browseStyles.filterIcon}>⚙</Text> */}
           </TouchableOpacity>
         </View>
 
@@ -775,13 +805,6 @@ export default function Transact() {
                   : require("../../assets/mainIcons/complete.png")
               }
             />
-            {/* <Text style={styles.emptyIcon}>
-              {activeTab === "pending"
-                ? "🕐"
-                : activeTab === "inProgress"
-                ? "⚙️"
-                : "✅"}
-            </Text> */}
             <Text style={styles.emptyText}>
               No {activeTab === "inProgress" ? "in progress" : activeTab}{" "}
               transactions
@@ -798,7 +821,6 @@ export default function Transact() {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* Messages Modal */}
       {messageTarget && (
         <Messages
           visible={showMessages}
@@ -810,7 +832,6 @@ export default function Transact() {
         />
       )}
 
-      {/* Rating Popup */}
       {ratingPopup.visible && (
         <View style={styles.ratingOverlay}>
           <View style={styles.ratingModal}>

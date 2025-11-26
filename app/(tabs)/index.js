@@ -71,9 +71,9 @@ const Home = () => {
       // Fetch profile
       const { data: profileData } = await getUserProfile();
       if (profileData) {
-        // Ensure credits are at least 1 if null or 0
-        if (!profileData.time_credits || profileData.time_credits < 1) {
-          // Update profile to have 1 credit
+        // ✅ FIXED: Only set to 1 if NULL, allow 0 as valid
+        if (profileData.time_credits === null || profileData.time_credits === undefined) {
+          // Only update if credits are actually null (new user)
           await supabase
             .from("profiles")
             .update({ time_credits: 1 })
@@ -81,6 +81,7 @@ const Home = () => {
 
           profileData.time_credits = 1;
         }
+        // ✅ If credits are 0, that's valid! Don't change it!
         setProfile(profileData);
       }
 
@@ -229,8 +230,8 @@ const Home = () => {
     router.push("/(tabs)/transact");
   };
 
-  // Safe credit display - always show at least 1
-  const displayCredits = profile?.time_credits || 1;
+  // ✅ FIXED: Display actual credits (including 0), only use 1 as fallback for null
+  const displayCredits = profile?.time_credits ?? 1;
 
   if (loading) {
     return (
@@ -294,6 +295,12 @@ const Home = () => {
                 Time Credit{displayCredits !== 1 ? "s" : ""}
               </Text>
             </View>
+            {/* ✅ OPTIONAL: Show warning if credits are 0 */}
+            {displayCredits === 0 && (
+              <Text style={styles.lowCreditsWarning}>
+                💡 Offer services to earn credits!
+              </Text>
+            )}
             <View style={styles.balanceGlow} />
           </View>
         </View>

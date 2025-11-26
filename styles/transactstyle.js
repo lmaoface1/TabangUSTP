@@ -434,6 +434,29 @@ export function createTransactStyles(colors) {
       marginTop: 12,
       textAlign: "center",
     },
+    header: {
+      flexDirection: "row", // ✅ Changed from default to support credits display
+      justifyContent: "space-between", // ✅ NEW
+      alignItems: "center", // ✅ NEW
+      paddingHorizontal: 20,
+      paddingVertical: 16,
+    },
+
+    // ✅ NEW: Credits display in header
+    creditsDisplay: {
+      backgroundColor: colors.cardAlt || "#2A2A2E",
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.accent || "#FFC107",
+    },
+
+    creditsDisplayText: {
+      color: colors.accent || "#FFC107",
+      fontSize: 14,
+      fontWeight: "600",
+    },
   });
 }
 

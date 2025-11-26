@@ -328,6 +328,13 @@ const styles = StyleSheet.create({
   defaultIcon: {
     backgroundColor: "#3C3C3E",
   },
+  lowCreditsWarning: {
+    color: "#FF9800",
+    fontSize: 12,
+    marginTop: 8,
+    textAlign: "center",
+    fontStyle: "italic",
+  },
 });
 
 export default styles;
