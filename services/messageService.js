@@ -24,6 +24,7 @@ export const getOrCreateConversation = async (otherUserId, transactionId = null)
         participant_1: user.id,
         participant_2: otherUserId,
         transaction_id: transactionId,
+        last_message_at: new Date().toISOString(),
       }])
       .select()
       .single();
@@ -36,7 +37,7 @@ export const getOrCreateConversation = async (otherUserId, transactionId = null)
   }
 };
 
-// Get user's conversations
+// Get user's conversations with enhanced data
 export const getConversations = async () => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -46,12 +47,12 @@ export const getConversations = async () => {
       .from('conversations')
       .select(`
         *,
-        participant_1_profile:participant_1 (
+        participant_1_profile:profiles!conversations_participant_1_fkey (
           id,
           full_name,
           avatar_url
         ),
-        participant_2_profile:participant_2 (
+        participant_2_profile:profiles!conversations_participant_2_fkey (
           id,
           full_name,
           avatar_url
@@ -75,10 +76,14 @@ export const getConversations = async () => {
         ? conv.participant_2_profile 
         : conv.participant_1_profile;
       
-      const lastMessage = conv.messages && conv.messages.length > 0 
-        ? conv.messages[conv.messages.length - 1] 
-        : null;
+      // Get last message (sorted by created_at)
+      const sortedMessages = conv.messages ? 
+        [...conv.messages].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)) 
+        : [];
+      
+      const lastMessage = sortedMessages[0] || null;
 
+      // Count unread messages from other user
       const unreadCount = conv.messages 
         ? conv.messages.filter(m => !m.is_read && m.sender_id !== user.id).length 
         : 0;
@@ -89,6 +94,13 @@ export const getConversations = async () => {
         lastMessage,
         unreadCount,
       };
+    });
+
+    // Sort by last message time (most recent first)
+    transformedData.sort((a, b) => {
+      const timeA = a.lastMessage?.created_at || a.last_message_at || a.created_at;
+      const timeB = b.lastMessage?.created_at || b.last_message_at || b.created_at;
+      return new Date(timeB) - new Date(timeA);
     });
 
     return { data: transformedData, error: null };
@@ -141,10 +153,13 @@ export const sendMessage = async (conversationId, content) => {
 
     if (messageError) throw messageError;
 
-    // Update conversation last_message_at
+    // Update conversation last_message_at and preview
     await supabase
       .from('conversations')
-      .update({ last_message_at: new Date() })
+      .update({ 
+        last_message_at: new Date().toISOString(),
+        last_message_preview: content.substring(0, 100) // Store first 100 chars
+      })
       .eq('id', conversationId);
 
     return { data: message, error: null };
@@ -189,6 +204,27 @@ export const subscribeToMessages = (conversationId, callback) => {
       },
       (payload) => {
         callback(payload.new);
+      }
+    )
+    .subscribe();
+
+  return subscription;
+};
+
+// Subscribe to conversation updates
+export const subscribeToConversations = (userId, callback) => {
+  const subscription = supabase
+    .channel(`conversations:${userId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'conversations',
+        filter: `or(participant_1.eq.${userId},participant_2.eq.${userId})`
+      },
+      () => {
+        callback(); // Trigger refresh
       }
     )
     .subscribe();

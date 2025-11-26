@@ -24,6 +24,12 @@ import {
 } from "../services/messageService";
 import { createTransaction, validateCredits } from "../services/transactionService";
 import { getUserCredits } from "../services/profileService";
+import { 
+  getUserPresence, 
+  subscribeToPresence, 
+  unsubscribeFromPresence,
+  formatLastSeen 
+} from "../services/presenceService";
 
 export default function Messages({ visible, onClose, user, postData }) {
   const { user: currentUser } = useAuth();
@@ -37,21 +43,44 @@ export default function Messages({ visible, onClose, user, postData }) {
   const [sending, setSending] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [userCredits, setUserCredits] = useState(0);
+  const [presence, setPresence] = useState(null); // ✅ Track online status
   const scrollRef = useRef(null);
   const subscriptionRef = useRef(null);
+  const presenceSubRef = useRef(null);
 
   useEffect(() => {
     if (visible && otherUserId) {
       initializeConversation();
       checkUserCredits();
+      loadUserPresence(); // ✅ Load online status
     }
 
     return () => {
       if (subscriptionRef.current) {
         unsubscribeFromMessages(subscriptionRef.current);
       }
+      if (presenceSubRef.current) {
+        unsubscribeFromPresence(presenceSubRef.current);
+      }
     };
   }, [visible, otherUserId]);
+
+  // ✅ Load user's online/offline status
+  const loadUserPresence = async () => {
+    try {
+      const { data, error } = await getUserPresence(otherUserId);
+      if (!error && data) {
+        setPresence(data);
+
+        // Subscribe to presence changes
+        presenceSubRef.current = subscribeToPresence(otherUserId, (newPresence) => {
+          setPresence(newPresence);
+        });
+      }
+    } catch (error) {
+      console.error('Error loading presence:', error);
+    }
+  };
 
   const checkUserCredits = async () => {
     const { data, error } = await getUserCredits();
@@ -92,17 +121,12 @@ export default function Messages({ visible, onClose, user, postData }) {
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 100);
   };
 
-  // Create transaction when user wants to accept a request/offer
   const handleCreateTransaction = async (requestOrOffer) => {
     const isRequest = requestOrOffer.type === 'request';
     const requiredCredits = requestOrOffer.credits;
-
-    // If current user is accepting a REQUEST, they are the PROVIDER
-    // If current user is accepting an OFFER, they are the REQUESTER
-    const isRequester = !isRequest; // Accepting an offer means you're requesting
+    const isRequester = !isRequest;
     
     if (isRequester) {
-      // Check if user has enough credits using the correct destructuring
       const { hasEnough, currentCredits } = await validateCredits(currentUser?.id, requiredCredits);
       
       if (!hasEnough) {
@@ -111,7 +135,6 @@ export default function Messages({ visible, onClose, user, postData }) {
           `You need ${requiredCredits} U-Points but have ${currentCredits || 0}.\n\nEarn more credits by completing services for others!`,
           [{ text: 'OK' }]
         );
-        // Update the displayed credits
         setUserCredits(currentCredits || 0);
         return;
       }
@@ -152,7 +175,6 @@ export default function Messages({ visible, onClose, user, postData }) {
                 'Transaction created! Check the Transactions tab to track progress.',
                 [{ text: 'OK' }]
               );
-              // Refresh credits
               checkUserCredits();
             }
           }
@@ -197,6 +219,22 @@ export default function Messages({ visible, onClose, user, postData }) {
     return message.sender_id === currentUser?.id || message.sender?.id === currentUser?.id;
   };
 
+  // ✅ Get status display text and color
+  const getStatusDisplay = () => {
+    if (!presence) return { text: 'Offline', color: '#6B7280' };
+    
+    if (presence.is_online) {
+      return { text: 'Active now', color: '#10B981' };
+    }
+    
+    return { 
+      text: formatLastSeen(presence.last_seen), 
+      color: '#9AA4B2' 
+    };
+  };
+
+  const statusDisplay = getStatusDisplay();
+
   return (
     <Modal
       animationType="slide"
@@ -212,18 +250,33 @@ export default function Messages({ visible, onClose, user, postData }) {
             </TouchableOpacity>
 
             <View style={styles.profile}>
-              {contactAvatar ? (
-                <Image source={{ uri: contactAvatar }} style={styles.avatarImage} />
-              ) : (
-                <View style={styles.avatar}>
-                  <View style={styles.silhouetteHead} />
-                  <View style={styles.silhouetteBody} />
-                </View>
-              )}
+              <View style={styles.avatarContainer}>
+                {contactAvatar ? (
+                  <Image source={{ uri: contactAvatar }} style={styles.avatarImage} />
+                ) : (
+                  <View style={styles.avatar}>
+                    <View style={styles.silhouetteHead} />
+                    <View style={styles.silhouetteBody} />
+                  </View>
+                )}
+                
+                {/* ✅ Online Status Indicator */}
+                <View
+                  style={[
+                    styles.onlineIndicator,
+                    presence?.is_online 
+                      ? styles.onlineIndicatorActive 
+                      : styles.onlineIndicatorInactive
+                  ]}
+                />
+              </View>
 
               <View>
                 <Text style={styles.name}>{contact}</Text>
-                <Text style={styles.status}>Active now</Text>
+                {/* ✅ Dynamic Status Text */}
+                <Text style={[styles.status, { color: statusDisplay.color }]}>
+                  {statusDisplay.text}
+                </Text>
               </View>
             </View>
           </View>
@@ -361,6 +414,10 @@ const styles = StyleSheet.create({
     alignItems: "center", 
     marginLeft: 10 
   },
+  avatarContainer: {
+    position: 'relative',
+    marginRight: 10,
+  },
   avatar: {
     width: 40,
     height: 40,
@@ -368,13 +425,28 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 10,
   },
   avatarImage: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    marginRight: 10,
+  },
+  // ✅ Online Status Indicator
+  onlineIndicator: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#19191D',
+  },
+  onlineIndicatorActive: {
+    backgroundColor: '#10B981',
+  },
+  onlineIndicatorInactive: {
+    backgroundColor: '#6B7280',
   },
   silhouetteHead: {
     width: 12, 
@@ -395,8 +467,8 @@ const styles = StyleSheet.create({
     fontWeight: "700" 
   },
   status: { 
-    color: "#9aa4b2", 
-    fontSize: 11 
+    fontSize: 11,
+    fontWeight: '500',
   },
   creditBadge: {
     backgroundColor: "#FFC107",
