@@ -5,8 +5,10 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  TextInput,
   Alert,
   ActivityIndicator,
+  StyleSheet,
 } from "react-native";
 import { useRouter } from "expo-router";
 import {
@@ -15,14 +17,15 @@ import {
   addUserSkill,
   removeUserSkill,
 } from "../../services/profileService";
+import { Linking } from "react-native";
 
 const ManageSkills = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [userSkills, setUserSkills] = useState([]);
   const [allSkills, setAllSkills] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("All");
-
+  const [searchTerm, setSearchTerm] = useState("");
+  
   useEffect(() => {
     loadSkills();
   }, []);
@@ -36,12 +39,6 @@ const ManageSkills = () => {
     if (allRes.data) setAllSkills(allRes.data);
     setLoading(false);
   };
-
-  const categories = ["All", ...new Set(allSkills.map(s => s.category).filter(Boolean))];
-
-  const filteredSkills = selectedCategory === "All"
-    ? allSkills
-    : allSkills.filter(s => s.category === selectedCategory);
 
   const userSkillIds = userSkills.map(us => us.skill_id);
 
@@ -65,6 +62,30 @@ const ManageSkills = () => {
       }
     }
   };
+
+  const handleSuggestSkill = () => {
+    const email = "suggestions@tabangustp.com";
+    const subject = "New Skill Suggestion";
+    const body = "I would like to suggest the following skill be added to the app: \n\n[Your Skill Suggestion Here]";
+    const url = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    Linking.openURL(url).catch(() => {
+      Alert.alert("Error", "Could not open email client. Please send your suggestion to suggestions@tabangustp.com");
+    });
+  };
+
+  const filteredSkills = allSkills.filter(skill =>
+    skill.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const groupedSkills = filteredSkills.reduce((acc, skill) => {
+    const category = skill.category || "Miscellaneous";
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push(skill);
+    return acc;
+  }, {});
 
   if (loading) {
     return (
@@ -109,50 +130,50 @@ const ManageSkills = () => {
           </View>
         </View>
 
-        {/* Category Filter */}
+        {/* Search and Add Skills */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Browse Skills</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesScroll}>
-            {categories.map((cat) => (
-              <TouchableOpacity
-                key={cat}
-                style={[
-                  styles.categoryChip,
-                  selectedCategory === cat && styles.categoryChipActive
-                ]}
-                onPress={() => setSelectedCategory(cat)}
-              >
-                <Text style={[
-                  styles.categoryText,
-                  selectedCategory === cat && styles.categoryTextActive
-                ]}>
-                  {cat}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Available Skills */}
-        <View style={styles.section}>
-          <View style={styles.skillsGrid}>
-            {filteredSkills.map((skill) => {
-              const hasSkill = userSkillIds.includes(skill.id);
-              return (
-                <TouchableOpacity
-                  key={skill.id}
-                  style={[styles.skillItem, hasSkill && styles.skillItemActive]}
-                  onPress={() => handleToggleSkill(skill)}
-                >
-                  <Text style={[styles.skillItemText, hasSkill && styles.skillItemTextActive]}>
-                    {skill.name}
-                  </Text>
-                  {hasSkill && <Text style={styles.checkIcon}>✓</Text>}
-                </TouchableOpacity>
-              );
-            })}
+          <View style={styles.searchContainer}>
+            <Text style={styles.searchIcon}>🔍</Text>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search for a skill..."
+              placeholderTextColor="#A9A9A9"
+              value={searchTerm}
+              onChangeText={setSearchTerm}
+            />
           </View>
         </View>
+
+        {Object.keys(groupedSkills).sort().map(category => (
+          <View key={category} style={styles.section}>
+            <Text style={styles.categoryTitle}>{category}</Text>
+            <View style={styles.skillsGrid}>
+              {groupedSkills[category].map((skill) => {
+                const hasSkill = userSkillIds.includes(skill.id);
+                return (
+                  <TouchableOpacity
+                    key={skill.id}
+                    style={[styles.skillItem, hasSkill && styles.skillItemActive]}
+                    onPress={() => handleToggleSkill(skill)}
+                  >
+                    <Text style={[styles.skillItemText, hasSkill && styles.skillItemTextActive]}>
+                      {skill.name}
+                    </Text>
+                    {hasSkill && <Text style={styles.checkIcon}>✓</Text>}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        ))}
+
+        <TouchableOpacity
+          style={styles.suggestButton}
+          onPress={handleSuggestSkill}
+        >
+          <Text style={styles.suggestButtonText}>Can't find a skill? Suggest one!</Text>
+        </TouchableOpacity>
 
         <View style={{ height: 40 }} />
       </ScrollView>
@@ -160,7 +181,7 @@ const ManageSkills = () => {
   );
 };
 
-const styles = {
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#19191D",
@@ -195,7 +216,7 @@ const styles = {
   section: {
     paddingHorizontal: 20,
     marginBottom: 24,
-  },
+  },  
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
@@ -231,29 +252,12 @@ const styles = {
     color: "#A9A9A9",
     fontSize: 14,
   },
-  categoriesScroll: {
-    marginBottom: 16,
-  },
-  categoryChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: "#2C2C2E",
-    marginRight: 10,
-    borderWidth: 1,
-    borderColor: "#3a3a3a",
-  },
-  categoryChipActive: {
-    backgroundColor: "#FFC107",
-    borderColor: "#FFC107",
-  },
-  categoryText: {
-    fontSize: 14,
-    color: "#A9A9A9",
+  categoryTitle: {
+    fontSize: 18,
     fontWeight: "600",
-  },
-  categoryTextActive: {
-    color: "#19191D",
+    color: "#FFC107",
+    marginBottom: 16,
+    paddingBottom: 4,
   },
   skillsGrid: {
     flexDirection: "row",
@@ -288,6 +292,40 @@ const styles = {
     color: "#FFC107",
     fontWeight: "700",
   },
-};
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2C2C2E",
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: "#3a3a3a",
+  },
+  searchIcon: {
+    fontSize: 16,
+    marginRight: 12,
+  },
+  searchInput: {
+    flex: 1,
+    height: 50,
+    color: "#ffffff",
+    fontSize: 16,
+  },
+  suggestButton: {
+    marginHorizontal: 20,
+    marginTop: 8,
+    padding: 16,
+    backgroundColor: "#2C2C2E",
+    borderRadius: 12,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#3a3a3a",
+  },
+  suggestButtonText: {
+    color: "#FFC107",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+});
 
 export default ManageSkills;
