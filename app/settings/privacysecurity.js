@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   chevron: {
     fontSize: 20,
-    color: "#666",
+    color: "#FFC107",
   },
   deleteText: {
     color: "#ef4444",
