@@ -19,11 +19,13 @@ import { getUserProfile } from "../../services/profileService";
 import { supabase } from "../../lib/supabase";
 import { getTransactions } from "../../services/transactionService";
 import { useNotifications } from "../../contexts/NotificationContext";
+import NotificationToast from "../../components/NotificationToast";
 
 const Home = () => {
   const router = useRouter();
   const { user } = useAuth();
-  const { unreadCount } = useNotifications();
+  const { unreadCount, latestNotification, clearLatestNotification } =
+    useNotifications();
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -71,9 +73,10 @@ const Home = () => {
       // Fetch profile
       const { data: profileData } = await getUserProfile();
       if (profileData) {
-        // ✅ FIXED: Only set to 1 if NULL, allow 0 as valid
-        if (profileData.time_credits === null || profileData.time_credits === undefined) {
-          // Only update if credits are actually null (new user)
+        if (
+          profileData.time_credits === null ||
+          profileData.time_credits === undefined
+        ) {
           await supabase
             .from("profiles")
             .update({ time_credits: 1 })
@@ -81,7 +84,6 @@ const Home = () => {
 
           profileData.time_credits = 1;
         }
-        // ✅ If credits are 0, that's valid! Don't change it!
         setProfile(profileData);
       }
 
@@ -89,7 +91,7 @@ const Home = () => {
       const { data: transactionsData } = await getTransactions();
       if (transactionsData) {
         const activities = transformTransactionsToActivities(transactionsData);
-        setRecentActivities(activities.slice(0, 5)); // Show only 5 most recent
+        setRecentActivities(activities.slice(0, 5));
       }
     } catch (error) {
       console.error("Error loading home data:", error);
@@ -114,7 +116,6 @@ const Home = () => {
           createdAt: tx.updated_at || tx.created_at,
         };
 
-        // Set activity details based on status and role
         switch (tx.status) {
           case "completed":
             if (isProvider) {
@@ -169,7 +170,7 @@ const Home = () => {
 
         return activity;
       })
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); // Sort by most recent
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   };
 
   const onRefresh = () => {
@@ -226,11 +227,9 @@ const Home = () => {
   };
 
   const handleActivityPress = (activity) => {
-    // Navigate to transactions tab
     router.push("/(tabs)/transact");
   };
 
-  // ✅ FIXED: Display actual credits (including 0), only use 1 as fallback for null
   const displayCredits = profile?.time_credits ?? 1;
 
   if (loading) {
@@ -248,6 +247,15 @@ const Home = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0051ffff" />
+
+      {/* 🔔 NOTIFICATION TOAST */}
+      {latestNotification && (
+        <NotificationToast
+          notification={latestNotification}
+          onClose={clearLatestNotification}
+        />
+      )}
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -295,7 +303,6 @@ const Home = () => {
                 Time Credit{displayCredits !== 1 ? "s" : ""}
               </Text>
             </View>
-            {/* ✅ OPTIONAL: Show warning if credits are 0 */}
             {displayCredits === 0 && (
               <Text style={styles.lowCreditsWarning}>
                 💡 Offer services to earn credits!
@@ -420,7 +427,6 @@ const Home = () => {
           </View>
         </View>
 
-        {/* Bottom spacing for tab bar */}
         <View style={{ height: 100 }} />
       </ScrollView>
     </SafeAreaView>

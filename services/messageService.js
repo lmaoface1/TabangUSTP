@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { notifyNewMessage } from './notificationService';
 
 // Get or create conversation
 export const getOrCreateConversation = async (otherUserId, transactionId = null) => {
@@ -135,7 +136,7 @@ export const getMessages = async (conversationId) => {
 };
 
 // Send a message
-export const sendMessage = async (conversationId, content) => {
+export const sendMessage = async (conversationId, content, recipientId = null, senderName = null) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No user logged in');
@@ -158,9 +159,32 @@ export const sendMessage = async (conversationId, content) => {
       .from('conversations')
       .update({ 
         last_message_at: new Date().toISOString(),
-        last_message_preview: content.substring(0, 100) // Store first 100 chars
+        last_message_preview: content.substring(0, 100)
       })
       .eq('id', conversationId);
+
+    // ✅ NOTIFICATION: Notify recipient about new message
+    if (recipientId && senderName) {
+      await notifyNewMessage(recipientId, senderName, content);
+    } else {
+      // Fallback: Get recipient from conversation
+      const { data: conv } = await supabase
+        .from('conversations')
+        .select('participant_1, participant_2')
+        .eq('id', conversationId)
+        .single();
+
+      if (conv) {
+        const recipient = conv.participant_1 === user.id ? conv.participant_2 : conv.participant_1;
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', user.id)
+          .single();
+        
+        await notifyNewMessage(recipient, profile?.full_name || 'Someone', content);
+      }
+    }
 
     return { data: message, error: null };
   } catch (error) {
@@ -224,7 +248,7 @@ export const subscribeToConversations = (userId, callback) => {
         filter: `or(participant_1.eq.${userId},participant_2.eq.${userId})`
       },
       () => {
-        callback(); // Trigger refresh
+        callback();
       }
     )
     .subscribe();

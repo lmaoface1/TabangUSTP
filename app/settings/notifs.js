@@ -1,27 +1,60 @@
-import { Text, View, FlatList, TouchableOpacity, StyleSheet } from "react-native";
-import React from "react";
+import {
+  Text,
+  View,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+} from "react-native";
+import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import settingStyles from "../../styles/settingStyles";
 import { useNotifications } from "../../contexts/NotificationContext";
+import { useRouter } from "expo-router";
 
 export default function Notifs() {
-  const { notifications, setNotifications } = useNotifications();
-  
-  const handleNotificationPress = (item) => {
-    const updatedNotifications = notifications.map((notif) =>
-      notif.id === item.id ? { ...notif, isRead: true } : notif
-    );
-    setNotifications(updatedNotifications);
+  const { notifications, markAsRead, markAllAsRead, loadNotifications } =
+    useNotifications();
+  const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleNotificationPress = async (item) => {
+    // Mark as read
+    if (!item.isRead) {
+      await markAsRead(item.id);
+    }
+
+    // Navigate based on notification type
+    if (item.type === "message") {
+      router.push("/messageslist");
+    } else if (item.type === "transaction" || item.type === "offer") {
+      router.push("/(tabs)/transact");
+    } else if (item.type === "request") {
+      router.push("/(tabs)/browse");
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    await markAllAsRead();
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadNotifications();
+    setRefreshing(false);
   };
 
   const getNotificationIcon = (type) => {
     switch (type) {
       case "message":
         return "💬";
-      case "request":
-        return "📄";
+      case "transaction":
+        return "🤝";
       case "offer":
         return "✨";
+      case "request":
+        return "📄";
+      case "credits":
+        return "🎊";
       default:
         return "🔔";
     }
@@ -31,26 +64,46 @@ export default function Notifs() {
     <TouchableOpacity
       style={[styles.notificationItem, !item.isRead && styles.unread]}
       onPress={() => handleNotificationPress(item)}
+      activeOpacity={0.7}
     >
       <View style={styles.iconContainer}>
         <Text style={styles.icon}>{getNotificationIcon(item.type)}</Text>
       </View>
       <View style={styles.contentContainer}>
         <Text style={styles.notificationTitle}>{item.title}</Text>
-        <Text style={styles.notificationDescription}>{item.description}</Text>
+        <Text style={styles.notificationDescription}>{item.message}</Text>
         <Text style={styles.notificationTime}>{item.timestamp}</Text>
       </View>
       {!item.isRead && <View style={styles.unreadDot} />}
     </TouchableOpacity>
   );
 
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
   return (
     <SafeAreaView style={settingStyles.container}>
+      {/* Header with Mark All as Read */}
+      {unreadCount > 0 && (
+        <View style={styles.headerContainer}>
+          <Text style={styles.headerText}>
+            {unreadCount} unread notification{unreadCount > 1 ? "s" : ""}
+          </Text>
+          <TouchableOpacity
+            style={styles.markAllButton}
+            onPress={handleMarkAllAsRead}
+          >
+            <Text style={styles.markAllText}>Mark all as read</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       <FlatList
         data={notifications}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.id.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContentContainer}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>📭</Text>
@@ -66,6 +119,32 @@ export default function Notifs() {
 }
 
 const styles = StyleSheet.create({
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: "#1F1F23",
+    borderBottomWidth: 1,
+    borderBottomColor: "#3A3A3E",
+  },
+  headerText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  markAllButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: "#2A2A2E",
+  },
+  markAllText: {
+    color: "#FFC107",
+    fontSize: 13,
+    fontWeight: "600",
+  },
   listContentContainer: {
     padding: 16,
     flexGrow: 1,
@@ -85,6 +164,8 @@ const styles = StyleSheet.create({
   },
   unread: {
     backgroundColor: "#2A2A2E",
+    borderLeftWidth: 3,
+    borderLeftColor: "#FFC107",
   },
   iconContainer: {
     width: 40,
@@ -110,6 +191,7 @@ const styles = StyleSheet.create({
   notificationDescription: {
     color: "#E5E5EA",
     fontSize: 14,
+    lineHeight: 20,
   },
   notificationTime: {
     color: "#8E8E93",
@@ -128,6 +210,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
+    marginTop: 100,
   },
   emptyIcon: {
     fontSize: 64,
