@@ -41,7 +41,7 @@ const profileStyles = StyleSheet.create({
     width: 20,
   },
   profileBanner: {
-    height: 230,
+    height: 200,
     position: "relative",
     marginBottom: 60,
   },
@@ -62,10 +62,10 @@ const profileStyles = StyleSheet.create({
     elevation: 8,
   },
   avatar: {
-    width: 150,
-    height: 150,
-    borderRadius: 80,
-    borderWidth: 4,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    borderWidth: 3,
     borderColor: "#FFC107",
   },
   nameContainer: {

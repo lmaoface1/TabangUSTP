@@ -28,13 +28,13 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
     try {
       const { data, error } = await getUserProfileWithReviews(user.id);
       if (error) {
-        console.error('Error loading user profile:', error);
+        console.error("Error loading user profile:", error);
       }
       if (data) {
         setProfileData(data);
       }
     } catch (error) {
-      console.error('Error loading user data:', error);
+      console.error("Error loading user data:", error);
     } finally {
       setLoading(false);
     }
@@ -42,7 +42,10 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
 
   const renderStars = (rating) => {
     return [...Array(5)].map((_, i) => (
-      <Text key={i} style={{ color: i < rating ? "#FFC107" : "#3a3a3a", fontSize: 14 }}>
+      <Text
+        key={i}
+        style={{ color: i < rating ? "#FFC107" : "#3a3a3a", fontSize: 14 }}
+      >
         ★
       </Text>
     ));
@@ -51,7 +54,12 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <View style={styles.container}>
           {/* Header with close */}
@@ -71,16 +79,22 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
               {/* Banner & Avatar */}
               <View style={styles.bannerSection}>
                 <Image
-                  source={profileData?.profile?.banner_url 
-                    ? { uri: profileData.profile.banner_url }
-                    : { uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif" }}
+                  source={
+                    profileData?.profile?.banner_url
+                      ? { uri: profileData.profile.banner_url }
+                      : {
+                          uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
+                        }
+                  }
                   style={styles.banner}
                 />
                 <View style={styles.avatarWrapper}>
                   <Image
-                    source={profileData?.profile?.avatar_url
-                      ? { uri: profileData.profile.avatar_url }
-                      : require("../assets/john.png")}
+                    source={
+                      profileData?.profile?.avatar_url
+                        ? { uri: profileData.profile.avatar_url }
+                        : require("../assets/john.png")
+                    }
                     style={styles.avatar}
                   />
                 </View>
@@ -88,15 +102,21 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
 
               {/* Name & Stats */}
               <View style={styles.profileInfo}>
-                <Text style={styles.name}>{profileData?.profile?.full_name || "User"}</Text>
+                <Text style={styles.name}>
+                  {profileData?.profile?.full_name || "User"}
+                </Text>
                 <View style={styles.statsRow}>
                   <View style={styles.statItem}>
-                    <Text style={styles.statValue}>{profileData?.profile?.time_credits || 0}</Text>
+                    <Text style={styles.statValue}>
+                      {profileData?.profile?.time_credits || 0}
+                    </Text>
                     <Text style={styles.statLabel}>U-Points</Text>
                   </View>
                   <View style={styles.statDivider} />
                   <View style={styles.statItem}>
-                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <View
+                      style={{ flexDirection: "row", alignItems: "center" }}
+                    >
                       <Text style={styles.statValue}>
                         {profileData?.profile?.rating?.toFixed(1) || "0.0"}
                       </Text>
@@ -114,7 +134,9 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>About</Text>
                   <View style={styles.card}>
-                    <Text style={styles.bioText}>{profileData.profile.bio}</Text>
+                    <Text style={styles.bioText}>
+                      {profileData.profile.bio}
+                    </Text>
                   </View>
                 </View>
               )}
@@ -140,7 +162,10 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
                   <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                     {profileData.featuredWorks.map((work) => (
                       <View key={work.id} style={styles.workCard}>
-                        <Image source={{ uri: work.image_url }} style={styles.workImage} />
+                        <Image
+                          source={{ uri: work.image_url }}
+                          style={styles.workImage}
+                        />
                       </View>
                     ))}
                   </ScrollView>
@@ -157,9 +182,11 @@ const UserProfileOverlay = ({ visible, onClose, user }) => {
                     <View key={review.id} style={styles.reviewCard}>
                       <View style={styles.reviewHeader}>
                         <Image
-                          source={review.rater?.avatar_url
-                            ? { uri: review.rater.avatar_url }
-                            : require("../assets/john.png")}
+                          source={
+                            review.rater?.avatar_url
+                              ? { uri: review.rater.avatar_url }
+                              : require("../assets/john.png")
+                          }
                           style={styles.reviewerAvatar}
                         />
                         <View style={styles.reviewerInfo}>
@@ -224,9 +251,10 @@ const styles = {
     borderRadius: 2,
   },
   closeButton: {
+    zIndex: 1,
     position: "absolute",
-    right: 20,
-    top: 12,
+    right: 10,
+    top: 25,
     width: 32,
     height: 32,
     justifyContent: "center",
@@ -244,11 +272,14 @@ const styles = {
   },
   bannerSection: {
     height: 140,
-    marginBottom: 50,
+    marginBottom: 30,
   },
   banner: {
     width: "100%",
     height: "100%",
+    // borderBottomLeftRadius: 24,
+    // borderBottomRightRadius: 24,
+    borderRadius: 24,
   },
   avatarWrapper: {
     position: "absolute",
@@ -272,13 +303,15 @@ const styles = {
     fontWeight: "700",
     color: "#ffffff",
     marginBottom: 16,
+    marginTop: 25,
   },
   statsRow: {
     flexDirection: "row",
     backgroundColor: "#2A2A2E",
     borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 28,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    gap: 10,
   },
   statItem: {
     alignItems: "center",
@@ -297,7 +330,7 @@ const styles = {
   statDivider: {
     width: 1,
     height: 36,
-    backgroundColor: "#3a3a3a",
+    backgroundColor: "#FFC107",
   },
   section: {
     paddingHorizontal: 20,

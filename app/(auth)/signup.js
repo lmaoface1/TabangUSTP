@@ -96,6 +96,10 @@ export default function SignUp() {
     }
   };
 
+  const goToLogin = () => {
+    router.push("/(auth)/login");
+  };
+
   return (
     <SafeAreaView style={authStyles.container}>
       <KeyboardAvoidingView
@@ -216,9 +220,7 @@ export default function SignUp() {
                     editable={!loading}
                   />
                   <TouchableOpacity
-                    onPress={() =>
-                      setShowConfirmPassword(!showConfirmPassword)
-                    }
+                    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                     style={{ position: "absolute", right: 12, top: 18 }}
                   >
                     <Text style={{ color: "#A9A9A9" }}>
@@ -271,7 +273,7 @@ export default function SignUp() {
             <Text style={authStyles.signupPrompt}>
               Already have an account?
             </Text>
-            <TouchableOpacity onPress={() => router.back()} disabled={loading}>
+            <TouchableOpacity onPress={goToLogin} disabled={loading}>
               <Text style={authStyles.signupLink}>Sign In</Text>
             </TouchableOpacity>
           </View>

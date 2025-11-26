@@ -69,7 +69,12 @@ const authStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#2A2A2E",
   },
-
+  showpassIcon: {
+    height: 20,
+    width: 20,
+    tintColor: "#FFC107",
+    marginRight: 5,
+  },
   forgotPasswordButton: {
     alignSelf: "flex-end",
     marginTop: 8,

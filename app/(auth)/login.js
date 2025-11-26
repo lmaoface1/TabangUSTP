@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -138,9 +139,14 @@ export default function Login() {
                 onPress={() => setShowPassword(!showPassword)}
                 style={{ position: "absolute", right: 12, top: 18 }}
               >
-                <Text style={{ color: "#A9A9A9" }}>
-                  {showPassword ? "🙈" : "👁️"}
-                </Text>
+                <Image
+                  style={authStyles.showpassIcon}
+                  source={
+                    showPassword
+                      ? require("../../assets/authIcons/noshowpassword.png")
+                      : require("../../assets/authIcons/showpassword.png")
+                  }
+                />
               </TouchableOpacity>
             </View>
 

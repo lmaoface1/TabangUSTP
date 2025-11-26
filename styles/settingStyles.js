@@ -78,8 +78,10 @@ const settingStyles = StyleSheet.create({
     borderBottomColor: "#3a3a3a",
   },
   optionIcon: {
-    fontSize: 22,
-    width: 36,
+    height: 24,
+    width: 24,
+    marginRight: 12,
+    tintColor: "#FFC107",
   },
   optionInfo: {
     flex: 1,
@@ -108,8 +110,10 @@ const settingStyles = StyleSheet.create({
     borderColor: "#ef4444",
   },
   logoutIcon: {
-    fontSize: 20,
+    height: 24,
+    width: 24,
     marginRight: 8,
+    tintColor: "#ef4444",
   },
   logoutText: {
     fontSize: 16,

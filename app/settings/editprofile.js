@@ -13,7 +13,10 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
-import { getUserProfile, updateUserProfile } from "../../services/profileService";
+import {
+  getUserProfile,
+  updateUserProfile,
+} from "../../services/profileService";
 import { uploadAvatar, uploadBanner } from "../../services/storageService";
 
 const EditProfile = () => {
@@ -58,7 +61,7 @@ const EditProfile = () => {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: type === "avatar" ? [1, 1] : [16, 9],
       quality: 0.8,
@@ -82,12 +85,15 @@ const EditProfile = () => {
       if (uploadResult.error) throw uploadResult.error;
 
       // Update form data with new URL
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         [type === "avatar" ? "avatar_url" : "banner_url"]: uploadResult.url,
       }));
 
-      Alert.alert("Success", `${type === "avatar" ? "Avatar" : "Banner"} uploaded!`);
+      Alert.alert(
+        "Success",
+        `${type === "avatar" ? "Avatar" : "Banner"} uploaded!`
+      );
     } catch (error) {
       console.error("Upload error:", error);
       Alert.alert("Error", "Failed to upload image");
@@ -105,7 +111,7 @@ const EditProfile = () => {
       Alert.alert("Error", "Failed to update profile");
     } else {
       Alert.alert("Success", "Profile updated successfully", [
-        { text: "OK", onPress: () => router.back() }
+        { text: "OK", onPress: () => router.back() },
       ]);
     }
   };
@@ -125,7 +131,10 @@ const EditProfile = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
             <Text style={styles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Edit Profile</Text>
@@ -137,43 +146,58 @@ const EditProfile = () => {
         </View>
 
         {/* Banner Image */}
-        <TouchableOpacity 
-          style={styles.bannerContainer} 
+        <TouchableOpacity
+          style={styles.bannerContainer}
           onPress={() => pickImage("banner")}
           disabled={uploadingImage !== null}
         >
           <Image
-            source={formData.banner_url 
-              ? { uri: formData.banner_url } 
-              : { uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif" }}
+            source={
+              formData.banner_url
+                ? { uri: formData.banner_url }
+                : {
+                    uri: "https://i.pinimg.com/originals/f5/36/01/f53601133f236d1cb167ac19f05a3d60.gif",
+                  }
+            }
             style={styles.bannerImage}
           />
           <View style={styles.bannerOverlay}>
             {uploadingImage === "banner" ? (
               <ActivityIndicator size="large" color="#FFF" />
             ) : (
-              <Text style={styles.changePhotoText}>📷 Change Banner</Text>
+              <View style={styles.changePhotoContainer}>
+                <Image
+                  source={require("../../assets/settingIcons/camera.png")}
+                  style={styles.cameraIcon}
+                />
+                <Text style={styles.changePhotoText}> Change Banner</Text>
+              </View>
             )}
           </View>
         </TouchableOpacity>
 
         {/* Avatar */}
-        <TouchableOpacity 
-          style={styles.avatarContainer} 
+        <TouchableOpacity
+          style={styles.avatarContainer}
           onPress={() => pickImage("avatar")}
           disabled={uploadingImage !== null}
         >
           <Image
-            source={formData.avatar_url 
-              ? { uri: formData.avatar_url } 
-              : require("../../assets/john.png")}
+            source={
+              formData.avatar_url
+                ? { uri: formData.avatar_url }
+                : require("../../assets/john.png")
+            }
             style={styles.avatar}
           />
           <View style={styles.avatarOverlay}>
             {uploadingImage === "avatar" ? (
               <ActivityIndicator size="small" color="#19191D" />
             ) : (
-              <Text style={styles.avatarOverlayText}>📷</Text>
+              <Image
+                source={require("../../assets/settingIcons/camera.png")}
+                style={styles.cameraIcon2}
+              />
             )}
           </View>
         </TouchableOpacity>
@@ -185,7 +209,9 @@ const EditProfile = () => {
             <TextInput
               style={styles.input}
               value={formData.first_name}
-              onChangeText={(text) => setFormData(prev => ({ ...prev, first_name: text }))}
+              onChangeText={(text) =>
+                setFormData((prev) => ({ ...prev, first_name: text }))
+              }
               placeholder="Enter first name"
               placeholderTextColor="#666"
             />
@@ -196,7 +222,9 @@ const EditProfile = () => {
             <TextInput
               style={styles.input}
               value={formData.last_name}
-              onChangeText={(text) => setFormData(prev => ({ ...prev, last_name: text }))}
+              onChangeText={(text) =>
+                setFormData((prev) => ({ ...prev, last_name: text }))
+              }
               placeholder="Enter last name"
               placeholderTextColor="#666"
             />
@@ -207,7 +235,9 @@ const EditProfile = () => {
             <TextInput
               style={[styles.input, styles.bioInput]}
               value={formData.bio}
-              onChangeText={(text) => setFormData(prev => ({ ...prev, bio: text }))}
+              onChangeText={(text) =>
+                setFormData((prev) => ({ ...prev, bio: text }))
+              }
               placeholder="Tell others about yourself..."
               placeholderTextColor="#666"
               multiline
@@ -277,6 +307,21 @@ const styles = {
     backgroundColor: "rgba(0,0,0,0.4)",
     justifyContent: "center",
     alignItems: "center",
+  },
+  changePhotoContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  cameraIcon: {
+    height: 20,
+    width: 20,
+    tintColor: "#ffffffff",
+  },
+  cameraIcon2: {
+    height: 15,
+    width: 15,
+    tintColor: "#ffffffff",
   },
   changePhotoText: {
     color: "#fff",

@@ -28,18 +28,24 @@ const ServiceDetailScreen = () => {
   useEffect(() => {
     if (!item.id) return;
 
-    const table = item.type === 'request' ? 'requests' : 'offers';
+    const table = item.type === "request" ? "requests" : "offers";
     const channel = supabase
       .channel(`public:${table}:${item.id}`)
-      .on('postgres_changes', 
-        { event: '*', schema: 'public', table: table, filter: `id=eq.${item.id}` }, 
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: table,
+          filter: `id=eq.${item.id}`,
+        },
         (payload) => {
-          if (payload.eventType === 'UPDATE') {
+          if (payload.eventType === "UPDATE") {
             const updatedItem = payload.new;
-            setItem(prev => ({ ...prev, ...updatedItem }));
-          } else if (payload.eventType === 'DELETE') {
+            setItem((prev) => ({ ...prev, ...updatedItem }));
+          } else if (payload.eventType === "DELETE") {
             Alert.alert("Post Removed", "This post is no longer available.", [
-              { text: "OK", onPress: () => router.back() }
+              { text: "OK", onPress: () => router.back() },
             ]);
           }
         }
@@ -75,10 +81,7 @@ const ServiceDetailScreen = () => {
     const { error } = await createTransaction(transactionData);
 
     if (error) {
-      Alert.alert(
-        "Error",
-        "Failed to initiate transaction. Please try again."
-      );
+      Alert.alert("Error", "Failed to initiate transaction. Please try again.");
       return;
     }
 
@@ -111,7 +114,8 @@ const ServiceDetailScreen = () => {
     <SafeAreaView style={styles.container}>
       <Stack.Screen
         options={{
-          headerTitle: item.type === "request" ? "Request Details" : "Offer Details",
+          headerTitle:
+            item.type === "request" ? "Request Details" : "Offer Details",
           headerTintColor: "#FFFFFF",
           headerStyle: { backgroundColor: "#19191D" },
         }}
@@ -124,7 +128,7 @@ const ServiceDetailScreen = () => {
             </View>
             <Text style={styles.title}>{item.title}</Text>
           </View>
-  
+
           <TouchableOpacity
             style={styles.userInfo}
             onPress={() => setProfileOverlayVisible(true)}
@@ -160,7 +164,10 @@ const ServiceDetailScreen = () => {
 
       {!isMyPost && (
         <View style={styles.footer}>
-          <TouchableOpacity style={styles.messageButton} onPress={handleMessage}>
+          <TouchableOpacity
+            style={styles.messageButton}
+            onPress={handleMessage}
+          >
             <Text style={styles.buttonIcon}>💬</Text>
             <Text style={styles.messageButtonText}> Message</Text>
           </TouchableOpacity>
@@ -169,7 +176,10 @@ const ServiceDetailScreen = () => {
             onPress={handleInitiateTransaction}
           >
             <Text style={styles.buttonIcon}>🤝</Text>
-            <Text style={[styles.buttonText, { color: "#FFC107" }]}> Initiate</Text>
+            <Text style={[styles.buttonText, { color: "#FFC107" }]}>
+              {" "}
+              Initiate
+            </Text>
           </TouchableOpacity>
         </View>
       )}
