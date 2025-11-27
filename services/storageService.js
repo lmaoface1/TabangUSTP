@@ -26,31 +26,21 @@ const uriToBase64 = async (uri) => {
 
 /**
  * Upload avatar image to Supabase Storage
- * @param {string} userId - User's ID
- * @param {string} fileUri - Local file URI from ImagePicker
- * @returns {Promise<{url: string, error: null} | {url: null, error: Error}>}
  */
 export const uploadAvatar = async (userId, fileUri) => {
   try {
-    // Convert URI to base64
     const base64 = await uriToBase64(fileUri);
-
-    // Get file extension
     const fileExt = fileUri.split('.').pop()?.toLowerCase() || 'jpg';
     const fileName = `${userId}/avatar.${fileExt}`;
     const contentType = getContentType(fileExt);
-
-    // Convert base64 to ArrayBuffer
     const arrayBuffer = decode(base64);
 
-    // Delete old avatar if exists
     try {
       await supabase.storage.from('avatars').remove([fileName]);
     } catch (err) {
       console.log('No existing avatar to delete');
     }
 
-    // Upload new avatar
     const { data, error } = await supabase.storage
       .from('avatars')
       .upload(fileName, arrayBuffer, {
@@ -60,7 +50,6 @@ export const uploadAvatar = async (userId, fileUri) => {
 
     if (error) throw error;
 
-    // Get public URL
     const { data: { publicUrl } } = supabase.storage
       .from('avatars')
       .getPublicUrl(fileName);
@@ -74,18 +63,13 @@ export const uploadAvatar = async (userId, fileUri) => {
 
 /**
  * Upload banner image to Supabase Storage
- * @param {string} userId - User's ID
- * @param {string} fileUri - Local file URI from ImagePicker
- * @returns {Promise<{url: string, error: null} | {url: null, error: Error}>}
  */
 export const uploadBanner = async (userId, fileUri) => {
   try {
     const base64 = await uriToBase64(fileUri);
-
     const fileExt = fileUri.split('.').pop()?.toLowerCase() || 'jpg';
     const fileName = `${userId}/banner.${fileExt}`;
     const contentType = getContentType(fileExt);
-
     const arrayBuffer = decode(base64);
 
     try {
@@ -116,19 +100,14 @@ export const uploadBanner = async (userId, fileUri) => {
 
 /**
  * Upload featured work image to Supabase Storage
- * @param {string} userId - User's ID
- * @param {string} fileUri - Local file URI from ImagePicker
- * @returns {Promise<{url: string, fileName: string, error: null} | {url: null, fileName: null, error: Error}>}
  */
 export const uploadFeaturedWork = async (userId, fileUri) => {
   try {
     const base64 = await uriToBase64(fileUri);
-
     const fileExt = fileUri.split('.').pop()?.toLowerCase() || 'jpg';
     const timestamp = Date.now();
     const fileName = `${userId}/work_${timestamp}.${fileExt}`;
     const contentType = getContentType(fileExt);
-
     const arrayBuffer = decode(base64);
 
     const { data, error } = await supabase.storage
@@ -152,9 +131,87 @@ export const uploadFeaturedWork = async (userId, fileUri) => {
 };
 
 /**
- * Delete featured work image from Supabase Storage
- * @param {string} imageUrl - Full public URL of the image
+ * 📎 Upload message attachment (images, documents, etc.)
+ * @param {string} userId - User's ID
+ * @param {string} fileUri - Local file URI from DocumentPicker/ImagePicker
+ * @param {string} fileName - Original file name
+ * @param {string} mimeType - File MIME type
+ * @returns {Promise<{url: string, fileName: string, fileType: string, fileSize: number, error: null} | {url: null, error: Error}>}
+ */
+export const uploadMessageAttachment = async (userId, fileUri, fileName, mimeType) => {
+  try {
+    const base64 = await uriToBase64(fileUri);
+    
+    // Get file extension and sanitize filename
+    const fileExt = fileName.split('.').pop()?.toLowerCase() || 'file';
+    const sanitizedName = fileName.replace(/[^a-zA-Z0-9.-]/g, '_');
+    const timestamp = Date.now();
+    const storagePath = `${userId}/${timestamp}_${sanitizedName}`;
+    
+    // Determine content type
+    const contentType = mimeType || getContentTypeFromExtension(fileExt);
+    
+    // Convert base64 to ArrayBuffer
+    const arrayBuffer = decode(base64);
+    
+    // Get file size (approximate from base64)
+    const fileSize = arrayBuffer.byteLength;
+
+    // Upload to message_attachments bucket
+    const { data, error } = await supabase.storage
+      .from('message-attachments')
+      .upload(storagePath, arrayBuffer, {
+        contentType,
+        upsert: false,
+      });
+
+    if (error) throw error;
+
+    // Get public URL
+    const { data: { publicUrl } } = supabase.storage
+      .from('message-attachments')
+      .getPublicUrl(storagePath);
+
+    return { 
+      url: publicUrl, 
+      fileName: sanitizedName,
+      fileType: contentType,
+      fileSize: fileSize,
+      error: null 
+    };
+  } catch (error) {
+    console.error('Error uploading message attachment:', error);
+    return { url: null, fileName: null, fileType: null, fileSize: null, error };
+  }
+};
+
+/**
+ * Delete message attachment from Supabase Storage
+ * @param {string} fileUrl - Full public URL of the file
  * @returns {Promise<{success: boolean, error: null} | {success: false, error: Error}>}
+ */
+export const deleteMessageAttachment = async (fileUrl) => {
+  try {
+    const urlParts = fileUrl.split('/message-attachments/');
+    if (urlParts.length < 2) throw new Error('Invalid file URL');
+    
+    const filePath = urlParts[1];
+
+    const { error } = await supabase.storage
+      .from('message-attachments')
+      .remove([filePath]);
+
+    if (error) throw error;
+
+    return { success: true, error: null };
+  } catch (error) {
+    console.error('Error deleting message attachment:', error);
+    return { success: false, error };
+  }
+};
+
+/**
+ * Delete featured work image from Supabase Storage
  */
 export const deleteFeaturedWork = async (imageUrl) => {
   try {
@@ -178,8 +235,6 @@ export const deleteFeaturedWork = async (imageUrl) => {
 
 /**
  * Delete avatar image from Supabase Storage
- * @param {string} userId - User's ID
- * @returns {Promise<{success: boolean, error: null} | {success: false, error: Error}>}
  */
 export const deleteAvatar = async (userId) => {
   try {
@@ -207,8 +262,6 @@ export const deleteAvatar = async (userId) => {
 
 /**
  * Delete banner image from Supabase Storage
- * @param {string} userId - User's ID
- * @returns {Promise<{success: boolean, error: null} | {success: false, error: Error}>}
  */
 export const deleteBanner = async (userId) => {
   try {
@@ -235,9 +288,7 @@ export const deleteBanner = async (userId) => {
 };
 
 /**
- * Get content type from file extension
- * @param {string} extension - File extension (jpg, png, etc.)
- * @returns {string} - MIME type
+ * Get content type from file extension (for images)
  */
 const getContentType = (extension) => {
   const types = {
@@ -251,10 +302,53 @@ const getContentType = (extension) => {
 };
 
 /**
+ * Get content type from file extension (comprehensive)
+ */
+const getContentTypeFromExtension = (extension) => {
+  const types = {
+    // Images
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    gif: 'image/gif',
+    webp: 'image/webp',
+    bmp: 'image/bmp',
+    svg: 'image/svg+xml',
+    
+    // Documents
+    pdf: 'application/pdf',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ppt: 'application/vnd.ms-powerpoint',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    txt: 'text/plain',
+    
+    // Archives
+    zip: 'application/zip',
+    rar: 'application/x-rar-compressed',
+    '7z': 'application/x-7z-compressed',
+    
+    // Audio
+    mp3: 'audio/mpeg',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg',
+    
+    // Video
+    mp4: 'video/mp4',
+    avi: 'video/x-msvideo',
+    mov: 'video/quicktime',
+    
+    // Other
+    json: 'application/json',
+    xml: 'application/xml',
+  };
+  return types[extension.toLowerCase()] || 'application/octet-stream';
+};
+
+/**
  * Get public URL for an image in storage
- * @param {string} bucket - Bucket name (avatars, banners, featured-works)
- * @param {string} path - File path in bucket
- * @returns {string} - Public URL
  */
 export const getPublicUrl = (bucket, path) => {
   const { data: { publicUrl } } = supabase.storage
@@ -266,9 +360,6 @@ export const getPublicUrl = (bucket, path) => {
 
 /**
  * Check if file exists in storage
- * @param {string} bucket - Bucket name
- * @param {string} path - File path
- * @returns {Promise<boolean>}
  */
 export const fileExists = async (bucket, path) => {
   try {
@@ -286,4 +377,37 @@ export const fileExists = async (bucket, path) => {
   } catch (error) {
     return false;
   }
+};
+
+/**
+ * Format file size to human-readable format
+ * @param {number} bytes - File size in bytes
+ * @returns {string} - Formatted size (e.g., "1.5 MB")
+ */
+export const formatFileSize = (bytes) => {
+  if (bytes === 0) return '0 Bytes';
+  
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+};
+
+/**
+ * Get file icon based on file type
+ * @param {string} fileType - MIME type
+ * @returns {string} - Emoji icon
+ */
+export const getFileIcon = (fileType) => {
+  if (fileType.startsWith('image/')) return '🖼️';
+  if (fileType.startsWith('video/')) return '🎥';
+  if (fileType.startsWith('audio/')) return '🎵';
+  if (fileType.includes('pdf')) return '📄';
+  if (fileType.includes('word') || fileType.includes('document')) return '📝';
+  if (fileType.includes('excel') || fileType.includes('sheet')) return '📊';
+  if (fileType.includes('powerpoint') || fileType.includes('presentation')) return '📊';
+  if (fileType.includes('zip') || fileType.includes('rar') || fileType.includes('7z')) return '📦';
+  if (fileType.includes('text')) return '📃';
+  return '📎';
 };

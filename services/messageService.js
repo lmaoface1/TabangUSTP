@@ -63,7 +63,10 @@ export const getConversations = async () => {
           content,
           sender_id,
           is_read,
-          created_at
+          created_at,
+          attachment_url,
+          attachment_name,
+          attachment_type
         )
       `)
       .or(`participant_1.eq.${user.id},participant_2.eq.${user.id}`)
@@ -135,19 +138,32 @@ export const getMessages = async (conversationId) => {
   }
 };
 
-// Send a message
-export const sendMessage = async (conversationId, content, recipientId = null, senderName = null) => {
+// Send a message (with optional attachment)
+export const sendMessage = async (
+  conversationId, 
+  content, 
+  recipientId = null, 
+  senderName = null,
+  attachmentUrl = null,
+  attachmentName = null,
+  attachmentType = null,
+  attachmentSize = null
+) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No user logged in');
 
-    // Insert message
+    // Insert message (use empty string if content is null/undefined)
     const { data: message, error: messageError } = await supabase
       .from('messages')
       .insert([{
         conversation_id: conversationId,
         sender_id: user.id,
-        content,
+        content: content || '', // ✅ Use empty string instead of null
+        attachment_url: attachmentUrl,
+        attachment_name: attachmentName,
+        attachment_type: attachmentType,
+        attachment_size: attachmentSize,
       }])
       .select()
       .single();
@@ -155,17 +171,21 @@ export const sendMessage = async (conversationId, content, recipientId = null, s
     if (messageError) throw messageError;
 
     // Update conversation last_message_at and preview
+    const previewText = attachmentUrl 
+      ? (content || `📎 Photo`) // ✅ Show "Photo" for image-only messages
+      : (content || '');
+
     await supabase
       .from('conversations')
       .update({ 
         last_message_at: new Date().toISOString(),
-        last_message_preview: content.substring(0, 100)
+        last_message_preview: previewText.substring(0, 100)
       })
       .eq('id', conversationId);
 
     // ✅ NOTIFICATION: Notify recipient about new message
     if (recipientId && senderName) {
-      await notifyNewMessage(recipientId, senderName, content);
+      await notifyNewMessage(recipientId, senderName, previewText);
     } else {
       // Fallback: Get recipient from conversation
       const { data: conv } = await supabase
@@ -182,7 +202,7 @@ export const sendMessage = async (conversationId, content, recipientId = null, s
           .eq('id', user.id)
           .single();
         
-        await notifyNewMessage(recipient, profile?.full_name || 'Someone', content);
+        await notifyNewMessage(recipient, profile?.full_name || 'Someone', previewText);
       }
     }
 

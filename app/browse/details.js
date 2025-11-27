@@ -7,12 +7,15 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabase";
 import { createTransaction } from "../../services/transactionService";
+import { deleteRequest } from "../../services/requestService";
+import { deleteOffer } from "../../services/offerService";
 import Messages from "../../components/messages";
 import UserProfileOverlay from "../../components/UserProfileOverlay";
 
@@ -24,6 +27,7 @@ const ServiceDetailScreen = () => {
   const [item, setItem] = useState(initialItem);
   const [showMessages, setShowMessages] = useState(false);
   const [profileOverlayVisible, setProfileOverlayVisible] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!item.id) return;
@@ -58,6 +62,58 @@ const ServiceDetailScreen = () => {
   }, [item.id, item.type]);
 
   const isMyPost = item.profileData_id === user?.id;
+
+  const handleDelete = () => {
+    const postType = item.type === "request" ? "request" : "offer";
+    
+    Alert.alert(
+      "Delete Post",
+      `Are you sure you want to delete this ${postType}?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              setDeleting(true);
+
+              let result;
+              if (item.type === "request") {
+                result = await deleteRequest(item.id, user.id);
+              } else {
+                result = await deleteOffer(item.id, user.id);
+              }
+
+              if (result.success) {
+                Alert.alert(
+                  "Success",
+                  `${postType.charAt(0).toUpperCase() + postType.slice(1)} deleted successfully`,
+                  [
+                    {
+                      text: "OK",
+                      onPress: () => router.back(),
+                    },
+                  ]
+                );
+              } else {
+                Alert.alert("Error", result.error || "Failed to delete");
+                setDeleting(false);
+              }
+            } catch (error) {
+              console.error("Error deleting:", error);
+              Alert.alert("Error", "An error occurred while deleting");
+              setDeleting(false);
+            }
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
 
   const handleInitiateTransaction = async () => {
     if (isMyPost) {
@@ -118,6 +174,20 @@ const ServiceDetailScreen = () => {
             item.type === "request" ? "Request Details" : "Offer Details",
           headerTintColor: "#FFFFFF",
           headerStyle: { backgroundColor: "#19191D" },
+          headerRight: () =>
+            isMyPost ? (
+              <TouchableOpacity
+                onPress={handleDelete}
+                disabled={deleting}
+                style={styles.headerDeleteButton}
+              >
+                {deleting ? (
+                  <ActivityIndicator size="small" color="#ef4444" />
+                ) : (
+                  <Text style={styles.headerDeleteText}>🗑️</Text>
+                )}
+              </TouchableOpacity>
+            ) : null,
         }}
       />
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -277,7 +347,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 16,
     paddingVertical: 12,
-    paddingBottom: 34, // For home bar
+    paddingBottom: 34,
     borderTopWidth: 1,
     borderColor: "#2A2A2E",
     backgroundColor: "#19191D",
@@ -323,6 +393,13 @@ const styles = StyleSheet.create({
     color: "#FFF",
     fontWeight: "700",
     fontSize: 16,
+  },
+  headerDeleteButton: {
+    marginRight: 16,
+    padding: 8,
+  },
+  headerDeleteText: {
+    fontSize: 22,
   },
 });
 

@@ -129,19 +129,44 @@ export const updateOffer = async (offerId, updates) => {
   }
 };
 
-// Delete offer
-export const deleteOffer = async (offerId) => {
+// Delete offer with ownership verification
+export const deleteOffer = async (offerId, userId) => {
   try {
+    // First verify ownership
+    const { data: offer, error: fetchError } = await supabase
+      .from('offers')
+      .select('user_id')
+      .eq('id', offerId)
+      .single();
+
+    if (fetchError) throw fetchError;
+    
+    if (offer.user_id !== userId) {
+      throw new Error('You can only delete your own offers');
+    }
+
+    // Check if there are any active transactions
+    const { data: transactions } = await supabase
+      .from('transactions')
+      .select('id, status')
+      .eq('offer_id', offerId)
+      .in('status', ['pending', 'in_progress']);
+
+    if (transactions && transactions.length > 0) {
+      throw new Error('Cannot delete offer with active transactions');
+    }
+
+    // Delete the offer
     const { error } = await supabase
       .from('offers')
       .delete()
       .eq('id', offerId);
 
     if (error) throw error;
-    return { error: null };
+    return { error: null, success: true };
   } catch (error) {
     console.error('Error deleting offer:', error);
-    return { error };
+    return { error: error.message || 'Failed to delete offer', success: false };
   }
 };
 

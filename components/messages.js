@@ -11,8 +11,12 @@ import {
   ActivityIndicator,
   Image,
   Alert,
+  Linking,
+  Dimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from "../contexts/AuthContext";
 import {
   getOrCreateConversation,
@@ -30,6 +34,11 @@ import {
   unsubscribeFromPresence,
   formatLastSeen 
 } from "../services/presenceService";
+import { 
+  uploadMessageAttachment, 
+  formatFileSize, 
+  getFileIcon 
+} from "../services/storageService";
 
 export default function Messages({ visible, onClose, user, postData }) {
   const { user: currentUser } = useAuth();
@@ -43,7 +52,16 @@ export default function Messages({ visible, onClose, user, postData }) {
   const [sending, setSending] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [userCredits, setUserCredits] = useState(0);
-  const [presence, setPresence] = useState(null); // ✅ Track online status
+  const [presence, setPresence] = useState(null);
+  
+  // 📎 File attachment states
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  
+  // 🖼️ Image viewer states
+  const [fullscreenImage, setFullscreenImage] = useState(null);
+  const [showImageViewer, setShowImageViewer] = useState(false);
+  
   const scrollRef = useRef(null);
   const subscriptionRef = useRef(null);
   const presenceSubRef = useRef(null);
@@ -52,7 +70,7 @@ export default function Messages({ visible, onClose, user, postData }) {
     if (visible && otherUserId) {
       initializeConversation();
       checkUserCredits();
-      loadUserPresence(); // ✅ Load online status
+      loadUserPresence();
     }
 
     return () => {
@@ -65,14 +83,11 @@ export default function Messages({ visible, onClose, user, postData }) {
     };
   }, [visible, otherUserId]);
 
-  // ✅ Load user's online/offline status
   const loadUserPresence = async () => {
     try {
       const { data, error } = await getUserPresence(otherUserId);
       if (!error && data) {
         setPresence(data);
-
-        // Subscribe to presence changes
         presenceSubRef.current = subscribeToPresence(otherUserId, (newPresence) => {
           setPresence(newPresence);
         });
@@ -183,6 +198,136 @@ export default function Messages({ visible, onClose, user, postData }) {
     );
   };
 
+  // 📎 Pick image from gallery
+  const pickImage = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        
+        // ✅ FIX: Determine proper MIME type from URI
+        const uri = asset.uri;
+        const extension = uri.split('.').pop()?.toLowerCase();
+        let mimeType = 'image/jpeg'; // default
+        
+        if (extension === 'png') mimeType = 'image/png';
+        else if (extension === 'gif') mimeType = 'image/gif';
+        else if (extension === 'webp') mimeType = 'image/webp';
+        else if (extension === 'jpg' || extension === 'jpeg') mimeType = 'image/jpeg';
+        
+        const file = {
+          uri: asset.uri,
+          name: asset.fileName || `image_${Date.now()}.jpg`,
+          type: mimeType, // ✅ Use proper MIME type
+          size: asset.fileSize || 0,
+        };
+        
+        // Automatically send the image
+        await sendImageDirectly(file);
+      }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      Alert.alert('Error', 'Failed to pick image');
+    }
+  };
+
+  // 📎 Pick document/file
+  const pickDocument = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: '*/*',
+        copyToCacheDirectory: true,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        
+        // Check file size (max 10MB)
+        if (asset.size > 10 * 1024 * 1024) {
+          Alert.alert('File Too Large', 'Please select a file smaller than 10MB');
+          return;
+        }
+
+        setSelectedFile({
+          uri: asset.uri,
+          name: asset.name,
+          type: asset.mimeType || 'application/octet-stream',
+          size: asset.size,
+        });
+      }
+    } catch (error) {
+      console.error('Error picking document:', error);
+      Alert.alert('Error', 'Failed to pick document');
+    }
+  };
+
+  // 📎 Show attachment picker options
+  const showAttachmentOptions = () => {
+    Alert.alert(
+      'Attach File',
+      'Choose an option',
+      [
+        { text: 'Photo/Image', onPress: pickImage },
+        { text: 'Document', onPress: pickDocument },
+        { text: 'Cancel', style: 'cancel' }
+      ]
+    );
+  };
+
+  // 📎 Remove selected file
+  const removeSelectedFile = () => {
+    setSelectedFile(null);
+  };
+
+  // 📸 Send image directly without preview
+  const sendImageDirectly = async (file) => {
+    if (!conversationId || uploadingFile) return;
+
+    setUploadingFile(true);
+
+    const uploadResult = await uploadMessageAttachment(
+      currentUser.id,
+      file.uri,
+      file.name,
+      file.type
+    );
+
+    if (uploadResult.error) {
+      Alert.alert('Upload Failed', 'Could not upload image. Please try again.');
+      setUploadingFile(false);
+      return;
+    }
+
+    const { data, error } = await sendMessage(
+      conversationId,
+      '', // ✅ Send empty string (not null) to satisfy NOT NULL constraint
+      otherUserId,
+      currentUser.full_name || 'Someone',
+      uploadResult.url,
+      uploadResult.fileName,
+      uploadResult.fileType,
+      uploadResult.fileSize
+    );
+
+    if (error) {
+      console.error('Error sending image:', error);
+      Alert.alert('Error', 'Failed to send image. Please try again.');
+    } else {
+      setMessages(prev => [...prev, {
+        ...data,
+        sender: { id: currentUser.id }
+      }]);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
+    }
+
+    setUploadingFile(false);
+  };
+
   const formatTime = (dateString) => {
     const date = new Date(dateString);
     const h = date.getHours();
@@ -194,16 +339,65 @@ export default function Messages({ visible, onClose, user, postData }) {
 
   const handleSendMessage = async () => {
     const msgText = text.trim();
-    if (!msgText || !conversationId || sending) return;
+    
+    // Need either text or file
+    if (!msgText && !selectedFile) return;
+    if (sending || uploadingFile) return;
+    if (!conversationId) return;
 
     setSending(true);
     setText("");
 
-    const { data, error } = await sendMessage(conversationId, msgText);
+    let attachmentUrl = null;
+    let attachmentName = null;
+    let attachmentType = null;
+    let attachmentSize = null;
+
+    // Upload file if selected
+    if (selectedFile) {
+      setUploadingFile(true);
+      
+      const uploadResult = await uploadMessageAttachment(
+        currentUser.id,
+        selectedFile.uri,
+        selectedFile.name,
+        selectedFile.type
+      );
+
+      setUploadingFile(false);
+
+      if (uploadResult.error) {
+        Alert.alert('Upload Failed', 'Could not upload file. Please try again.');
+        setSending(false);
+        return;
+      }
+
+      attachmentUrl = uploadResult.url;
+      attachmentName = uploadResult.fileName;
+      attachmentType = uploadResult.fileType;
+      attachmentSize = uploadResult.fileSize;
+      
+      setSelectedFile(null); // Clear selection
+    }
+
+    const { data, error } = await sendMessage(
+      conversationId, 
+      msgText,
+      otherUserId,
+      currentUser.full_name || 'Someone',
+      attachmentUrl,
+      attachmentName,
+      attachmentType,
+      attachmentSize
+    );
     
     if (error) {
       console.error('Error sending message:', error);
       setText(msgText);
+      if (selectedFile) {
+        // Restore file selection if send failed
+        Alert.alert('Error', 'Failed to send message. Please try again.');
+      }
     } else {
       setMessages(prev => [...prev, {
         ...data,
@@ -215,11 +409,32 @@ export default function Messages({ visible, onClose, user, postData }) {
     setSending(false);
   };
 
+  // 📎 Open attachment in browser
+  const openAttachment = (url) => {
+    if (url) {
+      Linking.openURL(url).catch(err => {
+        console.error('Failed to open URL:', err);
+        Alert.alert('Error', 'Could not open file');
+      });
+    }
+  };
+
+  // 🖼️ Open image in fullscreen viewer
+  const openImageViewer = (imageUrl) => {
+    setFullscreenImage(imageUrl);
+    setShowImageViewer(true);
+  };
+
+  // 🖼️ Close image viewer
+  const closeImageViewer = () => {
+    setShowImageViewer(false);
+    setFullscreenImage(null);
+  };
+
   const isMyMessage = (message) => {
     return message.sender_id === currentUser?.id || message.sender?.id === currentUser?.id;
   };
 
-  // ✅ Get status display text and color
   const getStatusDisplay = () => {
     if (!presence) return { text: 'Offline', color: '#6B7280' };
     
@@ -234,6 +449,52 @@ export default function Messages({ visible, onClose, user, postData }) {
   };
 
   const statusDisplay = getStatusDisplay();
+
+  // 📎 Render attachment in message bubble
+  const renderAttachment = (message) => {
+    if (!message.attachment_url) return null;
+
+    const isImage = message.attachment_type?.startsWith('image/');
+    const fileIcon = getFileIcon(message.attachment_type || '');
+
+    if (isImage) {
+      // Render image inline (like WhatsApp/iMessage)
+      return (
+        <TouchableOpacity 
+          style={styles.imageAttachmentContainer}
+          onPress={() => openImageViewer(message.attachment_url)}
+          activeOpacity={0.9}
+        >
+          <Image 
+            source={{ uri: message.attachment_url }} 
+            style={styles.inlineImage}
+            resizeMode="cover"
+          />
+        </TouchableOpacity>
+      );
+    } else {
+      // Render file as clickable attachment
+      return (
+        <TouchableOpacity 
+          style={styles.fileAttachmentContainer}
+          onPress={() => openAttachment(message.attachment_url)}
+          activeOpacity={0.7}
+        >
+          <View style={styles.fileAttachment}>
+            <Text style={styles.fileIcon}>{fileIcon}</Text>
+            <View style={styles.fileInfo}>
+              <Text style={styles.fileName} numberOfLines={1}>
+                {message.attachment_name || 'File'}
+              </Text>
+              <Text style={styles.fileSize}>
+                {message.attachment_size ? formatFileSize(message.attachment_size) : 'File'}
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      );
+    }
+  };
 
   return (
     <Modal
@@ -260,7 +521,6 @@ export default function Messages({ visible, onClose, user, postData }) {
                   </View>
                 )}
                 
-                {/* ✅ Online Status Indicator */}
                 <View
                   style={[
                     styles.onlineIndicator,
@@ -273,7 +533,6 @@ export default function Messages({ visible, onClose, user, postData }) {
 
               <View>
                 <Text style={styles.name}>{contact}</Text>
-                {/* ✅ Dynamic Status Text */}
                 <Text style={[styles.status, { color: statusDisplay.color }]}>
                   {statusDisplay.text}
                 </Text>
@@ -281,13 +540,11 @@ export default function Messages({ visible, onClose, user, postData }) {
             </View>
           </View>
 
-          {/* Credit Badge */}
           <View style={styles.creditBadge}>
             <Text style={styles.creditText}>{userCredits} 💰</Text>
           </View>
         </View>
 
-        {/* Transaction Creation Button (if postData provided) */}
         {postData && (
           <TouchableOpacity 
             style={styles.transactionBanner}
@@ -329,17 +586,76 @@ export default function Messages({ visible, onClose, user, postData }) {
                     isMyMessage(m) ? styles.messageRowRight : styles.messageRowLeft,
                   ]}
                 >
-                  <View style={[
-                    styles.bubble, 
-                    isMyMessage(m) ? styles.bubbleMe : styles.bubbleThem
-                  ]}>
-                    <Text style={isMyMessage(m) ? styles.textMe : styles.textThem}>
-                      {m.content}
-                    </Text>
-                    <Text style={isMyMessage(m) ? styles.smallTimeMe : styles.smallTimeThem}>
-                      {formatTime(m.created_at)}
-                    </Text>
-                  </View>
+                  {/* Check if message has ONLY an image (no text) */}
+                  {m.attachment_url && m.attachment_type?.startsWith('image/') && (!m.content || m.content.trim() === '') ? (
+                    // Image-only message (no bubble, just image)
+                    <TouchableOpacity 
+                      style={styles.imageOnlyContainer}
+                      onPress={() => openImageViewer(m.attachment_url)}
+                      activeOpacity={0.9}
+                    >
+                      <Image 
+                        source={{ uri: m.attachment_url }} 
+                        style={styles.inlineImage}
+                        resizeMode="cover"
+                      />
+                      <Text style={isMyMessage(m) ? styles.imageTimeMe : styles.imageTimeThem}>
+                        {formatTime(m.created_at)}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    // Regular message bubble (with text and/or file attachment)
+                    <View style={[
+                      styles.bubble, 
+                      isMyMessage(m) ? styles.bubbleMe : styles.bubbleThem
+                    ]}>
+                      {/* Show image inline if present */}
+                      {m.attachment_url && m.attachment_type?.startsWith('image/') && (
+                        <TouchableOpacity 
+                          style={styles.imageAttachmentContainer}
+                          onPress={() => openImageViewer(m.attachment_url)}
+                          activeOpacity={0.9}
+                        >
+                          <Image 
+                            source={{ uri: m.attachment_url }} 
+                            style={styles.inlineImage}
+                            resizeMode="cover"
+                          />
+                        </TouchableOpacity>
+                      )}
+
+                      {/* Show file attachment for non-images */}
+                      {m.attachment_url && !m.attachment_type?.startsWith('image/') && (
+                        <TouchableOpacity 
+                          style={styles.fileAttachmentContainer}
+                          onPress={() => openAttachment(m.attachment_url)}
+                          activeOpacity={0.7}
+                        >
+                          <View style={styles.fileAttachment}>
+                            <Text style={styles.fileIcon}>{getFileIcon(m.attachment_type || '')}</Text>
+                            <View style={styles.fileInfo}>
+                              <Text style={styles.fileName} numberOfLines={1}>
+                                {m.attachment_name || 'File'}
+                              </Text>
+                              <Text style={styles.fileSize}>
+                                {m.attachment_size ? formatFileSize(m.attachment_size) : 'File'}
+                              </Text>
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                      )}
+                      
+                      {m.content && m.content.trim() !== '' && (
+                        <Text style={isMyMessage(m) ? styles.textMe : styles.textThem}>
+                          {m.content}
+                        </Text>
+                      )}
+                      
+                      <Text style={isMyMessage(m) ? styles.smallTimeMe : styles.smallTimeThem}>
+                        {formatTime(m.created_at)}
+                      </Text>
+                    </View>
+                  )}
                 </View>
               ))
             )}
@@ -347,7 +663,38 @@ export default function Messages({ visible, onClose, user, postData }) {
           </ScrollView>
         )}
 
+        {/* 📎 Selected File Preview */}
+        {selectedFile && (
+          <View style={styles.selectedFileContainer}>
+            <View style={styles.selectedFileContent}>
+              <Text style={styles.selectedFileIcon}>
+                {getFileIcon(selectedFile.type)}
+              </Text>
+              <View style={styles.selectedFileInfo}>
+                <Text style={styles.selectedFileName} numberOfLines={1}>
+                  {selectedFile.name}
+                </Text>
+                <Text style={styles.selectedFileSize}>
+                  {formatFileSize(selectedFile.size)}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={removeSelectedFile} style={styles.removeFileBtn}>
+                <Text style={styles.removeFileText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
         <View style={styles.inputBar}>
+          {/* 📎 Attachment Button */}
+          <TouchableOpacity 
+            style={styles.attachBtn} 
+            onPress={showAttachmentOptions}
+            disabled={sending || uploadingFile}
+          >
+            <Text style={styles.attachIcon}>📎</Text>
+          </TouchableOpacity>
+
           <TextInput
             style={styles.input}
             placeholder="Type a message..."
@@ -356,15 +703,17 @@ export default function Messages({ visible, onClose, user, postData }) {
             onChangeText={setText}
             returnKeyType="send"
             onSubmitEditing={handleSendMessage}
-            editable={!sending}
+            editable={!sending && !uploadingFile}
+            multiline
+            maxLength={1000}
           />
 
           <TouchableOpacity 
-            style={[styles.sendBtn, sending && styles.sendBtnDisabled]} 
+            style={[styles.sendBtn, (sending || uploadingFile) && styles.sendBtnDisabled]} 
             onPress={handleSendMessage}
-            disabled={sending}
+            disabled={sending || uploadingFile}
           >
-            {sending ? (
+            {sending || uploadingFile ? (
               <ActivityIndicator size="small" color="#19191D" />
             ) : (
               <Text style={styles.sendIcon}>➤</Text>
@@ -372,6 +721,48 @@ export default function Messages({ visible, onClose, user, postData }) {
           </TouchableOpacity>
         </View>
       </SafeAreaView>
+
+      {/* 🖼️ Fullscreen Image Viewer Modal */}
+      <Modal
+        visible={showImageViewer}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={closeImageViewer}
+      >
+        <View style={styles.imageViewerContainer}>
+          {/* Close Button */}
+          <TouchableOpacity 
+            style={styles.imageViewerCloseBtn}
+            onPress={closeImageViewer}
+          >
+            <Text style={styles.imageViewerCloseText}>✕</Text>
+          </TouchableOpacity>
+
+          {/* Fullscreen Image */}
+          <ScrollView
+            contentContainerStyle={styles.imageViewerScrollContent}
+            maximumZoomScale={3}
+            minimumZoomScale={1}
+            showsHorizontalScrollIndicator={false}
+            showsVerticalScrollIndicator={false}
+          >
+            {fullscreenImage && (
+              <Image
+                source={{ uri: fullscreenImage }}
+                style={styles.fullscreenImage}
+                resizeMode="contain"
+              />
+            )}
+          </ScrollView>
+
+          {/* Tap to Close Hint */}
+          <TouchableOpacity 
+            style={styles.imageViewerOverlay}
+            onPress={closeImageViewer}
+            activeOpacity={1}
+          />
+        </View>
+      </Modal>
     </Modal>
   );
 }
@@ -431,7 +822,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
   },
-  // ✅ Online Status Indicator
   onlineIndicator: {
     position: 'absolute',
     bottom: 0,
@@ -567,6 +957,119 @@ const styles = StyleSheet.create({
     marginTop: 4, 
     alignSelf: 'flex-end' 
   },
+  
+  // 📎 Attachment Styles (Updated for inline images)
+  imageAttachmentContainer: {
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginBottom: 4,
+  },
+  inlineImage: {
+    width: 240,
+    height: 240,
+    borderRadius: 12,
+  },
+  
+  // Image-only message (no bubble)
+  imageOnlyContainer: {
+    maxWidth: '80%',
+  },
+  imageTimeMe: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: 11,
+    marginTop: 4,
+    alignSelf: 'flex-end',
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  imageTimeThem: {
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: 11,
+    marginTop: 4,
+    alignSelf: 'flex-start',
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  
+  // File attachments (documents)
+  fileAttachmentContainer: {
+    marginBottom: 8,
+  },
+  fileAttachment: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.1)',
+    padding: 12,
+    borderRadius: 12,
+    minWidth: 180,
+  },
+  fileIcon: {
+    fontSize: 32,
+    marginRight: 12,
+  },
+  fileInfo: {
+    flex: 1,
+  },
+  fileName: {
+    color: '#FFF',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  fileSize: {
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: 12,
+  },
+  
+  // Selected File Preview
+  selectedFileContainer: {
+    backgroundColor: '#2A2A2E',
+    borderTopWidth: 1,
+    borderTopColor: '#3A3A3E',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  selectedFileContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1F1F23',
+    padding: 10,
+    borderRadius: 12,
+  },
+  selectedFileIcon: {
+    fontSize: 28,
+    marginRight: 10,
+  },
+  selectedFileInfo: {
+    flex: 1,
+  },
+  selectedFileName: {
+    color: '#FFF',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  selectedFileSize: {
+    color: '#9aa4b2',
+    fontSize: 12,
+  },
+  removeFileBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FFC107',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 10,
+  },
+  removeFileText: {
+    color: '#19191D',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  
   inputBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -576,6 +1079,18 @@ const styles = StyleSheet.create({
     borderColor: "#2A2A2E",
     backgroundColor: "#19191D",
   },
+  attachBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#2A2A2E",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 10,
+  },
+  attachIcon: {
+    fontSize: 20,
+  },
   input: {
     flex: 1,
     backgroundColor: "#2A2A2E",
@@ -584,6 +1099,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontSize: 16,
     color: "#FFF",
+    maxHeight: 100,
   },
   sendBtn: {
     width: 44,
@@ -601,5 +1117,46 @@ const styles = StyleSheet.create({
     color: "#19191D",
     fontSize: 18,
     fontWeight: "700",
+  },
+
+  // 🖼️ Fullscreen Image Viewer Styles
+  imageViewerContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imageViewerOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
+  },
+  imageViewerScrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: Dimensions.get('window').width,
+    height: Dimensions.get('window').height,
+  },
+  fullscreenImage: {
+    width: Dimensions.get('window').width,
+    height: Dimensions.get('window').height,
+    zIndex: 1,
+  },
+  imageViewerCloseBtn: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    zIndex: 999,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imageViewerCloseText: {
+    color: '#FFF',
+    fontSize: 24,
+    fontWeight: '700',
   },
 });

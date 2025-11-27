@@ -17,8 +17,8 @@ import {
 import { useRouter } from "expo-router";
 import { useAuth } from "../../contexts/AuthContext";
 import browseStyles from "../../styles/browseStyles";
-import { getRequests } from "../../services/requestService";
-import { getOffers } from "../../services/offerService";
+import { getRequests, deleteRequest } from "../../services/requestService";
+import { getOffers, deleteOffer } from "../../services/offerService";
 import { createTransaction } from "../../services/transactionService";
 import { supabase } from "../../lib/supabase";
 import Messages from "../../components/messages.js";
@@ -44,6 +44,7 @@ const Browse = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   // Filter states
   const [tempSelectedCategories, setTempSelectedCategories] = useState([]);
@@ -97,6 +98,7 @@ const Browse = () => {
       if (requestsData.data) {
         const transformedRequests = requestsData.data.map((req) => ({
           id: req.id,
+          user_id: req.user_id, // Store user_id for ownership check
           title: req.title,
           name: req.profiles?.full_name || "Unknown User",
           description: req.description,
@@ -114,6 +116,7 @@ const Browse = () => {
       if (offersData.data) {
         const transformedOffers = offersData.data.map((offer) => ({
           id: offer.id,
+          user_id: offer.user_id, // Store user_id for ownership check
           title: offer.skill_title,
           name: offer.profiles?.full_name || "Unknown User",
           description: offer.description,
@@ -149,16 +152,24 @@ const Browse = () => {
 
   const allCategories = useMemo(() => {
     const categories = new Set();
-    requests.forEach((req) => categories.add(req.category));
-    offers.forEach((offer) => categories.add(offer.category));
+    requests.forEach((req) => {
+      if (req.category) categories.add(req.category);
+    });
+    offers.forEach((offer) => {
+      if (offer.category) categories.add(offer.category);
+    });
     return ["All", ...Array.from(categories)];
   }, [requests, offers]);
 
   const allProviders = useMemo(() => {
-    const p = new Set();
-    requests.forEach((r) => p.add(r.name));
-    offers.forEach((o) => p.add(o.name));
-    return Array.from(p);
+    const providers = new Set();
+    requests.forEach((req) => {
+      if (req.name) providers.add(req.name);
+    });
+    offers.forEach((offer) => {
+      if (offer.name) providers.add(offer.name);
+    });
+    return Array.from(providers);
   }, [requests, offers]);
 
   const filteredData = useMemo(() => {
@@ -186,6 +197,56 @@ const Browse = () => {
       return categoryMatch && ratingMatch && providerMatch && priceMatch;
     });
   }, [activeTab, appliedFilters, requests, offers]);
+
+  // Handle delete button press
+  const handleDelete = (item) => {
+    const postType = activeTab === "Requests" ? "request" : "offer";
+    
+    Alert.alert(
+      "Delete Post",
+      `Are you sure you want to delete this ${postType}?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              setDeletingId(item.id);
+
+              let result;
+              if (activeTab === "Requests") {
+                result = await deleteRequest(item.id, user.id);
+              } else {
+                result = await deleteOffer(item.id, user.id);
+              }
+
+              // Check if deletion was successful (either success: true OR error: null)
+              if (result.success || (!result.error && result.error === null)) {
+                Alert.alert(
+                  "Success",
+                  `${postType.charAt(0).toUpperCase() + postType.slice(1)} deleted successfully`
+                );
+                // Reload data
+                await loadData();
+              } else {
+                Alert.alert("Error", result.error || "Failed to delete");
+              }
+            } catch (error) {
+              console.error("Error deleting:", error);
+              Alert.alert("Error", "An error occurred while deleting");
+            } finally {
+              setDeletingId(null);
+            }
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
 
   // Handle message button press
   const handleMessagePress = async (item) => {
@@ -215,63 +276,84 @@ const Browse = () => {
     });
   };
 
-  const renderItemCard = ({ item }) => (
-    <TouchableOpacity
-      style={browseStyles.card}
-      onPress={() => handleCardPress(item)}
-    >
-      <View style={browseStyles.cardContent}>
-        <TouchableOpacity
-          onPress={(e) => {
-            e.stopPropagation(); // Prevent card press from firing
-            const userForOverlay = {
-              id: item.profileData?.id,
-              name: item.name,
-              // Pass all necessary data for the overlay
-              avatar: item.avatar,
-              rating: item.rating,
-              bio: item.profileData?.bio,
-              banner_url: item.profileData?.banner_url,
-            };
-            setSelectedUser(userForOverlay);
-            setProfileOverlayVisible(true);
-          }}
-        >
-          <Image
-            source={{ uri: item.avatar }}
-            style={browseStyles.profileImage}
-          />
-        </TouchableOpacity>
-        <View style={browseStyles.cardInfo}>
-          <View style={browseStyles.cardHeader}>
-            <View style={browseStyles.titleContainer}>
-              <Text style={browseStyles.cardTitle}>{item.title}</Text>
-              <Text style={browseStyles.cardName}>{item.name}</Text>
+  const renderItemCard = ({ item }) => {
+    const isOwner = user && item.user_id === user.id;
+    const isDeleting = deletingId === item.id;
+
+    return (
+      <TouchableOpacity
+        style={browseStyles.card}
+        onPress={() => handleCardPress(item)}
+        disabled={isDeleting}
+      >
+        <View style={browseStyles.cardContent}>
+          <TouchableOpacity
+            onPress={(e) => {
+              e.stopPropagation();
+              const userForOverlay = {
+                id: item.profileData?.id,
+                name: item.name,
+                avatar: item.avatar,
+                rating: item.rating,
+                bio: item.profileData?.bio,
+                banner_url: item.profileData?.banner_url,
+              };
+              setSelectedUser(userForOverlay);
+              setProfileOverlayVisible(true);
+            }}
+          >
+            <Image
+              source={{ uri: item.avatar }}
+              style={browseStyles.profileImage}
+            />
+          </TouchableOpacity>
+          <View style={browseStyles.cardInfo}>
+            <View style={browseStyles.cardHeader}>
+              <View style={browseStyles.titleContainer}>
+                <Text style={browseStyles.cardTitle}>{item.title}</Text>
+                <Text style={browseStyles.cardName}>{item.name}</Text>
+              </View>
+              <View style={browseStyles.categoryBadge}>
+                <Text style={browseStyles.categoryText}>{item.category}</Text>
+              </View>
             </View>
-            <View style={browseStyles.categoryBadge}>
-              <Text style={browseStyles.categoryText}>{item.category}</Text>
-            </View>
-          </View>
-          <Text style={browseStyles.cardDescription} numberOfLines={2}>
-            {item.description}
-          </Text>
-          <View style={browseStyles.cardFooter}>
-            <View style={browseStyles.ratingContainer}>
-              <Text style={browseStyles.ratingStar}>★</Text>
-              <Text style={browseStyles.ratingText}>
-                {item.rating ? item.rating.toFixed(1) : "0.0"}
-              </Text>
-            </View>
-            <View style={browseStyles.creditsBadge}>
-              <Text style={browseStyles.creditsText}>
-                {item.credits} U-Points
-              </Text>
+            <Text style={browseStyles.cardDescription} numberOfLines={2}>
+              {item.description}
+            </Text>
+            <View style={browseStyles.cardFooter}>
+              <View style={browseStyles.ratingContainer}>
+                <Text style={browseStyles.ratingStar}>★</Text>
+                <Text style={browseStyles.ratingText}>
+                  {item.rating ? item.rating.toFixed(1) : "0.0"}
+                </Text>
+              </View>
+              <View style={browseStyles.creditsBadge}>
+                <Text style={browseStyles.creditsText}>
+                  {item.credits} U-Points
+                </Text>
+              </View>
+              {isOwner && (
+                <TouchableOpacity
+                  style={browseStyles.deleteButton}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    handleDelete(item);
+                  }}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? (
+                    <ActivityIndicator size="small" color="#ef4444" />
+                  ) : (
+                    <Text style={browseStyles.deleteButtonText}>🗑️</Text>
+                  )}
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   const handleSearch = () => {
     if (searchQuery.trim()) {
@@ -376,7 +458,6 @@ const Browse = () => {
                 source={require("../../assets/mainIcons/filterIcon.png")}
                 style={browseStyles.filterIcon}
               />
-              {/* <Text style={browseStyles.filterIcon}>⚙</Text> */}
             </TouchableOpacity>
           </View>
 
@@ -599,7 +680,7 @@ const Browse = () => {
         </Modal>
       </ScrollView>
 
-      {/* Messages Modal - Moved outside ScrollView */}
+      {/* Messages Modal */}
       {messageTarget && (
         <Messages
           visible={showMessages}
@@ -611,7 +692,7 @@ const Browse = () => {
         />
       )}
 
-      {/* User Profile Overlay - Moved outside ScrollView */}
+      {/* User Profile Overlay */}
       <UserProfileOverlay
         visible={profileOverlayVisible}
         onClose={() => setProfileOverlayVisible(false)}

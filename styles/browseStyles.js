@@ -248,6 +248,22 @@ const browseStyles = StyleSheet.create({
     fontWeight: "700",
     color: "#19191D",
   },
+  // Delete button styles
+  deleteButton: {
+    marginLeft: "auto",
+    backgroundColor: "rgba(239, 68, 68, 0.15)",
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#ef4444",
+    minWidth: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteButtonText: {
+    fontSize: 16,
+  },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
