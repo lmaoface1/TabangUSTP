@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Linking,
   Alert,
+  Image,
 } from "react-native";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -126,11 +127,16 @@ export default function HelpSupport() {
   const [expandedId, setExpandedId] = useState(null);
 
   const handleContactSupport = () => {
-    Linking.openURL("mailto:support@tabangustp.com?subject=App Support Request");
+    Linking.openURL(
+      "mailto:support@tabangustp.com?subject=App Support Request"
+    );
   };
 
   const comingSoon = () => {
-    Alert.alert("Coming Soon", "This feature will be available in a future update.");
+    Alert.alert(
+      "Coming Soon",
+      "This feature will be available in a future update."
+    );
   };
 
   return (
@@ -141,7 +147,10 @@ export default function HelpSupport() {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <Text style={styles.backIcon}>←</Text>
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Help & Support</Text>
           <View style={{ width: 40 }} />
@@ -195,22 +204,71 @@ export default function HelpSupport() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#19191D" },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingVertical: 16 },
-  backButton: { width: 40, height: 40, justifyContent: "center", alignItems: "center" },
-  backIcon: { fontSize: 24, color: "#FFC107" },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  backIcon: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
+    tintColor: "#FFC107",
+  },
   headerTitle: { fontSize: 18, fontWeight: "700", color: "#ffffff" },
   section: { marginTop: 24, paddingHorizontal: 20 },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#A9A9A9", marginBottom: 12, textTransform: "uppercase" },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#A9A9A9",
+    marginBottom: 12,
+    textTransform: "uppercase",
+  },
   categoryContainer: { marginBottom: 24 },
-  categoryTitle: { fontSize: 18, fontWeight: "600", color: "#FFC107", marginBottom: 12 },
-  optionsContainer: { backgroundColor: "#2C2C2E", borderRadius: 12, borderWidth: 1, borderColor: "#3a3a3a" },
+  categoryTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#FFC107",
+    marginBottom: 12,
+  },
+  optionsContainer: {
+    backgroundColor: "#2C2C2E",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#3a3a3a",
+  },
   faqItemContainer: { borderBottomWidth: 1, borderBottomColor: "#3a3a3a" },
-  questionContainer: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16 },
-  questionText: { flex: 1, fontSize: 16, color: "#ffffff", fontWeight: "500", marginRight: 10 },
+  questionContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 16,
+  },
+  questionText: {
+    flex: 1,
+    fontSize: 16,
+    color: "#ffffff",
+    fontWeight: "500",
+    marginRight: 10,
+  },
   answerContainer: { paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
   answerText: { fontSize: 14, color: "#A9A9A9", lineHeight: 22 },
   chevron: { fontSize: 20, color: "#FFC107", fontWeight: "700" },
-  optionItem: { flexDirection: "row", alignItems: "center", paddingVertical: 16, paddingHorizontal: 16, borderBottomColor: "#3a3a3a" },
+  optionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderBottomColor: "#3a3a3a",
+  },
   optionIcon: { fontSize: 20, marginRight: 16 },
   optionLabel: { flex: 1, fontSize: 16, color: "#ffffff", fontWeight: "500" },
 });

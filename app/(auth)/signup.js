@@ -113,7 +113,10 @@ export default function SignUp() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={authStyles.logoArea}>
-            <View style={authStyles.logoCircle} />
+            <Image
+              source={require("../../assets/logo.png")}
+              style={authStyles.logoCircle}
+            />
             <Text style={authStyles.appName}>Tabang USTP</Text>
             <Text style={authStyles.tagline}>Where Time is Currency</Text>
           </View>

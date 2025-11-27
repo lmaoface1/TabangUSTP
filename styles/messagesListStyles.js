@@ -10,7 +10,7 @@ const messagesListStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  
+
   // Header
   header: {
     flexDirection: "row",
@@ -28,12 +28,12 @@ const messagesListStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 12,
-    backgroundColor: "#2A2A2E",
   },
   backButtonText: {
-    color: "#FFC107",
-    fontSize: 24,
-    fontWeight: "700",
+    width: 25,
+    height: 20,
+    marginRight: 10,
+    tintColor: "#FFC107",
   },
   headerTitle: {
     color: "#FFFFFF",
@@ -135,7 +135,7 @@ const messagesListStyles = StyleSheet.create({
     fontWeight: "500",
     marginLeft: 8,
   },
-  
+
   messageRow: {
     flexDirection: "row",
     alignItems: "center",

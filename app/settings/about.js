@@ -30,7 +30,10 @@ export default function About() {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <Text style={styles.backIcon}>←</Text>
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>About</Text>
           <View style={{ width: 40 }} />
@@ -38,7 +41,7 @@ export default function About() {
 
         <View style={styles.content}>
           <Image
-            source={require("../../assets/icon.png")}
+            source={require("../../assets/logo.png")}
             style={styles.logo}
           />
           <Text style={styles.appName}>Tabang USTP</Text>
@@ -121,8 +124,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   backIcon: {
-    fontSize: 24,
-    color: "#FFC107",
+    width: 20,
+    height: 20,
+    marginRight: 15,
+    tintColor: "#FFC107",
   },
   headerTitle: {
     fontSize: 18,

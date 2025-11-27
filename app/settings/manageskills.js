@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
   StyleSheet,
+  Image,
 } from "react-native";
 import { useRouter } from "expo-router";
 import {
@@ -25,7 +26,7 @@ const ManageSkills = () => {
   const [userSkills, setUserSkills] = useState([]);
   const [allSkills, setAllSkills] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  
+
   useEffect(() => {
     loadSkills();
   }, []);
@@ -40,13 +41,13 @@ const ManageSkills = () => {
     setLoading(false);
   };
 
-  const userSkillIds = userSkills.map(us => us.skill_id);
+  const userSkillIds = userSkills.map((us) => us.skill_id);
 
   const handleToggleSkill = async (skill) => {
     const hasSkill = userSkillIds.includes(skill.id);
-    
+
     if (hasSkill) {
-      const userSkill = userSkills.find(us => us.skill_id === skill.id);
+      const userSkill = userSkills.find((us) => us.skill_id === skill.id);
       const { error } = await removeUserSkill(userSkill.id);
       if (error) {
         Alert.alert("Error", "Failed to remove skill");
@@ -66,15 +67,21 @@ const ManageSkills = () => {
   const handleSuggestSkill = () => {
     const email = "suggestions@tabangustp.com";
     const subject = "New Skill Suggestion";
-    const body = "I would like to suggest the following skill be added to the app: \n\n[Your Skill Suggestion Here]";
-    const url = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const body =
+      "I would like to suggest the following skill be added to the app: \n\n[Your Skill Suggestion Here]";
+    const url = `mailto:${email}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
 
     Linking.openURL(url).catch(() => {
-      Alert.alert("Error", "Could not open email client. Please send your suggestion to suggestions@tabangustp.com");
+      Alert.alert(
+        "Error",
+        "Could not open email client. Please send your suggestion to suggestions@tabangustp.com"
+      );
     });
   };
 
-  const filteredSkills = allSkills.filter(skill =>
+  const filteredSkills = allSkills.filter((skill) =>
     skill.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -102,8 +109,14 @@ const ManageSkills = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Text style={styles.backIcon}>←</Text>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Manage Skills</Text>
           <View style={{ width: 40 }} />
@@ -111,7 +124,9 @@ const ManageSkills = () => {
 
         {/* Your Skills */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Your Skills ({userSkills.length})</Text>
+          <Text style={styles.sectionTitle}>
+            Your Skills ({userSkills.length})
+          </Text>
           <View style={styles.skillsContainer}>
             {userSkills.length > 0 ? (
               userSkills.map((us) => (
@@ -125,7 +140,9 @@ const ManageSkills = () => {
                 </TouchableOpacity>
               ))
             ) : (
-              <Text style={styles.emptyText}>No skills added yet. Add some below!</Text>
+              <Text style={styles.emptyText}>
+                No skills added yet. Add some below!
+              </Text>
             )}
           </View>
         </View>
@@ -145,34 +162,46 @@ const ManageSkills = () => {
           </View>
         </View>
 
-        {Object.keys(groupedSkills).sort().map(category => (
-          <View key={category} style={styles.section}>
-            <Text style={styles.categoryTitle}>{category}</Text>
-            <View style={styles.skillsGrid}>
-              {groupedSkills[category].map((skill) => {
-                const hasSkill = userSkillIds.includes(skill.id);
-                return (
-                  <TouchableOpacity
-                    key={skill.id}
-                    style={[styles.skillItem, hasSkill && styles.skillItemActive]}
-                    onPress={() => handleToggleSkill(skill)}
-                  >
-                    <Text style={[styles.skillItemText, hasSkill && styles.skillItemTextActive]}>
-                      {skill.name}
-                    </Text>
-                    {hasSkill && <Text style={styles.checkIcon}>✓</Text>}
-                  </TouchableOpacity>
-                );
-              })}
+        {Object.keys(groupedSkills)
+          .sort()
+          .map((category) => (
+            <View key={category} style={styles.section}>
+              <Text style={styles.categoryTitle}>{category}</Text>
+              <View style={styles.skillsGrid}>
+                {groupedSkills[category].map((skill) => {
+                  const hasSkill = userSkillIds.includes(skill.id);
+                  return (
+                    <TouchableOpacity
+                      key={skill.id}
+                      style={[
+                        styles.skillItem,
+                        hasSkill && styles.skillItemActive,
+                      ]}
+                      onPress={() => handleToggleSkill(skill)}
+                    >
+                      <Text
+                        style={[
+                          styles.skillItemText,
+                          hasSkill && styles.skillItemTextActive,
+                        ]}
+                      >
+                        {skill.name}
+                      </Text>
+                      {hasSkill && <Text style={styles.checkIcon}>✓</Text>}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
-          </View>
-        ))}
+          ))}
 
         <TouchableOpacity
           style={styles.suggestButton}
           onPress={handleSuggestSkill}
         >
-          <Text style={styles.suggestButtonText}>Can't find a skill? Suggest one!</Text>
+          <Text style={styles.suggestButtonText}>
+            Can't find a skill? Suggest one!
+          </Text>
         </TouchableOpacity>
 
         <View style={{ height: 40 }} />
@@ -205,8 +234,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   backIcon: {
-    fontSize: 24,
-    color: "#FFC107",
+    width: 20,
+    height: 20,
+    marginRight: 15,
+    tintColor: "#FFC107",
   },
   headerTitle: {
     fontSize: 18,
@@ -216,7 +247,7 @@ const styles = StyleSheet.create({
   section: {
     paddingHorizontal: 20,
     marginBottom: 24,
-  },  
+  },
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",

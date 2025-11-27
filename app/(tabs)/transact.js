@@ -91,11 +91,11 @@ export default function Transact() {
       .channel(`profile-changes-${user?.id}`)
       .on(
         "postgres_changes",
-        { 
-          event: "UPDATE", 
-          schema: "public", 
-          table: "profiles", 
-          filter: `id=eq.${user?.id}` 
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${user?.id}`,
         },
         (payload) => {
           console.log("💰 Profile updated, refreshing credits...", payload);
@@ -211,15 +211,15 @@ export default function Transact() {
   const getStatusIcon = (status) => {
     switch (status) {
       case "pending":
-        return "🕐";
+        return require("../../assets/mainIcons/pending.png");
       case "in_progress":
-        return "⚙️";
+        return require("../../assets/mainIcons/progress.png");
       case "completed":
-        return "✅";
+        return require("../../assets/mainIcons/complete.png");
       case "cancelled":
-        return "❌";
+        return require("../../assets/mainIcons/decline.png");
       default:
-        return "📋";
+        return require("../../assets/tabBarIcons/transaction.png");
     }
   };
 
@@ -349,13 +349,13 @@ export default function Transact() {
               Alert.alert("Error", "Failed to complete transaction");
             } else {
               console.log(`✅ Transaction completed successfully!`);
-              
+
               // ✅ Force immediate credit refresh
               console.log("🔄 Force refreshing credits...");
               await loadUserCredits();
-              
+
               Alert.alert(
-                "Success", 
+                "Success",
                 "Transaction completed! Credits have been transferred.",
                 [
                   {
@@ -363,8 +363,8 @@ export default function Transact() {
                     onPress: () => {
                       loadTransactions();
                       setActiveTab("completed");
-                    }
-                  }
+                    },
+                  },
                 ]
               );
             }
@@ -477,7 +477,7 @@ export default function Transact() {
 
         <View style={styles.cardHeader}>
           <View style={styles.titleSection}>
-            <Text style={styles.icon}>{transaction.icon}</Text>
+            <Image source={transaction.icon} style={styles.icon2} />
             <View style={{ flex: 1 }}>
               <Text style={styles.cardTitle}>{transaction.title}</Text>
               <Text style={styles.provider}>

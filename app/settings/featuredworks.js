@@ -43,7 +43,7 @@ const FeaturedWorks = () => {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
+      mediaTypes: ["images"],
       allowsEditing: true,
       quality: 0.8,
       aspect: [1, 1],
@@ -52,18 +52,18 @@ const FeaturedWorks = () => {
     if (!result.canceled) {
       setUploading(true);
       const uri = result.assets[0].uri;
-      
-      console.log('📤 Starting upload...');
-      
+
+      console.log("📤 Starting upload...");
+
       const { data, error } = await addFeaturedWork(uri);
-      
+
       setUploading(false);
 
       if (error) {
-        console.error('Upload error:', error);
+        console.error("Upload error:", error);
         Alert.alert("Error", "Failed to add featured work. Please try again.");
       } else {
-        console.log('✅ Upload complete!');
+        console.log("✅ Upload complete!");
         Alert.alert("Success", "Featured work added successfully!");
         loadWorks();
       }
@@ -108,11 +108,17 @@ const FeaturedWorks = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Text style={styles.backIcon}>←</Text>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Featured Works</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={handleAddWork}
             disabled={uploading}
             style={{ opacity: uploading ? 0.5 : 1 }}
@@ -127,7 +133,8 @@ const FeaturedWorks = () => {
         <View style={styles.infoCard}>
           <Text style={styles.infoIcon}>💡</Text>
           <Text style={styles.infoText}>
-            Showcase your best work to potential clients. Tap on any image to delete it.
+            Showcase your best work to potential clients. Tap on any image to
+            delete it.
           </Text>
         </View>
 
@@ -148,8 +155,8 @@ const FeaturedWorks = () => {
               onPress={() => handleDeleteWork(work)}
               activeOpacity={0.8}
             >
-              <Image 
-                source={{ uri: work.image_url }} 
+              <Image
+                source={{ uri: work.image_url }}
                 style={styles.workImage}
                 resizeMode="cover"
               />
@@ -208,8 +215,10 @@ const styles = {
     alignItems: "center",
   },
   backIcon: {
-    fontSize: 24,
-    color: "#FFC107",
+    width: 20,
+    height: 20,
+    marginRight: 15,
+    tintColor: "#FFC107",
   },
   headerTitle: {
     fontSize: 18,

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { 
-  View, 
-  Text, 
-  FlatList, 
-  TouchableOpacity, 
-  Image, 
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  Image,
   StyleSheet,
   ActivityIndicator,
   Alert,
@@ -38,15 +38,18 @@ const SearchResultsScreen = () => {
     loadData();
 
     const channel = supabase
-      .channel('public:requests_and_offers:search')
-      .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'requests' }, 
+      .channel("public:requests_and_offers:search")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "requests" },
         () => loadData()
       )
-      .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'offers' }, 
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "offers" },
         () => loadData()
-      ).subscribe();
+      )
+      .subscribe();
 
     return () => supabase.removeChannel(channel);
   }, []);
@@ -55,17 +58,17 @@ const SearchResultsScreen = () => {
     try {
       const [requestsData, offersData] = await Promise.all([
         getRequests(),
-        getOffers()
+        getOffers(),
       ]);
 
       if (requestsData.data) {
-        const transformed = requestsData.data.map(req => ({
+        const transformed = requestsData.data.map((req) => ({
           id: req.id,
           title: req.title,
-          name: req.profiles?.full_name || 'Unknown User',
+          name: req.profiles?.full_name || "Unknown User",
           description: req.description,
           credits: req.credits,
-          avatar: req.profiles?.avatar_url || 'https://i.pravatar.cc/200',
+          avatar: req.profiles?.avatar_url || "https://i.pravatar.cc/200",
           rating: req.profiles?.rating || 0,
           category: req.category,
           profileData: req.profiles,
@@ -74,13 +77,13 @@ const SearchResultsScreen = () => {
       }
 
       if (offersData.data) {
-        const transformed = offersData.data.map(offer => ({
+        const transformed = offersData.data.map((offer) => ({
           id: offer.id,
           title: offer.skill_title,
-          name: offer.profiles?.full_name || 'Unknown User',
+          name: offer.profiles?.full_name || "Unknown User",
           description: offer.description,
           credits: offer.credits,
-          avatar: offer.profiles?.avatar_url || 'https://i.pravatar.cc/200',
+          avatar: offer.profiles?.avatar_url || "https://i.pravatar.cc/200",
           rating: offer.profiles?.rating || 0,
           category: offer.category,
           profileData: offer.profiles,
@@ -88,7 +91,7 @@ const SearchResultsScreen = () => {
         setOffers(transformed);
       }
     } catch (error) {
-      console.error('Error loading data:', error);
+      console.error("Error loading data:", error);
     } finally {
       setLoading(false);
     }
@@ -104,16 +107,17 @@ const SearchResultsScreen = () => {
     if (!searchQuery) {
       return dataToFilter;
     }
-    return dataToFilter.filter(item =>
-      item.title.toLowerCase().includes(searchQuery) ||
-      item.description.toLowerCase().includes(searchQuery) ||
-      item.name.toLowerCase().includes(searchQuery)
+    return dataToFilter.filter(
+      (item) =>
+        item.title.toLowerCase().includes(searchQuery) ||
+        item.description.toLowerCase().includes(searchQuery) ||
+        item.name.toLowerCase().includes(searchQuery)
     );
   }, [searchQuery, activeTab, requests, offers]);
 
   const handleMessagePress = async (item) => {
     if (item.profileData?.id === user?.id) {
-      Alert.alert('Oops!', 'You cannot message yourself.');
+      Alert.alert("Oops!", "You cannot message yourself.");
       return;
     }
 
@@ -142,7 +146,10 @@ const SearchResultsScreen = () => {
             setProfileOverlayVisible(true);
           }}
         >
-          <Image source={{ uri: item.avatar }} style={browseStyles.profileImage} />
+          <Image
+            source={{ uri: item.avatar }}
+            style={browseStyles.profileImage}
+          />
         </TouchableOpacity>
         <View style={browseStyles.cardInfo}>
           <View style={browseStyles.cardHeader}>
@@ -161,13 +168,15 @@ const SearchResultsScreen = () => {
             <View style={browseStyles.ratingContainer}>
               <Text style={browseStyles.ratingStar}>★</Text>
               <Text style={browseStyles.ratingText}>
-                {item.rating ? item.rating.toFixed(1) : '0.0'}
+                {item.rating ? item.rating.toFixed(1) : "0.0"}
               </Text>
             </View>
             <View style={browseStyles.creditsBadge}>
-              <Text style={browseStyles.creditsText}>{item.credits} U-Points</Text>
+              <Text style={browseStyles.creditsText}>
+                {item.credits} U-Points
+              </Text>
             </View>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={browseStyles.messageButton}
               onPress={() => handleMessagePress(item)}
             >
@@ -182,11 +191,13 @@ const SearchResultsScreen = () => {
   if (loading) {
     return (
       <SafeAreaView style={browseStyles.container}>
-        <Stack.Screen options={{
-          headerTitle: `Searching...`,
-          headerTintColor: "#FFFFFF",
-          headerStyle: { backgroundColor: "#19191D" },
-        }} />
+        <Stack.Screen
+          options={{
+            headerTitle: `Searching...`,
+            headerTintColor: "#FFFFFF",
+            headerStyle: { backgroundColor: "#19191D" },
+          }}
+        />
         <View style={browseStyles.loadingContainer}>
           <ActivityIndicator size="large" color="#FFC107" />
         </View>
@@ -196,12 +207,18 @@ const SearchResultsScreen = () => {
 
   return (
     <SafeAreaView style={browseStyles.container}>
-      <Stack.Screen options={{
-        headerTitle: `Results for "${query}"`,
-        headerTintColor: "#FFFFFF",
-        headerStyle: { backgroundColor: "#19191D" },
-        headerTitleStyle: { color: "#FFFFFF", fontSize: 18, fontWeight: "600" },
-      }} />
+      <Stack.Screen
+        options={{
+          headerTitle: `Results for "${query}"`,
+          headerTintColor: "#FFFFFF",
+          headerStyle: { backgroundColor: "#19191D" },
+          headerTitleStyle: {
+            color: "#FFFFFF",
+            fontSize: 18,
+            fontWeight: "600",
+          },
+        }}
+      />
       <View style={browseStyles.cardsWrapper}>
         {filteredResults.length > 0 ? (
           <FlatList

@@ -135,7 +135,10 @@ const EditProfile = () => {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <Text style={styles.backIcon}>←</Text>
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Edit Profile</Text>
           <TouchableOpacity onPress={handleSave} disabled={saving}>
@@ -275,8 +278,10 @@ const styles = {
     alignItems: "center",
   },
   backIcon: {
-    fontSize: 24,
-    color: "#FFC107",
+    height: 20,
+    width: 20,
+    marginRight: 15,
+    tintColor: "#FFC107",
   },
   headerTitle: {
     fontSize: 18,

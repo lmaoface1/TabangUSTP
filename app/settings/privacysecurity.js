@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Switch,
   Alert,
+  Image,
 } from "react-native";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,7 +17,10 @@ export default function PrivacySecurity() {
   const [isPrivate, setIsPrivate] = useState(false);
 
   const comingSoon = () => {
-    Alert.alert("Coming Soon", "This feature will be available in a future update.");
+    Alert.alert(
+      "Coming Soon",
+      "This feature will be available in a future update."
+    );
   };
 
   const handleDeleteAccount = () => {
@@ -42,7 +46,10 @@ export default function PrivacySecurity() {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <Text style={styles.backIcon}>←</Text>
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Privacy & Security</Text>
           <View style={{ width: 40 }} />
@@ -96,10 +103,7 @@ export default function PrivacySecurity() {
               <Text style={styles.optionLabel}>Blocked Accounts</Text>
               <Text style={styles.chevron}>›</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.optionItem}
-              onPress={comingSoon}
-            >
+            <TouchableOpacity style={styles.optionItem} onPress={comingSoon}>
               <Text style={styles.optionLabel}>Privacy Policy</Text>
               <Text style={styles.chevron}>›</Text>
             </TouchableOpacity>
@@ -152,8 +156,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   backIcon: {
-    fontSize: 24,
-    color: "#FFC107",
+    width: 20,
+    height: 20,
+    marginRight: 15,
+    tintColor: "#FFC107",
   },
   headerTitle: {
     fontSize: 18,
@@ -182,7 +188,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: 16,
-    paddingHorizontal: 16, 
+    paddingHorizontal: 16,
     borderBottomColor: "#3a3a3a",
   },
   optionLabel: {

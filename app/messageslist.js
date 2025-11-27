@@ -41,7 +41,7 @@ export default function MessagesListScreen() {
     if (user) {
       // Set current user as online
       setUserOnline();
-      
+
       // Load conversations
       loadConversations();
 
@@ -86,18 +86,18 @@ export default function MessagesListScreen() {
   const loadUserPresence = async (userId) => {
     try {
       const { data, error } = await getUserPresence(userId);
-      
+
       if (!error && data) {
-        setPresenceData(prev => ({
+        setPresenceData((prev) => ({
           ...prev,
-          [userId]: data
+          [userId]: data,
         }));
 
         // Subscribe to this user's presence changes
         const presenceSub = subscribeToPresence(userId, (newPresence) => {
-          setPresenceData(prev => ({
+          setPresenceData((prev) => ({
             ...prev,
-            [userId]: newPresence
+            [userId]: newPresence,
           }));
         });
 
@@ -125,7 +125,7 @@ export default function MessagesListScreen() {
 
   const formatTimeAgo = (date) => {
     if (!date) return "";
-    
+
     const now = new Date();
     const messageDate = new Date(date);
     const diffMs = now - messageDate;
@@ -133,22 +133,27 @@ export default function MessagesListScreen() {
 
     if (diffMins < 1) return "Just now";
     if (diffMins < 60) return `${diffMins}m`;
-    
+
     const diffHours = Math.floor(diffMins / 60);
     if (diffHours < 24) return `${diffHours}h`;
-    
+
     const diffDays = Math.floor(diffHours / 24);
     if (diffDays === 1) return "Yesterday";
     if (diffDays < 7) return `${diffDays}d`;
-    
+
     // Format as date for older messages
-    return messageDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return messageDate.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
   };
 
   const renderItem = ({ item }) => {
     const presence = presenceData[item.otherUser?.id];
     const isOnline = presence?.is_online || false;
-    const lastSeenText = presence ? formatLastSeen(presence.last_seen) : 'Offline';
+    const lastSeenText = presence
+      ? formatLastSeen(presence.last_seen)
+      : "Offline";
 
     return (
       <TouchableOpacity
@@ -170,12 +175,14 @@ export default function MessagesListScreen() {
               </Text>
             </View>
           )}
-          
+
           {/* Online Status Indicator */}
           <View
             style={[
               messagesListStyles.onlineIndicator,
-              isOnline ? messagesListStyles.onlineIndicatorActive : messagesListStyles.onlineIndicatorInactive
+              isOnline
+                ? messagesListStyles.onlineIndicatorActive
+                : messagesListStyles.onlineIndicatorInactive,
             ]}
           />
         </View>
@@ -187,21 +194,23 @@ export default function MessagesListScreen() {
               {item.otherUser?.full_name || "Unknown User"}
             </Text>
             <Text style={messagesListStyles.timestamp}>
-              {formatTimeAgo(item.lastMessage?.created_at || item.last_message_at)}
+              {formatTimeAgo(
+                item.lastMessage?.created_at || item.last_message_at
+              )}
             </Text>
           </View>
 
           <View style={messagesListStyles.messageRow}>
-            <Text 
+            <Text
               style={[
                 messagesListStyles.lastMessage,
-                item.unreadCount > 0 && messagesListStyles.lastMessageUnread
-              ]} 
+                item.unreadCount > 0 && messagesListStyles.lastMessageUnread,
+              ]}
               numberOfLines={1}
             >
               {item.lastMessage?.content || "Start a conversation..."}
             </Text>
-            
+
             {/* Unread Badge */}
             {item.unreadCount > 0 && (
               <View style={messagesListStyles.unreadBadge}>
@@ -236,14 +245,17 @@ export default function MessagesListScreen() {
   return (
     <SafeAreaView style={messagesListStyles.container}>
       <Stack.Screen options={{ headerShown: false }} />
-      
+
       {/* Header */}
       <View style={messagesListStyles.header}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={messagesListStyles.backButton}
         >
-          <Text style={messagesListStyles.backButtonText}>←</Text>
+          <Image
+            source={require("../assets/left-arrow.png")}
+            style={messagesListStyles.backButtonText}
+          />
         </TouchableOpacity>
         <Text style={messagesListStyles.headerTitle}>Messages</Text>
         <View style={messagesListStyles.headerRight} />

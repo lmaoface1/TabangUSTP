@@ -53,7 +53,10 @@ export default function AccountSettings() {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <Text style={styles.backIcon}>←</Text>
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={styles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Account Settings</Text>
           <View style={{ width: 40 }} />
@@ -72,10 +75,7 @@ export default function AccountSettings() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Security</Text>
           <View style={styles.optionsContainer}>
-            <TouchableOpacity
-              style={styles.optionItem}
-              onPress={comingSoon}
-            >
+            <TouchableOpacity style={styles.optionItem} onPress={comingSoon}>
               <Text style={styles.optionLabel}>Change Password</Text>
               <Text style={styles.chevron}>›</Text>
             </TouchableOpacity>
@@ -125,8 +125,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   backIcon: {
-    fontSize: 24,
-    color: "#FFC107",
+    width: 20,
+    height: 20,
+    marginRight: 15,
+    tintColor: "#FFC107",
   },
   headerTitle: {
     fontSize: 18,

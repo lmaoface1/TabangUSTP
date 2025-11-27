@@ -13,7 +13,17 @@ export default function SettingsLayout() {
       <Stack.Screen name="manageskills" />
       <Stack.Screen name="featuredworks" />
       <Stack.Screen name="accountsettings" />
-      <Stack.Screen name="notifs" />
+      <Stack.Screen
+        name="notifs"
+        options={{
+          headerShown: true,
+          headerTitle: "Notifications",
+          headerTransparent: false,
+          headerStyle: { backgroundColor: "#19191D" },
+          headerTintColor: "#FFF",
+          headerShadowVisible: false,
+        }}
+      />
       <Stack.Screen name="privacysecurity" />
       <Stack.Screen name="helpsupport" />
       <Stack.Screen name="about" />

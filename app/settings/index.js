@@ -71,13 +71,6 @@ export default function SettingsScreen() {
       action: () => router.push("/settings/accountsettings"),
     },
     {
-      id: "notifs",
-      icon: require("../../assets/settingIcons/editprofile.png"),
-      label: "Notifications",
-      subtitle: "Manage notification preferences",
-      action: () => router.push("/settings/notifs"),
-    },
-    {
       id: "privacy",
       icon: require("../../assets/settingIcons/security.png"),
       label: "Privacy & Security",
@@ -109,7 +102,10 @@ export default function SettingsScreen() {
             onPress={() => router.back()}
             style={settingStyles.backButton}
           >
-            <Text style={settingStyles.backIcon}>←</Text>
+            <Image
+              source={require("../../assets/left-arrow.png")}
+              style={settingStyles.backIcon}
+            />
           </TouchableOpacity>
           <Text style={settingStyles.headerTitle}>Settings</Text>
           <View style={{ width: 40 }} />

@@ -265,8 +265,6 @@ const styles = StyleSheet.create({
   },
   declineIcon: {
     tintColor: "#ffffffff",
-    height: 40,
-    width: 40,
   },
   activityIconText: {
     height: 30,
@@ -311,6 +309,11 @@ const styles = StyleSheet.create({
     width: 65,
     borderRadius: 40,
     backgroundColor: "#FFC107",
+    shadowColor: "#FFC107",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 7,
+    elevation: 3,
     marginBottom: 40,
     alignItems: "center",
     justifyContent: "center",

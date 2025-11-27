@@ -156,6 +156,11 @@ export function createTransactStyles(colors) {
       gap: 10,
     },
     icon: { fontSize: 24, color: colors.headerText },
+    icon2: {
+      height: 20,
+      width: 20,
+      tintColor: "#FFC107",
+    },
     cardTitle: { fontSize: 16, fontWeight: "700", color: colors.headerText },
     provider: { fontSize: 13, color: colors.muted, marginTop: 2 },
     statusBadge: {

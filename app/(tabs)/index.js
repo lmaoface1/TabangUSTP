@@ -164,7 +164,7 @@ const Home = () => {
           default:
             activity.title = tx.title;
             activity.description = `with ${otherUserName}`;
-            activity.icon = require("../../assets/mainIcons/home/decline.png");
+            activity.icon = require("../../assets/mainIcons/home/exclamation2.png");
             activity.iconType = "decline";
         }
 

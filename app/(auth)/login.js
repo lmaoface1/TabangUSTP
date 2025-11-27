@@ -35,7 +35,7 @@ export default function Login() {
     const email = `${schoolId}@ustp.edu.ph`;
 
     setLoading(true);
-    
+
     try {
       const { error } = await signIn(email, password);
 
@@ -46,16 +46,18 @@ export default function Login() {
       }
 
       // ✅ Check if user is banned
-      const { data: { user } } = await supabase.auth.getUser();
-      
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
       if (user) {
         const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
           .single();
 
-        if (profile?.role === 'banned') {
+        if (profile?.role === "banned") {
           // User is banned - sign them out
           await supabase.auth.signOut();
           setLoading(false);
@@ -70,7 +72,6 @@ export default function Login() {
       // Navigate to tabs after successful login
       setLoading(false);
       router.replace("/(tabs)");
-      
     } catch (error) {
       console.error("Login error:", error);
       setLoading(false);
@@ -102,7 +103,10 @@ export default function Login() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={authStyles.logoArea}>
-            <View style={authStyles.logoCircle} />
+            <Image
+              source={require("../../assets/logo.png")}
+              style={authStyles.logoCircle}
+            />
             <Text style={authStyles.appName}>Tabang USTP</Text>
             <Text style={authStyles.tagline}>Where Time is Currency</Text>
           </View>
