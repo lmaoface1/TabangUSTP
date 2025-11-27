@@ -246,20 +246,31 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginRight: 14,
+    backgroundColor: "#FFC107",
+    borderWidth: 0,
+    borderColor: "#ffc1078a",
   },
   successIcon: {
-    backgroundColor: "#FFC107",
+    tintColor: "#ffffffff",
+    height: 28,
+    width: 28,
   },
   newIcon: {
-    backgroundColor: "rgba(255, 193, 7, 0.8)",
+    tintColor: "#ffffffff",
+    height: 45,
+    width: 45,
   },
   pendingIcon: {
-    backgroundColor: "rgba(255, 193, 7, 0.6)",
+    tintColor: "#ffffffff",
+  },
+  declineIcon: {
+    tintColor: "#ffffffff",
+    height: 40,
+    width: 40,
   },
   activityIconText: {
-    fontSize: 24,
-    color: "#19191D",
-    fontWeight: "700",
+    height: 30,
+    width: 30,
   },
   activityContent: {
     flex: 1,

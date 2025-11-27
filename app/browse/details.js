@@ -65,7 +65,7 @@ const ServiceDetailScreen = () => {
 
   const handleDelete = () => {
     const postType = item.type === "request" ? "request" : "offer";
-    
+
     Alert.alert(
       "Delete Post",
       `Are you sure you want to delete this ${postType}?`,
@@ -91,7 +91,9 @@ const ServiceDetailScreen = () => {
               if (result.success) {
                 Alert.alert(
                   "Success",
-                  `${postType.charAt(0).toUpperCase() + postType.slice(1)} deleted successfully`,
+                  `${
+                    postType.charAt(0).toUpperCase() + postType.slice(1)
+                  } deleted successfully`,
                   [
                     {
                       text: "OK",
@@ -184,7 +186,10 @@ const ServiceDetailScreen = () => {
                 {deleting ? (
                   <ActivityIndicator size="small" color="#ef4444" />
                 ) : (
-                  <Text style={styles.headerDeleteText}>🗑️</Text>
+                  <Image
+                    source={require("../../assets/mainIcons/trash.png")}
+                    style={styles.headerDeleteIcon}
+                  />
                 )}
               </TouchableOpacity>
             ) : null,
@@ -395,11 +400,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   headerDeleteButton: {
-    marginRight: 16,
+    marginRight: 5,
     padding: 8,
   },
-  headerDeleteText: {
-    fontSize: 22,
+  headerDeleteIcon: {
+    height: 22,
+    width: 22,
+    tintColor: "#FFC107",
   },
 });
 

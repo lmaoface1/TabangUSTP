@@ -201,7 +201,7 @@ const Browse = () => {
   // Handle delete button press
   const handleDelete = (item) => {
     const postType = activeTab === "Requests" ? "request" : "offer";
-    
+
     Alert.alert(
       "Delete Post",
       `Are you sure you want to delete this ${postType}?`,
@@ -228,7 +228,9 @@ const Browse = () => {
               if (result.success || (!result.error && result.error === null)) {
                 Alert.alert(
                   "Success",
-                  `${postType.charAt(0).toUpperCase() + postType.slice(1)} deleted successfully`
+                  `${
+                    postType.charAt(0).toUpperCase() + postType.slice(1)
+                  } deleted successfully`
                 );
                 // Reload data
                 await loadData();
@@ -344,7 +346,10 @@ const Browse = () => {
                   {isDeleting ? (
                     <ActivityIndicator size="small" color="#ef4444" />
                   ) : (
-                    <Text style={browseStyles.deleteButtonText}>🗑️</Text>
+                    <Image
+                      source={require("../../assets/mainIcons/trash.png")}
+                      style={browseStyles.deleteButtonIcon}
+                    />
                   )}
                 </TouchableOpacity>
               )}

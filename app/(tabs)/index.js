@@ -123,12 +123,12 @@ const Home = () => {
                 tx.credits > 1 ? "s" : ""
               }`;
               activity.description = `${tx.title} for ${otherUserName}`;
-              activity.icon = "✓";
+              activity.icon = require("../../assets/mainIcons/home/check.png");
               activity.iconType = "success";
             } else {
               activity.title = "Service Completed";
               activity.description = `${tx.title} by ${otherUserName}`;
-              activity.icon = "✓";
+              activity.icon = require("../../assets/mainIcons/home/check.png");
               activity.iconType = "success";
             }
             break;
@@ -137,12 +137,12 @@ const Home = () => {
             if (isProvider) {
               activity.title = "Service in Progress";
               activity.description = `${tx.title} for ${otherUserName}`;
-              activity.icon = "⚙";
+              activity.icon = require("../../assets/mainIcons/home/progress.png");
               activity.iconType = "pending";
             } else {
               activity.title = "Request in Progress";
               activity.description = `${tx.title} by ${otherUserName}`;
-              activity.icon = "⚙";
+              activity.icon = require("../../assets/mainIcons/home/progress.png");
               activity.iconType = "pending";
             }
             break;
@@ -151,12 +151,12 @@ const Home = () => {
             if (isProvider) {
               activity.title = "New Service Request";
               activity.description = `${tx.title} from ${otherUserName}`;
-              activity.icon = "+";
+              activity.icon = require("../../assets/mainIcons/home/plus.png");
               activity.iconType = "new";
             } else {
               activity.title = "Request Pending";
               activity.description = `Waiting for ${otherUserName} to accept`;
-              activity.icon = "🕐";
+              activity.icon = require("../../assets/mainIcons/home/clock.png");
               activity.iconType = "pending";
             }
             break;
@@ -164,8 +164,8 @@ const Home = () => {
           default:
             activity.title = tx.title;
             activity.description = `with ${otherUserName}`;
-            activity.icon = "•";
-            activity.iconType = "default";
+            activity.icon = require("../../assets/mainIcons/home/decline.png");
+            activity.iconType = "decline";
         }
 
         return activity;
@@ -221,6 +221,8 @@ const Home = () => {
         return styles.newIcon;
       case "pending":
         return styles.pendingIcon;
+      case "decline":
+        return styles.declineIcon;
       default:
         return styles.defaultIcon;
     }
@@ -393,13 +395,14 @@ const Home = () => {
                   style={styles.activityItem}
                   onPress={() => handleActivityPress(activity)}
                 >
-                  <View
-                    style={[
-                      styles.activityIconWrapper,
-                      getActivityIconStyle(activity.iconType),
-                    ]}
-                  >
-                    <Text style={styles.activityIconText}>{activity.icon}</Text>
+                  <View style={styles.activityIconWrapper}>
+                    <Image
+                      style={[
+                        styles.activityIconText,
+                        getActivityIconStyle(activity.iconType),
+                      ]}
+                      source={activity.icon}
+                    />
                   </View>
                   <View style={styles.activityContent}>
                     <Text style={styles.activityTitle}>{activity.title}</Text>

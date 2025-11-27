@@ -261,8 +261,10 @@ const browseStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  deleteButtonText: {
-    fontSize: 16,
+  deleteButtonIcon: {
+    height: 15,
+    width: 15,
+    tintColor: "#FFC107",
   },
   emptyContainer: {
     flex: 1,
