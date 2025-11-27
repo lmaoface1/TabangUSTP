@@ -59,23 +59,12 @@ export default function PrivacySecurity() {
           <Text style={styles.sectionTitle}>Account Security</Text>
           <View style={styles.optionsContainer}>
             <TouchableOpacity
-              style={[styles.optionItem, { borderBottomWidth: 1 }]}
-              onPress={comingSoon}
+              style={styles.optionItem}
+              onPress={() => router.push("/settings/changepassword")}
             >
               <Text style={styles.optionLabel}>Change Password</Text>
               <Text style={styles.chevron}>›</Text>
             </TouchableOpacity>
-            <View style={styles.optionItem}>
-              <Text style={styles.optionLabel}>Two-Factor Authentication</Text>
-              <Switch
-                trackColor={{ false: "#3e3e3e", true: "#FFC107" }}
-                thumbColor={"#f4f3f4"}
-                ios_backgroundColor="#3e3e3e"
-                onValueChange={comingSoon}
-                value={false}
-                disabled
-              />
-            </View>
           </View>
         </View>
 
@@ -96,14 +85,7 @@ export default function PrivacySecurity() {
                 value={isPrivate}
               />
             </View>
-            <TouchableOpacity
-              style={[styles.optionItem, { borderBottomWidth: 1 }]}
-              onPress={comingSoon}
-            >
-              <Text style={styles.optionLabel}>Blocked Accounts</Text>
-              <Text style={styles.chevron}>›</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.optionItem} onPress={comingSoon}>
+            <TouchableOpacity style={styles.optionItem} onPress={() => router.push("/settings/privacypolicy")}>
               <Text style={styles.optionLabel}>Privacy Policy</Text>
               <Text style={styles.chevron}>›</Text>
             </TouchableOpacity>
