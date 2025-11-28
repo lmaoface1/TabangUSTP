@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  Image,
   ActivityIndicator,
 } from "react-native";
 import React, { useState, useEffect } from "react";
