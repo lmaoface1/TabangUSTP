@@ -151,11 +151,16 @@ export default function SignUp() {
       if (error) {
         Alert.alert("Sign Up Error", error.message);
       } else {
-        Alert.alert(
-          "Success",
-          "Account created successfully! You can now log in.",
-          [{ text: "OK", onPress: () => router.replace("/(auth)/login") }]
-        );
+        // IMMEDIATELY redirect to login before showing success message
+        router.replace("/(auth)/login");
+        
+        // Show success message after a short delay to ensure navigation completes
+        setTimeout(() => {
+          Alert.alert(
+            "Success",
+            "Account created successfully! You can now log in."
+          );
+        }, 300);
       }
     } catch (err) {
       setLoading(false);
