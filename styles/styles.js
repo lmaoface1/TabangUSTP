@@ -328,6 +328,12 @@ const styles = StyleSheet.create({
     fontSize: 40,
     marginBottom: 12,
   },
+  emptyActivityImage: {
+    width: 56,
+    height: 56,
+    marginBottom: 12,
+    resizeMode: "contain",
+  },
   emptyActivityText: {
     fontSize: 16,
     fontWeight: "600",

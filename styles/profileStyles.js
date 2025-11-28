@@ -174,6 +174,12 @@ const profileStyles = StyleSheet.create({
     fontSize: 40,
     marginBottom: 8,
   },
+  emptyIconImage: {
+    width: 56,
+    height: 56,
+    marginBottom: 8,
+    resizeMode: "contain",
+  },
   emptyReviews: {
     alignItems: "center",
     paddingVertical: 32,

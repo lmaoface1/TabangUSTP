@@ -502,7 +502,10 @@ const Profile = () => {
             ))
           ) : (
             <View style={profileStyles.emptyReviews}>
-              <Text style={profileStyles.emptyIcon}>📝</Text>
+              <Image
+                source={require("../../assets/mainIcons/profile/empty_reviews.png")}
+                style={profileStyles.emptyIconImage}
+              />
               <Text style={profileStyles.emptyText}>No reviews yet</Text>
               <Text style={profileStyles.emptySubtext}>
                 Complete services to receive reviews!

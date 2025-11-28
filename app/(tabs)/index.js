@@ -426,7 +426,10 @@ const Home = () => {
               ))
             ) : (
               <View style={styles.emptyActivityContainer}>
-                <Text style={styles.emptyActivityIcon}>📭</Text>
+                <Image
+                  source={require("../../assets/mainIcons/home/empty_activity.png")}
+                  style={styles.emptyActivityImage}
+                />
                 <Text style={styles.emptyActivityText}>No recent activity</Text>
                 <Text style={styles.emptyActivitySubtext}>
                   Start by browsing requests or posting your own!
