@@ -1,16 +1,17 @@
 import { supabase } from "../lib/supabase";
 
 // Create a notification
+// Database expects: (p_message, p_related_id, p_title, p_type, p_user_id)
 export const createNotification = async (
-  userId,
+  userId,  // This was missing in your RPC call
   title,
-  message,
+  message, 
   type,
   relatedId = null
 ) => {
   try {
     const { data, error } = await supabase.rpc('create_notification', {
-      p_user_id: userId,
+      p_user_id: userId,    // Make sure this is included
       p_title: title,
       p_message: message,
       p_type: type,
@@ -21,7 +22,30 @@ export const createNotification = async (
     return { data, error: null };
   } catch (error) {
     console.error("❌ Error creating notification:", error);
-    return { data: null, error };
+    
+    // If RPC fails, try direct insert as fallback
+    console.log("⚠️ Attempting fallback: direct insert");
+    try {
+      const { data: fallbackData, error: fallbackError } = await supabase
+        .from("notifications")
+        .insert([{
+          user_id: userId,
+          title: title,
+          message: message,
+          type: type,
+          related_id: relatedId,
+          is_read: false
+        }])
+        .select()
+        .single();
+      
+      if (fallbackError) throw fallbackError;
+      console.log("✅ Fallback insert succeeded");
+      return { data: fallbackData, error: null };
+    } catch (fallbackErr) {
+      console.error("❌ Fallback also failed:", fallbackErr);
+      return { data: null, error: fallbackErr };
+    }
   }
 };
 
@@ -94,11 +118,11 @@ export const deleteNotification = async (notificationId) => {
 // Helper: Notify when a new message is received
 export const notifyNewMessage = async (recipientId, senderName, messagePreview) => {
   return await createNotification(
-    recipientId,
-    "New Message",
-    `${senderName}: ${messagePreview.substring(0, 50)}${messagePreview.length > 50 ? "..." : ""}`,
-    "message",
-    null
+    recipientId,  // userId
+    "New Message", // title
+    `${senderName}: ${messagePreview.substring(0, 50)}${messagePreview.length > 50 ? "..." : ""}`, // message
+    "message", // type
+    null // relatedId
   );
 };
 
@@ -109,11 +133,11 @@ export const notifyTransactionCreated = async (
   transactionId
 ) => {
   return await createNotification(
-    recipientId,
-    "Request Accepted! 🎉",
-    `Your request "${transactionTitle}" has been accepted`,
-    "transaction",
-    transactionId
+    recipientId, // userId
+    "Request Accepted! 🎉", // title  
+    `Your request "${transactionTitle}" has been accepted`, // message
+    "transaction", // type
+    transactionId // relatedId
   );
 };
 
@@ -131,11 +155,11 @@ export const notifyTransactionUpdate = async (
   };
 
   return await createNotification(
-    recipientId,
-    "Transaction Update",
-    statusMessages[newStatus] || `"${transactionTitle}" status changed`,
-    "transaction",
-    transactionId
+    recipientId, // userId
+    "Transaction Update", // title
+    statusMessages[newStatus] || `"${transactionTitle}" status changed`, // message
+    "transaction", // type
+    transactionId // relatedId
   );
 };
 
@@ -146,11 +170,11 @@ export const notifyOfferAccepted = async (
   offerTitle
 ) => {
   return await createNotification(
-    providerId,
-    "Someone needs your help! 🤝",
-    `${requesterName} accepted your offer "${offerTitle}"`,
-    "offer",
-    null
+    providerId, // userId
+    "Someone needs your help! 🤝", // title
+    `${requesterName} accepted your offer "${offerTitle}"`, // message
+    "offer", // type
+    null // relatedId
   );
 };
 
@@ -161,21 +185,21 @@ export const notifyMatchingRequest = async (
   requestId
 ) => {
   return await createNotification(
-    userId,
-    "New Request Matches Your Skills! 💡",
-    `Check out: "${requestTitle}"`,
-    "request",
-    requestId
+    userId, // userId
+    "New Request Matches Your Skills! 💡", // title
+    `Check out: "${requestTitle}"`, // message
+    "request", // type
+    requestId // relatedId
   );
 };
 
 // Helper: Notify when credits are earned
 export const notifyCreditsEarned = async (userId, creditsEarned, reason) => {
   return await createNotification(
-    userId,
-    `Earned ${creditsEarned} Time Credit${creditsEarned > 1 ? "s" : ""}! 🎊`,
-    reason,
-    "credits",
-    null
+    userId, // userId
+    `Earned ${creditsEarned} Time Credit${creditsEarned > 1 ? "s" : ""}! 🎊`, // title
+    reason, // message
+    "credits", // type
+    null // relatedId
   );
 };

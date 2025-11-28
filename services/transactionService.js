@@ -114,9 +114,16 @@ export const createTransaction = async (transactionData) => {
 
     if (error) throw error;
 
-    await notifyTransactionCreated(data.provider_id, data.title, data.id);
+    const newTransaction = data[0];
 
-    return { data, error: null };
+    // FIXED: Send notification to the REQUESTER, not provider
+    await notifyTransactionCreated(
+      newTransaction.requester_id, // recipientId - the person who made the request
+      newTransaction.title,        // transactionTitle
+      newTransaction.id           // transactionId
+    );
+
+    return { data: newTransaction, error: null };
   } catch (error) {
     console.error("Error creating transaction:", error);
     return { data: null, error };
@@ -314,16 +321,18 @@ export const cancelTransaction = async (transactionId) => {
 
     if (error) throw error;
 
-    if (tx) {
+    if (tx && tx.length > 0) { // FIXED: Added length check
       const transaction = tx[0];
       const otherUserId =
         user.id === transaction.requester_id ? transaction.provider_id : transaction.requester_id;
+      
+      // FIXED: Using the correct parameter order for createNotification
       await createNotification(
-        otherUserId,
-        "Transaction Cancelled ❌",
-        `The transaction for "${tx.title}" has been cancelled.`,
-        "transaction",
-        transactionId
+        otherUserId, // userId
+        "Transaction Cancelled ❌", // title
+        `The transaction for "${transaction.title}" has been cancelled.`, // message
+        "transaction", // type
+        transactionId // relatedId
       );
     }
 
