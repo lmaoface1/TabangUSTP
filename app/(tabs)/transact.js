@@ -48,6 +48,14 @@ export default function Transact() {
   const [messageTarget, setMessageTarget] = useState(null);
 
   const [userCredits, setUserCredits] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredTransactions, setFilteredTransactions] = useState({
+    pending: [],
+    awaiting_approval: [],
+    approved: [],
+    inProgress: [],
+    completed: [],
+  });
 
   const [completingTx, setCompletingTx] = useState(null);
   const [acceptingTx, setAcceptingTx] = useState(null);
@@ -124,6 +132,37 @@ export default function Transact() {
 
     return () => clearInterval(interval);
   }, []);
+
+  // Filter transactions based on search query
+  useEffect(() => {
+    filterTransactions();
+  }, [searchQuery, transactions]);
+
+  const filterTransactions = () => {
+    if (!searchQuery.trim()) {
+      setFilteredTransactions(transactions);
+      return;
+    }
+
+    const query = searchQuery.toLowerCase().trim();
+    
+    const filterByQuery = (transactionList) => {
+      return transactionList.filter(transaction => 
+        transaction.title.toLowerCase().includes(query) ||
+        transaction.description.toLowerCase().includes(query) ||
+        transaction.otherUserName.toLowerCase().includes(query) ||
+        transaction.status.toLowerCase().includes(query)
+      );
+    };
+
+    setFilteredTransactions({
+      pending: filterByQuery(transactions.pending),
+      awaiting_approval: filterByQuery(transactions.awaiting_approval),
+      approved: filterByQuery(transactions.approved),
+      inProgress: filterByQuery(transactions.inProgress),
+      completed: filterByQuery(transactions.completed),
+    });
+  };
 
   const loadUserCredits = async () => {
     try {
@@ -202,7 +241,7 @@ export default function Transact() {
         }
       });
 
-      setTransactions({
+      const newTransactions = {
         pending: [
           ...pending,
           ...awaiting_approval,
@@ -212,7 +251,10 @@ export default function Transact() {
         approved,
         inProgress,
         completed,
-      });
+      };
+
+      setTransactions(newTransactions);
+      setFilteredTransactions(newTransactions);
     } catch (error) {
       console.error("Error:", error);
     } finally {
@@ -240,6 +282,14 @@ export default function Transact() {
     setRefreshing(true);
     loadTransactions();
     loadUserCredits();
+  };
+
+  const handleSearch = (text) => {
+    setSearchQuery(text);
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
   };
 
   const handleAccept = async (transaction) => {
@@ -968,8 +1018,8 @@ export default function Transact() {
 
   const currentTabData =
     activeTab === "inProgress"
-      ? transactions.inProgress
-      : transactions[activeTab];
+      ? filteredTransactions.inProgress
+      : filteredTransactions[activeTab];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -992,10 +1042,15 @@ export default function Transact() {
             style={styles.searchInput}
             placeholder="Search transactions..."
             placeholderTextColor="#999"
-            value={() => {}}
-            onChangeText={() => {}}
+            value={searchQuery}
+            onChangeText={handleSearch}
             onSubmitEditing={() => {}}
           />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity style={styles.clearButton} onPress={clearSearch}>
+              <Text style={styles.clearButtonText}>✕</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity style={styles.filterButton} onPress={() => {}}>
             <Image
               source={require("../../assets/mainIcons/filterIcon.png")}
@@ -1016,8 +1071,8 @@ export default function Transact() {
               ]}
             >
               Pending{" "}
-              {transactions.pending.length > 0 &&
-                `(${transactions.pending.length})`}
+              {filteredTransactions.pending.length > 0 &&
+                `(${filteredTransactions.pending.length})`}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -1031,8 +1086,8 @@ export default function Transact() {
               ]}
             >
               In Progress{" "}
-              {transactions.inProgress.length > 0 &&
-                `(${transactions.inProgress.length})`}
+              {filteredTransactions.inProgress.length > 0 &&
+                `(${filteredTransactions.inProgress.length})`}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -1061,6 +1116,14 @@ export default function Transact() {
           />
         }
       >
+        {searchQuery.length > 0 && (
+          <View style={styles.searchResultsHeader}>
+            <Text style={styles.searchResultsText}>
+              {currentTabData.length} result{currentTabData.length !== 1 ? 's' : ''} for "{searchQuery}"
+            </Text>
+          </View>
+        )}
+
         {currentTabData.length > 0 ? (
           currentTabData.map((transaction) => renderCard(transaction))
         ) : (
@@ -1076,15 +1139,20 @@ export default function Transact() {
               }
             />
             <Text style={styles.emptyText}>
-              No {activeTab === "inProgress" ? "in progress" : activeTab}{" "}
-              transactions
+              {searchQuery.length > 0 
+                ? "No matching transactions found"
+                : `No ${activeTab === "inProgress" ? "in progress" : activeTab} transactions`
+              }
             </Text>
             <Text style={styles.emptySubtext}>
-              {activeTab === "pending"
+              {searchQuery.length > 0
+                ? "Try different search terms"
+                : activeTab === "pending"
                 ? "Your pending requests will appear here"
                 : activeTab === "inProgress"
                 ? "Transactions in progress will appear here"
-                : "Completed transactions will appear here"}
+                : "Completed transactions will appear here"
+              }
             </Text>
           </View>
         )}

@@ -92,7 +92,7 @@ export function createTransactStyles(colors) {
       backgroundColor: "#2A2A2E",
       marginHorizontal: 24,
       marginBottom: 16,
-      paddingHorizontal: 20,
+      paddingHorizontal: 16,
       paddingVertical: 8,
       borderRadius: 24,
       borderWidth: 1,
@@ -102,29 +102,56 @@ export function createTransactStyles(colors) {
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.25,
       shadowRadius: 4,
-      gap: 10,
+      gap: 8,
     },
     searchIconWrapper: {
       alignItems: "center",
       justifyContent: "center",
     },
     searchIcon: {
-      height: 23,
-      width: 23,
+      height: 20,
+      width: 20,
       tintColor: "#FFC107",
     },
     searchInput: {
       flex: 1,
       fontSize: 15,
       color: "#ffffff",
+      paddingVertical: 4,
+    },
+    clearButton: {
+      padding: 4,
+      backgroundColor: "#3A3A3E",
+      borderRadius: 12,
+      width: 24,
+      height: 24,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    clearButtonText: {
+      color: "#FFC107",
+      fontSize: 12,
+      fontWeight: "bold",
     },
     filterButton: {
-      padding: 8,
+      padding: 6,
     },
     filterIcon: {
-      height: 15,
-      width: 15,
+      height: 18,
+      width: 18,
       tintColor: "#FFC107",
+    },
+
+    // ===== SEARCH RESULTS HEADER =====
+    searchResultsHeader: {
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+      backgroundColor: colors.background,
+    },
+    searchResultsText: {
+      fontSize: 14,
+      color: colors.muted,
+      fontStyle: "italic",
     },
 
     // ===== TABS =====
@@ -269,26 +296,76 @@ export function createTransactStyles(colors) {
       color: colors.accent,
     },
 
-    // Waiting Banner (for requester in pending status)
+    // Waiting Banner (for awaiting_approval & approved status)
     waitingBanner: {
-      backgroundColor: "#2A2A2E",
+      backgroundColor: "rgba(255, 193, 7, 0.1)",
       padding: 16,
-      borderRadius: 8,
+      borderRadius: 12,
       flexDirection: "row",
       alignItems: "center",
       marginBottom: 16,
-      borderLeftWidth: 4,
-      borderLeftColor: "#FFC107",
+      borderWidth: 1,
+      borderColor: "rgba(255, 193, 7, 0.3)",
     },
     waitingIcon: {
-      fontSize: 24,
+      fontSize: 20,
       marginRight: 12,
+      color: "#FFC107",
     },
     waitingText: {
       flex: 1,
-      color: "#E5E5EA",
+      color: "#FFC107",
       fontSize: 14,
       lineHeight: 20,
+      fontWeight: "500",
+    },
+
+    // Approved Banner (specific for approved status)
+    approvedBanner: {
+      backgroundColor: "rgba(16, 185, 129, 0.1)",
+      padding: 16,
+      borderRadius: 12,
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: "rgba(16, 185, 129, 0.3)",
+    },
+    approvedIcon: {
+      fontSize: 20,
+      marginRight: 12,
+      color: "#10B981",
+    },
+    approvedText: {
+      flex: 1,
+      color: "#10B981",
+      fontSize: 14,
+      lineHeight: 20,
+      fontWeight: "500",
+    },
+
+    // Ready Banner (for provider in approved status)
+    readyBanner: {
+      backgroundColor: "rgba(59, 130, 246, 0.1)",
+      padding: 16,
+      borderRadius: 12,
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: "rgba(59, 130, 246, 0.3)",
+    },
+    readyIcon: {
+      fontSize: 20,
+      marginRight: 12,
+      color: "#3B82F6",
+    },
+    readyText: {
+      flex: 1,
+      color: "#3B82F6",
+      fontSize: 14,
+      lineHeight: 20,
+      fontWeight: "500",
     },
 
     // ===== BUTTONS =====
@@ -569,11 +646,15 @@ export function createTransactStyles(colors) {
 export function getStatusBadgeColor(status, colors) {
   switch (status) {
     case "pending":
-      return { backgroundColor: colors.pending || "#FF9800" };
+      return { backgroundColor: "#FFC107" }; // Yellow
+    case "awaiting_approval":
+      return { backgroundColor: "#FFC107" }; // Yellow (same as pending)
+    case "approved":
+      return { backgroundColor: "#10B981" }; // Green
     case "in_progress":
-      return { backgroundColor: colors.accent };
+      return { backgroundColor: "#3B82F6" }; // Blue
     case "completed":
-      return { backgroundColor: colors.success };
+      return { backgroundColor: "#8B5CF6" }; // Purple
     case "cancelled":
       return { backgroundColor: colors.danger };
     default:
