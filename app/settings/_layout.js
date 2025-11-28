@@ -27,6 +27,8 @@ export default function SettingsLayout() {
       <Stack.Screen name="privacysecurity" />
       <Stack.Screen name="helpsupport" />
       <Stack.Screen name="about" />
+      <Stack.Screen name="changepassword" />
+      <Stack.Screen name="privacypolicy" />
     </Stack>
   );
 }
