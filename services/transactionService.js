@@ -116,11 +116,10 @@ export const createTransaction = async (transactionData) => {
 
     const newTransaction = data[0];
 
-    // FIXED: Send notification to the REQUESTER, not provider
     await notifyTransactionCreated(
-      newTransaction.requester_id, // recipientId - the person who made the request
-      newTransaction.title,        // transactionTitle
-      newTransaction.id           // transactionId
+      newTransaction.requester_id,
+      newTransaction.title,
+      newTransaction.id
     );
 
     return { data: newTransaction, error: null };
@@ -130,11 +129,12 @@ export const createTransaction = async (transactionData) => {
   }
 };
 
+// P2 accepts the request (moves to awaiting_approval)
 export const acceptTransaction = async (transactionId) => {
   try {
     const { data: transaction, error: txError } = await supabase
       .from("transactions")
-      .select("requester_id, provider_id, credits, title")
+      .select("requester_id, provider_id, credits, title, status")
       .eq("id", transactionId);
 
     if (txError) throw txError;
@@ -143,6 +143,17 @@ export const acceptTransaction = async (transactionId) => {
       throw new Error("Transaction not found");
     }
     const tx = transaction[0];
+
+    // Check if transaction is still pending
+    if (tx.status !== "pending") {
+      return {
+        data: null,
+        error: {
+          message: "Transaction is no longer available",
+          code: "INVALID_STATUS",
+        },
+      };
+    }
 
     const { hasEnough, currentCredits } = await validateCredits(
       tx.requester_id,
@@ -153,8 +164,116 @@ export const acceptTransaction = async (transactionId) => {
       return {
         data: null,
         error: {
-          message: `Requester has insufficient credits (${currentCredits}/${transaction.credits})`,
+          message: `Requester has insufficient credits (${currentCredits}/${tx.credits})`,
           code: "INSUFFICIENT_CREDITS",
+        },
+      };
+    }
+
+    // Update status to awaiting_approval (P2 accepts, waiting for P1)
+    const { data, error } = await supabase
+      .from("transactions")
+      .update({
+        status: "awaiting_approval",
+        updated_at: new Date(),
+      })
+      .eq("id", transactionId)
+      .select();
+
+    if (error) throw error;
+
+    // Notify P1 that their request was accepted
+    await createNotification(
+      tx.requester_id,
+      "Request Accepted! 🎉",
+      `${tx.provider?.full_name || 'Someone'} accepted your request "${tx.title}"`,
+      "transaction",
+      transactionId
+    );
+
+    return { data: data?.[0], error: null };
+  } catch (error) {
+    console.error("Error accepting transaction:", error);
+    return { data: null, error };
+  }
+};
+
+// P1 approves the help (moves to approved)
+export const approveTransaction = async (transactionId) => {
+  try {
+    const { data: transaction, error: txError } = await supabase
+      .from("transactions")
+      .select("requester_id, provider_id, credits, title, status")
+      .eq("id", transactionId);
+
+    if (txError) throw txError;
+
+    if (!transaction || transaction.length === 0) {
+      throw new Error("Transaction not found");
+    }
+    const tx = transaction[0];
+
+    // Check if transaction is in awaiting_approval status
+    if (tx.status !== "awaiting_approval") {
+      return {
+        data: null,
+        error: {
+          message: "Transaction is not waiting for approval",
+          code: "INVALID_STATUS",
+        },
+      };
+    }
+
+    // Update status to approved (P1 approved, P2 can now start)
+    const { data, error } = await supabase
+      .from("transactions")
+      .update({
+        status: "approved",
+        updated_at: new Date(),
+      })
+      .eq("id", transactionId)
+      .select();
+
+    if (error) throw error;
+
+    // Notify P2 that their help was approved
+    await createNotification(
+      tx.provider_id,
+      "Help Approved! ✅",
+      `${tx.requester?.full_name || 'The requester'} approved your help for "${tx.title}"`,
+      "transaction",
+      transactionId
+    );
+
+    return { data: data?.[0], error: null };
+  } catch (error) {
+    console.error("Error approving transaction:", error);
+    return { data: null, error };
+  }
+};
+
+// P2 starts the service (moves to in_progress)
+export const startService = async (transactionId) => {
+  try {
+    const { data: transaction, error: txError } = await supabase
+      .from("transactions")
+      .select("requester_id, provider_id, credits, title, status")
+      .eq("id", transactionId);
+
+    if (txError) throw txError;
+
+    if (!transaction || transaction.length === 0) {
+      throw new Error("Transaction not found");
+    }
+    const tx = transaction[0];
+
+    // Check if transaction is approved (P1 has approved)
+    if (tx.status !== "approved") {
+      return {
+        data: null,
+        error: {
+          message: "Transaction must be approved before starting service",
+          code: "INVALID_STATUS",
         },
       };
     }
@@ -180,7 +299,7 @@ export const acceptTransaction = async (transactionId) => {
 
     return { data: data?.[0], error: null };
   } catch (error) {
-    console.error("Error accepting transaction:", error);
+    console.error("Error starting service:", error);
     return { data: null, error };
   }
 };
@@ -234,12 +353,14 @@ export const completeTransaction = async (transactionId) => {
 
     console.log(`💸 Calling transfer_credits...`);
 
+    // FIXED: Use the correct parameter names based on the error hint
     const { data: transferResult, error: transferError } = await supabase.rpc(
       "transfer_credits",
       {
+        credit_amount: tx.credits,        // Changed from 'amount'
         from_user_id: tx.requester_id,
         to_user_id: tx.provider_id,
-        amount: tx.credits,
+        transaction_id: transactionId     // Added transaction_id
       }
     );
 
@@ -321,18 +442,17 @@ export const cancelTransaction = async (transactionId) => {
 
     if (error) throw error;
 
-    if (tx && tx.length > 0) { // FIXED: Added length check
+    if (tx && tx.length > 0) {
       const transaction = tx[0];
       const otherUserId =
         user.id === transaction.requester_id ? transaction.provider_id : transaction.requester_id;
       
-      // FIXED: Using the correct parameter order for createNotification
       await createNotification(
-        otherUserId, // userId
-        "Transaction Cancelled ❌", // title
-        `The transaction for "${transaction.title}" has been cancelled.`, // message
-        "transaction", // type
-        transactionId // relatedId
+        otherUserId,
+        "Transaction Cancelled ❌",
+        `The transaction for "${transaction.title}" has been cancelled.`,
+        "transaction",
+        transactionId
       );
     }
 
