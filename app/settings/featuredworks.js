@@ -16,12 +16,38 @@ import {
   addFeaturedWork,
   deleteFeaturedWork,
 } from "../../services/featuredWorksService";
+import FullScreenImage from "../../components/FullScreenImage";
 
 const FeaturedWorks = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [works, setWorks] = useState([]);
+  const [fullScreenImage, setFullScreenImage] = useState({
+    visible: false,
+    url: null,
+    title: "",
+  });
+
+  // Open fullscreen image
+  const openFullScreenImage = (imageUrl, title = "Featured Work") => {
+    if (!imageUrl) return;
+    
+    setFullScreenImage({
+      visible: true,
+      url: imageUrl,
+      title: title,
+    });
+  };
+
+  // Close fullscreen image
+  const closeFullScreenImage = () => {
+    setFullScreenImage({
+      visible: false,
+      url: null,
+      title: "",
+    });
+  };
 
   useEffect(() => {
     loadWorks();
@@ -133,8 +159,7 @@ const FeaturedWorks = () => {
         <View style={styles.infoCard}>
           <Text style={styles.infoIcon}>💡</Text>
           <Text style={styles.infoText}>
-            Showcase your best work to potential clients. Tap on any image to
-            delete it.
+            Showcase your best work to potential clients. Tap on any image to view it in fullscreen, long press to delete.
           </Text>
         </View>
 
@@ -152,8 +177,9 @@ const FeaturedWorks = () => {
             <TouchableOpacity
               key={work.id}
               style={styles.workCard}
-              onPress={() => handleDeleteWork(work)}
-              activeOpacity={0.8}
+              onPress={() => openFullScreenImage(work.image_url, "Featured Work")}
+              onLongPress={() => handleDeleteWork(work)}
+              activeOpacity={0.7}
             >
               <Image
                 source={{ uri: work.image_url }}
@@ -161,7 +187,7 @@ const FeaturedWorks = () => {
                 resizeMode="cover"
               />
               <View style={styles.deleteOverlay}>
-                <Text style={styles.deleteText}>Tap to delete</Text>
+                <Text style={styles.deleteText}>Long press to delete</Text>
               </View>
             </TouchableOpacity>
           ))}
@@ -187,6 +213,14 @@ const FeaturedWorks = () => {
 
         <View style={{ height: 40 }} />
       </ScrollView>
+
+      {/* Full Screen Image Modal */}
+      <FullScreenImage
+        visible={fullScreenImage.visible}
+        imageUrl={fullScreenImage.url}
+        title={fullScreenImage.title}
+        onClose={closeFullScreenImage}
+      />
     </SafeAreaView>
   );
 };

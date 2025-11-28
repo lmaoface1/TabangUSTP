@@ -29,6 +29,7 @@ import {
   deleteFeaturedWork,
 } from "../../services/storageService";
 import { isAdmin } from "../../services/adminService";
+import FullScreenImage from "../../components/FullScreenImage";
 
 const Profile = () => {
   const router = useRouter();
@@ -42,6 +43,31 @@ const Profile = () => {
   const [featuredWorks, setFeaturedWorks] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [isUserAdmin, setIsUserAdmin] = useState(false);
+  const [fullScreenImage, setFullScreenImage] = useState({
+    visible: false,
+    url: null,
+    title: "",
+  });
+
+  // Open fullscreen image
+  const openFullScreenImage = (imageUrl, title = "Image Preview") => {
+    if (!imageUrl) return;
+    
+    setFullScreenImage({
+      visible: true,
+      url: imageUrl,
+      title: title,
+    });
+  };
+
+  // Close fullscreen image
+  const closeFullScreenImage = () => {
+    setFullScreenImage({
+      visible: false,
+      url: null,
+      title: "",
+    });
+  };
 
   useEffect(() => {
     checkAdminStatus();
@@ -271,18 +297,6 @@ const Profile = () => {
       >
         {/* Header */}
         <View style={profileStyles.header}>
-          {/* {isUserAdmin && (
-            <TouchableOpacity
-              style={profileStyles.adminAccessButton}
-              onPress={() => router.push("/admin")}
-            >
-              <Image
-                source={require("../../assets/mainIcons/admin.png")}
-                style={profileStyles.adminAccessIcon}
-              />
-              <Text style={profileStyles.adminAccessText}>Admin Panel</Text>
-            </TouchableOpacity>
-          )} */}
           <TouchableOpacity
             style={profileStyles.settingsButton}
             onPress={goToSettings}
@@ -296,11 +310,12 @@ const Profile = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Profile Banner */}
+        {/* Profile Banner - Clickable for Preview */}
         <TouchableOpacity
           style={profileStyles.profileBanner}
-          onPress={() => pickAndUploadImage("banner")}
+          onPress={() => openFullScreenImage(profile?.banner_url, "Banner Image")}
           disabled={uploadingImage}
+          activeOpacity={0.9}
         >
           <Image
             source={
@@ -321,10 +336,13 @@ const Profile = () => {
               <ActivityIndicator size="large" color="#FFC107" />
             </View>
           )}
+          
+          {/* Avatar - Clickable for Preview */}
           <TouchableOpacity
             style={profileStyles.avatarWrapper}
-            onPress={() => pickAndUploadImage("avatar")}
+            onPress={() => openFullScreenImage(profile?.avatar_url, "Profile Picture")}
             disabled={uploadingImage}
+            activeOpacity={0.8}
           >
             <Image
               source={
@@ -408,7 +426,7 @@ const Profile = () => {
           </View>
         </View>
 
-        {/* Featured Works */}
+        {/* Featured Works - Clickable for Preview */}
         <View style={profileStyles.section}>
           <View style={profileStyles.sectionHeader}>
             <Text style={profileStyles.sectionTitle}>Featured Works</Text>
@@ -423,7 +441,9 @@ const Profile = () => {
                 <TouchableOpacity
                   key={work.id}
                   style={profileStyles.workCard}
+                  onPress={() => openFullScreenImage(work.image_url, "Featured Work")}
                   onLongPress={() => handleDeleteFeaturedWork(work)}
+                  activeOpacity={0.7}
                 >
                   <Image
                     source={{ uri: work.image_url }}
@@ -447,14 +467,19 @@ const Profile = () => {
             reviews.map((review) => (
               <View key={review.id} style={profileStyles.reviewCard}>
                 <View style={profileStyles.reviewHeader}>
-                  <Image
-                    source={
-                      review.rater?.avatar_url
-                        ? { uri: review.rater.avatar_url }
-                        : require("../../assets/avatar.jpg")
-                    }
-                    style={profileStyles.reviewerAvatar}
-                  />
+                  <TouchableOpacity
+                    onPress={() => openFullScreenImage(review.rater?.avatar_url, `${review.rater?.full_name || 'Anonymous'}'s Profile`)}
+                    activeOpacity={0.7}
+                  >
+                    <Image
+                      source={
+                        review.rater?.avatar_url
+                          ? { uri: review.rater.avatar_url }
+                          : require("../../assets/avatar.jpg")
+                      }
+                      style={profileStyles.reviewerAvatar}
+                    />
+                  </TouchableOpacity>
                   <View style={profileStyles.reviewerInfo}>
                     <Text style={profileStyles.reviewerName}>
                       {review.rater?.full_name || "Anonymous"}
@@ -488,6 +513,14 @@ const Profile = () => {
 
         <View style={{ height: 100 }} />
       </ScrollView>
+
+      {/* Full Screen Image Modal */}
+      <FullScreenImage
+        visible={fullScreenImage.visible}
+        imageUrl={fullScreenImage.url}
+        title={fullScreenImage.title}
+        onClose={closeFullScreenImage}
+      />
     </SafeAreaView>
   );
 };
