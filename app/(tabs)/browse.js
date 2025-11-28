@@ -19,7 +19,6 @@ import { useAuth } from "../../contexts/AuthContext";
 import browseStyles from "../../styles/browseStyles";
 import { getRequests, deleteRequest } from "../../services/requestService";
 import { getOffers, deleteOffer } from "../../services/offerService";
-import { createTransaction } from "../../services/transactionService";
 import { supabase } from "../../lib/supabase";
 import Messages from "../../components/messages.js";
 import UserProfileOverlay from "../../components/UserProfileOverlay.js";
@@ -256,6 +255,10 @@ const Browse = () => {
       Alert.alert("Oops!", "You cannot message yourself.");
       return;
     }
+
+    // After P2 accepts a request, you would navigate them to the transact screen.
+    // For demonstration, I'm adding it here, but you should place this in your "accept" logic.
+    // router.push("/(tabs)/transact");
 
     setMessageTarget({
       id: item.profileData?.id,

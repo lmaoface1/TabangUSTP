@@ -195,6 +195,7 @@ export default function Messages({ visible, onClose, user, postData }) {
               time_duration:
                 requestOrOffer.time_needed || requestOrOffer.time_available,
               credits: requiredCredits,
+              status: "awaiting_approval",
             };
 
             const { data, error } = await createTransaction(transactionData);

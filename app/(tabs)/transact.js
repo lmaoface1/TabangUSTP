@@ -24,6 +24,7 @@ import {
   getTransactions,
   acceptTransaction,
   cancelTransaction,
+  startService,
   completeTransaction,
   rateTransaction,
   updateProgress,
@@ -45,7 +46,6 @@ export default function Transact() {
   const [showMessages, setShowMessages] = useState(false);
   const [messageTarget, setMessageTarget] = useState(null);
 
-  // ✅ Track current user's credits
   const [userCredits, setUserCredits] = useState(0);
 
   const [completingTx, setCompletingTx] = useState(null);
@@ -62,6 +62,8 @@ export default function Transact() {
 
   const [transactions, setTransactions] = useState({
     pending: [],
+    awaiting_approval: [], // For when P2 accepts, waiting for P1
+    approved: [], // For when P1 accepts help, waiting for P2 to start
     inProgress: [],
     completed: [],
   });
@@ -72,21 +74,18 @@ export default function Transact() {
       loadUserCredits();
     }
 
-    // ✅ Listen to transaction changes
     const channel = supabase
       .channel("public:transactions")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "transactions" },
         () => {
-          console.log("📊 Transaction updated, refreshing...");
           loadTransactions();
           loadUserCredits();
         }
       )
       .subscribe();
 
-    // ✅ Listen to profile changes (for credit updates)
     const profileChannel = supabase
       .channel(`profile-changes-${user?.id}`)
       .on(
@@ -98,7 +97,6 @@ export default function Transact() {
           filter: `id=eq.${user?.id}`,
         },
         (payload) => {
-          console.log("💰 Profile updated, refreshing credits...", payload);
           loadUserCredits();
         }
       )
@@ -110,7 +108,6 @@ export default function Transact() {
     };
   }, [user]);
 
-  // Auto-update progress for in-progress transactions
   useEffect(() => {
     const interval = setInterval(() => {
       setTransactions((prev) => ({
@@ -127,12 +124,10 @@ export default function Transact() {
     return () => clearInterval(interval);
   }, []);
 
-  // ✅ Load user's current credits
   const loadUserCredits = async () => {
     try {
       const { data, error } = await getUserProfile();
       if (data && !error) {
-        console.log("💰 Credits loaded:", data.time_credits);
         setUserCredits(data.time_credits);
       }
     } catch (error) {
@@ -145,11 +140,12 @@ export default function Transact() {
       const { data, error } = await getTransactions();
 
       if (error) {
-        console.error("Error loading transactions:", error);
         return;
       }
 
       const pending = [];
+      const awaiting_approval = []; // For when P2 accepts, waiting for P1
+      const approved = []; // For when P1 accepts help, waiting for P2 to start
       const inProgress = [];
       const completed = [];
 
@@ -190,6 +186,12 @@ export default function Transact() {
           case "pending":
             pending.push(transformedTx);
             break;
+          case "awaiting_approval":
+            awaiting_approval.push(transformedTx);
+            break;
+          case "approved":
+            approved.push(transformedTx);
+            break;
           case "in_progress":
             inProgress.push(transformedTx);
             break;
@@ -199,7 +201,17 @@ export default function Transact() {
         }
       });
 
-      setTransactions({ pending, inProgress, completed });
+      setTransactions({
+        pending: [
+          ...pending,
+          ...awaiting_approval,
+          ...approved,
+        ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
+        awaiting_approval,
+        approved,
+        inProgress,
+        completed,
+      });
     } catch (error) {
       console.error("Error:", error);
     } finally {
@@ -229,28 +241,68 @@ export default function Transact() {
     loadUserCredits();
   };
 
-  const handleAccept = async (transactionId) => {
-    if (acceptingTx === transactionId) return;
+  const handleAccept = async (transaction) => {
+    if (acceptingTx === transaction.id) return;
+
+    const isRequesterApproving = transaction.status === "awaiting_approval";
+    const alertTitle = isRequesterApproving
+      ? "Accept Help"
+      : "Accept Transaction";
+    const alertMessage =
+      transaction.status === "awaiting_approval"
+      ? "Are you sure you want to accept help from this user? This will allow them to start the service."
+      : "Are you sure you want to accept this request? You will be committed to providing this service.";
+    const successMessage =
+      transaction.status === "awaiting_approval"
+      ? "Help approved! The provider can now start the service."
+      : "Transaction accepted! The requester has been notified for approval.";
 
     Alert.alert(
-      "Accept Transaction",
-      "Are you sure you want to accept this request? You will be committed to providing this service.",
+      alertTitle,
+      alertMessage,
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Accept",
           onPress: async () => {
-            setAcceptingTx(transactionId);
-            const { error } = await acceptTransaction(transactionId);
+            setAcceptingTx(transaction.id);
+            const { error } = await acceptTransaction(
+              transaction.id
+            );
             setAcceptingTx(null);
 
             if (error) {
               Alert.alert("Error", "Failed to accept transaction");
             } else {
-              Alert.alert(
-                "Success",
-                "Transaction accepted! You can now start working on it."
-              );
+              Alert.alert("Success", successMessage);
+              loadTransactions();
+              setActiveTab("pending");
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleStartService = (transactionId) => {
+    if (acceptingTx === transactionId) return;
+
+    Alert.alert(
+      "Start Service",
+      "Are you sure you want to start this service? The requester will be notified.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Start",
+          onPress: async () => {
+            setAcceptingTx(transactionId);
+            const { error } = await startService(transactionId);
+            setAcceptingTx(null);
+
+            if (error) {
+              Alert.alert("Error", "Failed to start service.");
+            } else {
+              Alert.alert("Success", "Service started!");
               loadTransactions();
               setActiveTab("inProgress");
             }
@@ -315,13 +367,7 @@ export default function Transact() {
   };
 
   const handleComplete = (transaction) => {
-    console.log(`\n🎯 handleComplete CALLED`);
-    console.log(`🕐 Timestamp: ${new Date().toISOString()}`);
-    console.log(`🆔 Transaction ID: ${transaction.id}`);
-    console.log(`🔒 Already completing?: ${completingTx === transaction.id}`);
-
     if (completingTx === transaction.id) {
-      console.log(`⚠️ BLOCKED: Already completing this transaction`);
       return;
     }
 
@@ -333,25 +379,15 @@ export default function Transact() {
         {
           text: "Yes, Complete",
           onPress: async () => {
-            console.log(`✅ User confirmed completion`);
-            console.log(`🔒 Setting completingTx to: ${transaction.id}`);
-
             setCompletingTx(transaction.id);
 
-            console.log(`📞 Calling completeTransaction...`);
             const { error } = await completeTransaction(transaction.id);
 
-            console.log(`🔓 Clearing completingTx`);
             setCompletingTx(null);
 
             if (error) {
-              console.error(`❌ Error from completeTransaction:`, error);
               Alert.alert("Error", "Failed to complete transaction");
             } else {
-              console.log(`✅ Transaction completed successfully!`);
-
-              // ✅ Force immediate credit refresh
-              console.log("🔄 Force refreshing credits...");
               await loadUserCredits();
 
               Alert.alert(
@@ -456,20 +492,53 @@ export default function Transact() {
   const renderCard = (transaction) => {
     const { isRequester, isProvider } = transaction;
 
-    // Role labels and colors
     let roleLabel, roleColor, roleIcon;
 
     if (transaction.status === "pending") {
       if (isRequester) {
-        // User who CREATED the request - waiting for provider to accept
         roleLabel = "You Requested";
         roleColor = "#FFC107"; // Yellow - waiting
         roleIcon = "⏳";
       } else if (isProvider) {
-        // User who will PROVIDE the service - can accept
         roleLabel = "New Request";
         roleColor = "#10B981"; // Green - can accept
         roleIcon = "📬";
+      }
+    } else if (transaction.status === "awaiting_approval") {
+      if (isRequester) {
+        roleLabel = "Approval Needed";
+        roleColor = "#FFC107";
+        roleIcon = "🤔";
+      } else if (isProvider) {
+        roleLabel = "Awaiting Approval";
+        roleColor = "#3B82F6";
+        roleIcon = "⏳";
+      }
+    } else if (transaction.status === "approved") {
+      if (isRequester) {
+        roleLabel = "Help Approved";
+        roleColor = "#10B981";
+        roleIcon = "👍";
+      }
+    } else if (transaction.status === "approved") {
+      if (isRequester) {
+        roleLabel = "Help Approved";
+        roleColor = "#10B981";
+        roleIcon = "👍";
+      } else if (isProvider) {
+        roleLabel = "Ready to Start";
+        roleColor = "#3B82F6";
+        roleIcon = "▶️";
+      }
+    } else if (transaction.status === "approved") {
+      if (isRequester) {
+        roleLabel = "Help Approved";
+        roleColor = "#10B981";
+        roleIcon = "👍";
+      } else if (isProvider) {
+        roleLabel = "Ready to Start";
+        roleColor = "#3B82F6";
+        roleIcon = "▶️";
       }
     } else if (transaction.status === "in_progress") {
       if (isProvider) {
@@ -500,7 +569,6 @@ export default function Transact() {
 
     return (
       <View key={transaction.id} style={styles.card}>
-        {/* Role Badge */}
         <View
           style={[
             styles.roleBadge,
@@ -540,7 +608,6 @@ export default function Transact() {
           </View>
         </View>
 
-        {/* PENDING STATUS */}
         {transaction.status === "pending" && (
           <>
             <Text style={styles.description}>{transaction.description}</Text>
@@ -549,75 +616,134 @@ export default function Transact() {
               <Text style={styles.creditsValue}>{transaction.credits}</Text>
             </View>
 
-            {/* PROVIDER VIEW - Can Accept/Decline */}
+            {isRequester && (
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={[styles.acceptButton, { paddingVertical: 8 }]}
+                >
+                  <Text style={[styles.acceptButtonText, { fontSize: 13 }]}>
+                    ✓ Accept Help
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.messageButton}>
+                  <Text style={[styles.messageButtonText, { fontSize: 13 }]}>
+                    💬 Message
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.cancelButton, { paddingVertical: 8 }]}
+                >
+                  <Text style={[styles.cancelButtonText, { fontSize: 13 }]}>
+                    ✕ Decline
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
             {isProvider && (
               <View style={styles.buttonContainer}>
                 <TouchableOpacity
                   style={[
                     styles.acceptButton,
-                    isProcessing && { opacity: 0.5 },
+                    { opacity: 0.5, paddingVertical: 8 },
                   ]}
-                  onPress={() => handleAccept(transaction.id)}
-                  disabled={isProcessing}
+                  disabled={true}
                 >
-                  <Text style={styles.acceptButtonText}>
-                    {acceptingTx === transaction.id
-                      ? "Accepting..."
-                      : "✓ Accept"}
+                  <Text style={[styles.acceptButtonText, { fontSize: 13 }]}>
+                    ▶️ Start Service
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.messageButton}
-                  onPress={() => handleMessage(transaction)}
                 >
-                  <Text style={styles.messageButtonText}>💬 Message</Text>
+                  <Text style={[styles.messageButtonText, { fontSize: 13 }]}>
+                    💬 Message
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[
-                    styles.cancelButton,
-                    isProcessing && { opacity: 0.5 },
-                  ]}
-                  onPress={() => handleDecline(transaction.id)}
-                  disabled={isProcessing}
+                  style={[styles.cancelButton, { paddingVertical: 8 }]}
                 >
-                  <Text style={styles.cancelButtonText}>
-                    {cancellingTx === transaction.id
-                      ? "Declining..."
-                      : "✕ Decline"}
+                  <Text style={[styles.cancelButtonText, { fontSize: 13 }]}>
+                    ✕ Cancel
                   </Text>
                 </TouchableOpacity>
               </View>
             )}
+          </>
+        )}
 
-            {/* REQUESTER VIEW - Waiting for provider to accept */}
-            {isRequester && (
+        {transaction.status === "awaiting_approval" && (
+          <>
+            <Text style={styles.description}>{transaction.description}</Text>
+            <View style={styles.creditsRow}>
+              <Text style={styles.creditsLabel}>Time Credits:</Text>
+              <Text style={styles.creditsValue}>{transaction.credits}</Text>
+            </View>
+            {isProvider && (
               <>
                 <View style={styles.waitingBanner}>
                   <Text style={styles.waitingIcon}>⏳</Text>
                   <Text style={styles.waitingText}>
-                    Waiting for {transaction.otherUserName} to accept your
-                    request
+                    Waiting for {transaction.otherUserName} to approve your
+                    help. The "Start Service" button will be enabled once they
+                    accept.
                   </Text>
                 </View>
                 <View style={styles.buttonContainer}>
                   <TouchableOpacity
-                    style={styles.messageButton}
-                    onPress={() => handleMessage(transaction)}
+                    style={[
+                      styles.acceptButton,
+                      { opacity: 0.5, paddingVertical: 8 },
+                    ]}
+                    disabled={true}
                   >
-                    <Text style={styles.messageButtonText}>💬 Message</Text>
+                    <Text style={[styles.acceptButtonText, { fontSize: 13 }]}>
+                      ▶️ Start Service
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.messageButton}>
+                    <Text style={[styles.messageButtonText, { fontSize: 13 }]}>
+                      💬 Message
+                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    style={[styles.cancelButton, { paddingVertical: 8 }]}>
+                    <Text style={[styles.cancelButtonText, { fontSize: 13 }]}>
+                      ✕ Cancel
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+            {isRequester && (
+              <>
+                <View style={styles.waitingBanner}>
+                  <Text style={styles.waitingIcon}>📬</Text>
+                  <Text style={styles.waitingText}>
+                    {transaction.otherUserName} accepted your request.
+                  </Text>
+                </View>
+                <View style={styles.buttonContainer}>
+                  <TouchableOpacity
                     style={[
-                      styles.cancelButton,
+                      styles.acceptButton,
+                      { paddingVertical: 8 },
                       isProcessing && { opacity: 0.5 },
                     ]}
-                    onPress={() => handleCancel(transaction.id)}
+                    onPress={() => handleAccept(transaction)}
                     disabled={isProcessing}
                   >
-                    <Text style={styles.cancelButtonText}>
-                      {cancellingTx === transaction.id
-                        ? "Cancelling..."
-                        : "✕ Cancel Request"}
+                    <Text style={[styles.acceptButtonText, { fontSize: 13 }]}>
+                      {acceptingTx === transaction.id ? "Accepting..." : "✓ Accept Help"}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.messageButton}>
+                    <Text style={[styles.messageButtonText, { fontSize: 13 }]}>
+                      💬 Message
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.cancelButton, { paddingVertical: 8 }]}>
+                    <Text style={[styles.cancelButtonText, { fontSize: 13 }]}>
+                      ✕ Decline
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -626,7 +752,76 @@ export default function Transact() {
           </>
         )}
 
-        {/* IN PROGRESS STATUS */}
+        {transaction.status === "approved" && (
+          
+          <>
+            <Text style={styles.description}>{transaction.description}</Text>
+            <View style={styles.creditsRow}>
+              <Text style={styles.creditsLabel}>Time Credits:</Text>
+              <Text style={styles.creditsValue}>{transaction.credits}</Text>
+            </View>
+
+            {isProvider && (
+              <>
+                <View style={styles.waitingBanner}>
+                  <Text style={styles.waitingIcon}>👍</Text>
+                  <Text style={styles.waitingText}>
+                    Request approved! You can now start the service.
+                  </Text>
+                </View>
+                <View style={styles.buttonContainer}>
+                  <TouchableOpacity
+                    style={[
+                      styles.acceptButton, { paddingVertical: 8 },
+                      isProcessing && { opacity: 0.5 },
+                    ]}
+                    onPress={() => handleStartService(transaction.id)}
+                    disabled={isProcessing}
+                  >
+                    <Text style={[styles.acceptButtonText, { fontSize: 13 }]}>
+                      {acceptingTx === transaction.id
+                        ? "Starting..."
+                        : "▶️ Start Service"}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.messageButton}
+                    onPress={() => handleMessage(transaction)}
+                  >
+                    <Text style={[styles.messageButtonText, { fontSize: 13 }]}>💬 Message</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.cancelButton, { paddingVertical: 8 },
+                      isProcessing && { opacity: 0.5 },
+                    ]}
+                    onPress={() => handleCancel(transaction.id)}
+                    disabled={isProcessing}
+                  >
+                    <Text style={[styles.cancelButtonText, { fontSize: 13 }]}>✕ Cancel</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+
+            {isRequester && (
+              <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                  style={styles.messageButton}
+                  onPress={() => handleMessage(transaction)}
+                >
+                  <Text style={[styles.messageButtonText, { fontSize: 13 }]}>💬 Message</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.cancelButton, { paddingVertical: 8 }]}
+                  onPress={() => handleCancel(transaction.id)}
+                >
+                  <Text style={[styles.cancelButtonText, { fontSize: 13 }]}>✕ Cancel</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </>
+        )}
         {transaction.status === "in_progress" && (
           <>
             <Text style={styles.progressLabel}>Progress</Text>
@@ -634,28 +829,30 @@ export default function Transact() {
             <Text style={styles.progressText}>{transaction.progress}%</Text>
 
             {isProvider && (
-              <View style={styles.buttonContainer}>
-                <TouchableOpacity
-                  style={styles.messageButton}
-                  onPress={() => handleMessage(transaction)}
-                >
-                  <Text style={styles.messageButtonText}>💬 Message</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.completeButton,
-                    isProcessing && { opacity: 0.5 },
-                  ]}
-                  onPress={() => handleComplete(transaction)}
-                  disabled={isProcessing}
-                >
-                  <Text style={styles.completeButtonText}>
-                    {completingTx === transaction.id
-                      ? "Completing..."
-                      : "✓ Mark as Complete"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+              <>
+                <View style={styles.buttonContainer}>
+                  <TouchableOpacity
+                    style={[
+                      styles.acceptButton,
+                      isProcessing && { opacity: 0.5 },
+                    ]}
+                    onPress={() => handleComplete(transaction)}
+                    disabled={isProcessing}
+                  >
+                    <Text style={styles.acceptButtonText}>
+                      {completingTx === transaction.id
+                        ? "Completing..."
+                        : "▶️ Mark as Complete"}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.messageButton}
+                    onPress={() => handleMessage(transaction)}
+                  >
+                    <Text style={styles.messageButtonText}>💬 Message</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
             )}
 
             {isRequester && (
@@ -673,7 +870,6 @@ export default function Transact() {
           </>
         )}
 
-        {/* COMPLETED STATUS */}
         {transaction.status === "completed" && (
           <>
             <Text style={styles.completedInfo}>
