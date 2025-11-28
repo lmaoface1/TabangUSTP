@@ -7,7 +7,6 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isSigningUp, setIsSigningUp] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -18,30 +17,17 @@ export const AuthProvider = ({ children }) => {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth state change:", event, session?.user?.id);
-      
-      // PREVENT auto-sign-in after signup
-      if (event === 'SIGNED_IN' && isSigningUp) {
-        console.log("Preventing auto-sign-in after signup");
-        // Immediately sign out the user after signup
-        await supabase.auth.signOut();
-        setIsSigningUp(false);
-        return;
-      }
-      
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
     });
 
     return () => subscription.unsubscribe();
-  }, [isSigningUp]);
+  }, []);
 
   const signUp = async (email, password, userData = {}) => {
     try {
-      setIsSigningUp(true);
-      
       // Create auth user WITHOUT auto-sign-in
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email,
@@ -56,7 +42,7 @@ export const AuthProvider = ({ children }) => {
       // If user is created successfully, update their profile
       if (authData?.user) {
         // Use a small delay to ensure the profile exists (created by trigger)
-        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await new Promise((resolve) => setTimeout(resolve, 1500));
 
         const { error: profileError } = await supabase
           .from("profiles")
@@ -70,17 +56,13 @@ export const AuthProvider = ({ children }) => {
 
         if (profileError) {
           console.error("Profile update error:", profileError);
+          // Don't throw here - the account was created, just profile update failed
         }
       }
 
-      // Ensure user is signed out after signup
-      await supabase.auth.signOut();
-      setIsSigningUp(false);
-      
       return { data: authData, error: null };
     } catch (error) {
       console.error("Sign up error:", error);
-      setIsSigningUp(false);
       return { data: null, error };
     }
   };
