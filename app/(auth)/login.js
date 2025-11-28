@@ -149,7 +149,7 @@ export default function Login() {
               ]}
               placeholder="Enter Your School ID"
               placeholderTextColor="#A9A9A9"
-              keyboardType="numeric"
+              keyboardType="default"
               value={schoolId}
               onChangeText={(text) => {
                 setSchoolId(text);

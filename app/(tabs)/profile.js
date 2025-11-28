@@ -412,19 +412,6 @@ const Profile = () => {
         <View style={profileStyles.section}>
           <View style={profileStyles.sectionHeader}>
             <Text style={profileStyles.sectionTitle}>Featured Works</Text>
-            <TouchableOpacity
-              onPress={() => pickAndUploadImage("work")}
-              disabled={uploadingImage}
-            >
-              <Text
-                style={[
-                  profileStyles.editIcon,
-                  uploadingImage && { opacity: 0.5 },
-                ]}
-              >
-                +
-              </Text>
-            </TouchableOpacity>
           </View>
           <ScrollView
             horizontal

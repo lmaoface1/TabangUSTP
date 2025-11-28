@@ -15,12 +15,13 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
+import { createClient } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import authStyles from "../../styles/login-signupStyles";
 
 export default function SignUp() {
   const router = useRouter();
-  const { signUp } = useAuth();
+
   const [loading, setLoading] = useState(false);
 
   const [step, setStep] = useState(1);
@@ -47,7 +48,7 @@ export default function SignUp() {
   const handleInputChange = (field, value) => {
     let newErrors = { ...errors };
 
-    //School ID Validator
+    // 1. School ID Validator
     if (field === "schoolId") {
       if (/[^0-9]/.test(value)) {
         newErrors.schoolId = "School ID must contain only numbers";
@@ -56,7 +57,7 @@ export default function SignUp() {
       }
     }
 
-    //Name Validator
+    // 2. Name Validator
     if (field === "firstName" || field === "lastName") {
       if (/[^a-zA-Z\s]/.test(value)) {
         newErrors[field] = "Name should only contain letters";
@@ -65,7 +66,7 @@ export default function SignUp() {
       }
     }
 
-    //Password Validator
+    // 3. Password Validator
     if (field === "password") {
       if (value.length > 0 && value.length < 6) {
         newErrors.password = "Password is too short";
@@ -74,7 +75,7 @@ export default function SignUp() {
       }
     }
 
-    //Confirm Password Match
+    // 4. Confirm Password Match
     if (field === "confirmPassword") {
       if (value !== formData.password) {
         newErrors.confirmPassword = "Passwords do not match";
@@ -90,21 +91,18 @@ export default function SignUp() {
   const handleNext = () => {
     const { schoolId, firstName, lastName } = formData;
 
-    // Check for empty fields
     if (!schoolId || !firstName || !lastName) {
       Alert.alert("Error", "Please fill in all fields");
       return;
     }
 
-    // Check for existing errors
     if (errors.schoolId || errors.firstName || errors.lastName) {
       Alert.alert("Error", "Please fix the errors highlighted in red.");
       return;
     }
 
-    // Length checks
     if (schoolId.length < 10 || schoolId.length > 10) {
-      Alert.alert("Error", "School ID should be exactly 10 digits");
+      Alert.alert("Error", "School ID must be exactly 10 digits");
       return;
     }
     if (firstName.trim().length < 2) {
@@ -139,31 +137,55 @@ export default function SignUp() {
     setLoading(true);
 
     try {
-      // Attempt Sign Up
-      const { data, error } = await signUp(authEmail, formData.password, {
-        first_name: formData.firstName.trim(),
-        last_name: formData.lastName.trim(),
-        school_id: formData.schoolId,
+      const tempSupabase = createClient(
+        supabase.supabaseUrl,
+        supabase.supabaseKey,
+        {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+          },
+        }
+      );
+      const { data, error } = await tempSupabase.auth.signUp({
+        email: authEmail,
+        password: formData.password,
+        options: {
+          data: {
+            first_name: formData.firstName.trim(),
+            last_name: formData.lastName.trim(),
+            school_id: formData.schoolId,
+          },
+        },
       });
 
       setLoading(false);
 
       if (error) {
-        Alert.alert("Sign Up Error", error.message);
-      } else {
-        // IMMEDIATELY redirect to login before showing success message
-        router.replace("/(auth)/login");
-        
-        // Show success message after a short delay to ensure navigation completes
-        setTimeout(() => {
+        if (error.message.includes("rate limit")) {
           Alert.alert(
-            "Success",
-            "Account created successfully! You can now log in."
+            "Too Many Attempts",
+            "You are signing up too fast. Please wait a while before trying again."
           );
-        }, 300);
+        } else if (error.message.includes("already registered")) {
+          Alert.alert(
+            "Account Exists",
+            "This School ID is already registered. Please Log In."
+          );
+        } else {
+          Alert.alert("Sign Up Error", error.message);
+        }
+      } else {
+        Alert.alert(
+          "Success",
+          "Account created successfully! You can now log in with your School ID.",
+          [{ text: "OK", onPress: () => router.replace("/(auth)/login") }]
+        );
       }
     } catch (err) {
       setLoading(false);
+      console.error(err);
       Alert.alert("Error", "An unexpected error occurred.");
     }
   };
@@ -201,6 +223,7 @@ export default function SignUp() {
             {/* STEP 1 */}
             {step === 1 && (
               <>
+                {/* SCHOOL ID */}
                 <Text style={authStyles.inputLabel}>School ID Number</Text>
                 <TextInput
                   style={[
@@ -214,7 +237,7 @@ export default function SignUp() {
                   value={formData.schoolId}
                   onChangeText={(value) => handleInputChange("schoolId", value)}
                   autoCapitalize="none"
-                  keyboardType="numeric"
+                  keyboardType="default"
                 />
                 {errors.schoolId ? (
                   <Text style={authStyles.errorText}>{errors.schoolId}</Text>
