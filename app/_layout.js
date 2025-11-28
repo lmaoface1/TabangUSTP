@@ -46,7 +46,7 @@ export default function RootLayout() {
             name="createpost/request"
             options={{
               headerTintColor: "#FFFFFF",
-              headerTitle: "Post a Rquest",
+              headerTitle: "Post a Request",
               headerStyle: { backgroundColor: "#19191D" },
               headerTitleStyle: {
                 color: "#FFFFFF",

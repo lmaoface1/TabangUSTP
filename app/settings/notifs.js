@@ -4,6 +4,7 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
+  Image,
 } from "react-native";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -46,17 +47,17 @@ export default function Notifs() {
   const getNotificationIcon = (type) => {
     switch (type) {
       case "message":
-        return "💬";
+        return require("../../assets/notifIcons/newmessage.png");
       case "transaction":
-        return "🤝";
+        return require("../../assets/notifIcons/done.png");
       case "offer":
-        return "✨";
+        return require("../../assets/notifIcons/offers.png");
       case "request":
-        return "📄";
+        return require("../../assets/notifIcons/listrequest.png");
       case "credits":
-        return "🎊";
+        return require("../../assets/notifIcons/success.png");
       default:
-        return "🔔";
+        return require("../../assets/mainIcons/notifIcon.png");
     }
   };
 
@@ -67,7 +68,7 @@ export default function Notifs() {
       activeOpacity={0.7}
     >
       <View style={styles.iconContainer}>
-        <Text style={styles.icon}>{getNotificationIcon(item.type)}</Text>
+        <Image source={getNotificationIcon(item.type)} style={styles.icon} />
       </View>
       <View style={styles.contentContainer}>
         <Text style={styles.notificationTitle}>{item.title}</Text>
@@ -168,8 +169,8 @@ const styles = StyleSheet.create({
     borderLeftColor: "#FFC107",
   },
   iconContainer: {
-    width: 40,
-    height: 40,
+    width: 45,
+    height: 45,
     borderRadius: 20,
     backgroundColor: "#333",
     justifyContent: "center",
@@ -177,7 +178,9 @@ const styles = StyleSheet.create({
     marginRight: 15,
   },
   icon: {
-    fontSize: 20,
+    width: 25,
+    height: 25,
+    tintColor: "#FFC107",
   },
   contentContainer: {
     flex: 1,
