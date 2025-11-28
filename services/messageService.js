@@ -1,24 +1,24 @@
 import { supabase } from '../lib/supabase';
 import { notifyNewMessage } from './notificationService';
 
-// Get or create conversation
 export const getOrCreateConversation = async (otherUserId, transactionId = null) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No user logged in');
 
-    // Check if conversation exists
     const { data: existing, error: findError } = await supabase
       .from('conversations')
       .select('*')
-      .or(`and(participant_1.eq.${user.id},participant_2.eq.${otherUserId}),and(participant_1.eq.${otherUserId},participant_2.eq.${user.id})`)
-      .single();
+      .or(`and(participant_1.eq.${user.id},participant_2.eq.${otherUserId}),and(participant_1.eq.${otherUserId},participant_2.eq.${user.id})`);
 
-    if (existing) {
-      return { data: existing, error: null };
+    if (findError && findError.code !== 'PGRST116') {
+      throw findError;
     }
 
-    // Create new conversation
+    if (existing && existing.length > 0) {
+      return { data: existing[0], error: null };
+    }
+
     const { data, error } = await supabase
       .from('conversations')
       .insert([{
@@ -27,18 +27,16 @@ export const getOrCreateConversation = async (otherUserId, transactionId = null)
         transaction_id: transactionId,
         last_message_at: new Date().toISOString(),
       }])
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('Error getting/creating conversation:', error);
     return { data: null, error };
   }
 };
 
-// Get user's conversations with enhanced data
 export const getConversations = async () => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -74,20 +72,17 @@ export const getConversations = async () => {
 
     if (error) throw error;
 
-    // Transform data to include other user info
     const transformedData = data.map(conv => {
       const otherUser = conv.participant_1 === user.id 
         ? conv.participant_2_profile 
         : conv.participant_1_profile;
       
-      // Get last message (sorted by created_at)
       const sortedMessages = conv.messages ? 
         [...conv.messages].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)) 
         : [];
       
       const lastMessage = sortedMessages[0] || null;
 
-      // Count unread messages from other user
       const unreadCount = conv.messages 
         ? conv.messages.filter(m => !m.is_read && m.sender_id !== user.id).length 
         : 0;
@@ -100,7 +95,6 @@ export const getConversations = async () => {
       };
     });
 
-    // Sort by last message time (most recent first)
     transformedData.sort((a, b) => {
       const timeA = a.lastMessage?.created_at || a.last_message_at || a.created_at;
       const timeB = b.lastMessage?.created_at || b.last_message_at || b.created_at;
@@ -114,7 +108,6 @@ export const getConversations = async () => {
   }
 };
 
-// Get messages for a conversation
 export const getMessages = async (conversationId) => {
   try {
     const { data, error } = await supabase
@@ -138,7 +131,6 @@ export const getMessages = async (conversationId) => {
   }
 };
 
-// Send a message (with optional attachment)
 export const sendMessage = async (
   conversationId, 
   content, 
@@ -153,26 +145,23 @@ export const sendMessage = async (
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No user logged in');
 
-    // Insert message (use empty string if content is null/undefined)
     const { data: message, error: messageError } = await supabase
       .from('messages')
       .insert([{
         conversation_id: conversationId,
         sender_id: user.id,
-        content: content || '', // ✅ Use empty string instead of null
+        content: content || '',
         attachment_url: attachmentUrl,
         attachment_name: attachmentName,
         attachment_type: attachmentType,
         attachment_size: attachmentSize,
       }])
-      .select()
-      .single();
+      .select();
 
     if (messageError) throw messageError;
 
-    // Update conversation last_message_at and preview
     const previewText = attachmentUrl 
-      ? (content || `📎 Photo`) // ✅ Show "Photo" for image-only messages
+      ? (content || `📎 Photo`)
       : (content || '');
 
     await supabase
@@ -183,37 +172,33 @@ export const sendMessage = async (
       })
       .eq('id', conversationId);
 
-    // ✅ NOTIFICATION: Notify recipient about new message
     if (recipientId && senderName) {
       await notifyNewMessage(recipientId, senderName, previewText);
     } else {
-      // Fallback: Get recipient from conversation
-      const { data: conv } = await supabase
+      const { data: convData } = await supabase
         .from('conversations')
         .select('participant_1, participant_2')
-        .eq('id', conversationId)
-        .single();
+        .eq('id', conversationId);
 
-      if (conv) {
+      if (convData && convData.length > 0) {
+        const conv = convData[0];
         const recipient = conv.participant_1 === user.id ? conv.participant_2 : conv.participant_1;
-        const { data: profile } = await supabase
+        const { data: profileData } = await supabase
           .from('profiles')
           .select('full_name')
-          .eq('id', user.id)
-          .single();
+          .eq('id', user.id);
         
-        await notifyNewMessage(recipient, profile?.full_name || 'Someone', previewText);
+        await notifyNewMessage(recipient, profileData?.[0]?.full_name || 'Someone', previewText);
       }
     }
 
-    return { data: message, error: null };
+    return { data: message?.[0], error: null };
   } catch (error) {
     console.error('Error sending message:', error);
     return { data: null, error };
   }
 };
 
-// Mark messages as read
 export const markMessagesAsRead = async (conversationId) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -234,7 +219,6 @@ export const markMessagesAsRead = async (conversationId) => {
   }
 };
 
-// Subscribe to new messages (real-time)
 export const subscribeToMessages = (conversationId, callback) => {
   const subscription = supabase
     .channel(`messages:${conversationId}`)
@@ -255,7 +239,6 @@ export const subscribeToMessages = (conversationId, callback) => {
   return subscription;
 };
 
-// Subscribe to conversation updates
 export const subscribeToConversations = (userId, callback) => {
   const subscription = supabase
     .channel(`conversations:${userId}`)
@@ -276,7 +259,6 @@ export const subscribeToConversations = (userId, callback) => {
   return subscription;
 };
 
-// Unsubscribe from messages
 export const unsubscribeFromMessages = (subscription) => {
   if (subscription) {
     supabase.removeChannel(subscription);

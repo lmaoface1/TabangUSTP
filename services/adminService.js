@@ -1,8 +1,4 @@
 import { supabase } from '../lib/supabase';
-
-// ============ AUTHENTICATION ============
-
-// Check if current user is admin
 export const isAdmin = async () => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -11,20 +7,20 @@ export const isAdmin = async () => {
     const { data, error } = await supabase
       .from('profiles')
       .select('role')
-      .eq('id', user.id)
-      .single();
+      .eq('id', user.id);
 
-    if (error) return false;
-    return data.role === 'admin';
+    if (error) {
+      console.error('Error checking admin status:', error);
+      return false;
+    }
+
+    return data?.[0]?.role === 'admin';
   } catch (error) {
     console.error('Error checking admin status:', error);
     return false;
   }
 };
 
-// ============ DASHBOARD STATS ============
-
-// Get dashboard overview stats
 export const getDashboardStats = async () => {
   try {
     const [users, transactions, requests, offers] = await Promise.all([
@@ -34,7 +30,6 @@ export const getDashboardStats = async () => {
       supabase.from('offers').select('id', { count: 'exact', head: true }),
     ]);
 
-    // Get total credits in circulation
     const { data: creditData } = await supabase
       .from('profiles')
       .select('time_credits');
@@ -57,7 +52,6 @@ export const getDashboardStats = async () => {
   }
 };
 
-// Get recent activity
 export const getRecentActivity = async (limit = 10) => {
   try {
     const { data, error } = await supabase
@@ -82,9 +76,6 @@ export const getRecentActivity = async (limit = 10) => {
   }
 };
 
-// ============ USER MANAGEMENT ============
-
-// Get all users with pagination
 export const getAllUsers = async (page = 1, limit = 20, searchQuery = '') => {
   try {
     const start = (page - 1) * limit;
@@ -109,11 +100,10 @@ export const getAllUsers = async (page = 1, limit = 20, searchQuery = '') => {
   }
 };
 
-// Get user details with transaction history
 export const getUserDetails = async (userId) => {
   try {
-    const [profile, transactions, requests, offers] = await Promise.all([
-      supabase.from('profiles').select('*').eq('id', userId).single(),
+    const [profileRes, transactions, requests, offers] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', userId),
       supabase.from('transactions')
         .select('*')
         .or(`requester_id.eq.${userId},provider_id.eq.${userId}`)
@@ -125,7 +115,7 @@ export const getUserDetails = async (userId) => {
 
     return {
       data: {
-        profile: profile.data,
+        profile: profileRes.data?.[0] || null,
         transactions: transactions.data || [],
         requests: requests.data || [],
         offers: offers.data || [],
@@ -138,12 +128,10 @@ export const getUserDetails = async (userId) => {
   }
 };
 
-// Ban user - FIXED VERSION
 export const banUser = async (userId, reason) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
-    // First, update the user role
     const { data, error } = await supabase
       .from('profiles')
       .update({ role: 'banned' })
@@ -154,7 +142,6 @@ export const banUser = async (userId, reason) => {
       throw error;
     }
 
-    // Then log the admin action
     await supabase.from('admin_actions').insert([{
       admin_id: user.id,
       action_type: 'ban_user',
@@ -163,26 +150,23 @@ export const banUser = async (userId, reason) => {
       reason,
     }]);
 
-    // Fetch the updated user data
     const { data: updatedUser } = await supabase
       .from('profiles')
       .select('*')
-      .eq('id', userId)
-      .single();
+      .eq('id', userId);
 
-    return { data: updatedUser, error: null };
+
+    return { data: updatedUser?.[0], error: null };
   } catch (error) {
     console.error('Error banning user:', error);
     return { data: null, error };
   }
 };
 
-// Unban user - FIXED VERSION
 export const unbanUser = async (userId) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
-    // Update user role
     const { data, error } = await supabase
       .from('profiles')
       .update({ role: 'user' })
@@ -193,7 +177,6 @@ export const unbanUser = async (userId) => {
       throw error;
     }
 
-    // Log action
     await supabase.from('admin_actions').insert([{
       admin_id: user.id,
       action_type: 'unban_user',
@@ -201,26 +184,22 @@ export const unbanUser = async (userId) => {
       target_id: userId,
     }]);
 
-    // Fetch updated user
     const { data: updatedUser } = await supabase
       .from('profiles')
       .select('*')
-      .eq('id', userId)
-      .single();
+      .eq('id', userId);
 
-    return { data: updatedUser, error: null };
+    return { data: updatedUser?.[0], error: null };
   } catch (error) {
     console.error('Error unbanning user:', error);
     return { data: null, error };
   }
 };
 
-// Adjust user credits - FIXED VERSION
 export const adjustUserCredits = async (userId, newAmount, reason) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
-    // Update credits
     const { data, error } = await supabase
       .from('profiles')
       .update({ time_credits: newAmount })
@@ -231,7 +210,6 @@ export const adjustUserCredits = async (userId, newAmount, reason) => {
       throw error;
     }
 
-    // Log action
     await supabase.from('admin_actions').insert([{
       admin_id: user.id,
       action_type: 'adjust_credits',
@@ -241,21 +219,18 @@ export const adjustUserCredits = async (userId, newAmount, reason) => {
       reason,
     }]);
 
-    // Fetch updated user
     const { data: updatedUser } = await supabase
       .from('profiles')
       .select('*')
-      .eq('id', userId)
-      .single();
+      .eq('id', userId);
 
-    return { data: updatedUser, error: null };
+    return { data: updatedUser?.[0], error: null };
   } catch (error) {
     console.error('Error adjusting credits:', error);
     return { data: null, error };
   }
 };
 
-// Delete user account
 export const deleteUserAccount = async (userId, reason) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -268,13 +243,10 @@ export const deleteUserAccount = async (userId, reason) => {
       reason,
     }]);
 
-    // Note: This only marks as deleted, actual deletion should be done carefully
     const { data, error } = await supabase
       .from('profiles')
       .update({ role: 'deleted' })
-      .eq('id', userId)
-      .select()
-      .single();
+      .eq('id', userId);
 
     if (error) throw error;
     return { data, error: null };
@@ -284,14 +256,10 @@ export const deleteUserAccount = async (userId, reason) => {
   }
 };
 
-// ============ CONTENT MODERATION ============
-
-// Delete post (request or offer)
 export const deletePost = async (type, postId, reason) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     
-    // Log action
     await supabase.from('admin_actions').insert([{
       admin_id: user.id,
       action_type: 'delete_post',
@@ -300,7 +268,6 @@ export const deletePost = async (type, postId, reason) => {
       reason,
     }]);
 
-    // Delete post
     const table = type === 'request' ? 'requests' : 'offers';
     const { error } = await supabase
       .from(table)
@@ -315,7 +282,6 @@ export const deletePost = async (type, postId, reason) => {
   }
 };
 
-// Get all requests/offers for moderation
 export const getContentForModeration = async (type = 'requests') => {
   try {
     const { data, error } = await supabase
@@ -335,9 +301,6 @@ export const getContentForModeration = async (type = 'requests') => {
   }
 };
 
-// ============ ADMIN ACTIONS LOG ============
-
-// Get admin actions log
 export const getAdminActions = async (limit = 50) => {
   try {
     const { data, error } = await supabase
@@ -357,9 +320,6 @@ export const getAdminActions = async (limit = 50) => {
   }
 };
 
-// ============ ANALYTICS ============
-
-// Get user growth data (last 30 days)
 export const getUserGrowthData = async () => {
   try {
     const { data, error } = await supabase
@@ -370,7 +330,6 @@ export const getUserGrowthData = async () => {
 
     if (error) throw error;
 
-    // Group by date
     const growthData = {};
     data?.forEach(user => {
       const date = new Date(user.created_at).toLocaleDateString();
@@ -384,7 +343,6 @@ export const getUserGrowthData = async () => {
   }
 };
 
-// Get transaction volume data
 export const getTransactionVolumeData = async () => {
   try {
     const { data, error } = await supabase
@@ -414,7 +372,6 @@ export const getTransactionVolumeData = async () => {
   }
 };
 
-// Get top users by transactions
 export const getTopUsers = async (limit = 10) => {
   try {
     const { data, error } = await supabase
@@ -427,7 +384,6 @@ export const getTopUsers = async (limit = 10) => {
 
     if (error) throw error;
 
-    // Count transactions per user
     const userCounts = {};
     data?.forEach(tx => {
       const userId = tx.provider_id;
@@ -440,7 +396,6 @@ export const getTopUsers = async (limit = 10) => {
       userCounts[userId].transactionCount += 1;
     });
 
-    // Sort and limit
     const topUsers = Object.values(userCounts)
       .sort((a, b) => b.transactionCount - a.transactionCount)
       .slice(0, limit);

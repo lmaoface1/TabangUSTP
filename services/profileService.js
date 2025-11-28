@@ -1,6 +1,5 @@
 import { supabase } from "../lib/supabase";
 
-// Get user profile
 export const getUserProfile = async (userId = null) => {
   try {
     let targetUserId = userId;
@@ -16,18 +15,20 @@ export const getUserProfile = async (userId = null) => {
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
-      .eq("id", targetUserId)
-      .single();
+      .eq("id", targetUserId);
 
-    if (error) throw error;
-    return { data, error: null };
+    if (error && error.code !== 'PGRST116') {
+      throw error;
+    }
+
+    const profile = Array.isArray(data) ? data[0] : data;
+    return { data: profile || null, error: null };
   } catch (error) {
     console.error("Error fetching profile:", error);
     return { data: null, error };
   }
 };
 
-// Update user profile
 export const updateUserProfile = async (updates) => {
   try {
     const {
@@ -39,20 +40,16 @@ export const updateUserProfile = async (updates) => {
       .from("profiles")
       .update({ ...updates, updated_at: new Date() })
       .eq("id", user.id)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error("Error updating profile:", error);
     return { data: null, error };
   }
 };
 
-// ============ CREDIT FUNCTIONS ============
-
-// Get user credits
 export const getUserCredits = async (userId = null) => {
   try {
     let targetUserId = userId;
@@ -68,36 +65,36 @@ export const getUserCredits = async (userId = null) => {
     const { data, error } = await supabase
       .from("profiles")
       .select("time_credits")
-      .eq("id", targetUserId)
-      .single();
+      .eq("id", targetUserId);
 
-    if (error) throw error;
-    return { data: data?.time_credits || 0, error: null };
+    if (error && error.code !== 'PGRST116') {
+      throw error;
+    }
+
+    const credits = Array.isArray(data) ? data[0] : data;
+    return { data: credits?.time_credits || 0, error: null };
   } catch (error) {
     console.error("Error fetching credits:", error);
     return { data: 0, error };
   }
 };
 
-// Update user credits
 export const updateUserCredits = async (userId, newCredits) => {
   try {
     const { data, error } = await supabase
       .from("profiles")
       .update({ time_credits: newCredits, updated_at: new Date() })
       .eq("id", userId)
-      .select("time_credits")
-      .single();
+      .select("time_credits");
 
     if (error) throw error;
-    return { data: data?.time_credits, error: null };
+    return { data: data?.[0]?.time_credits, error: null };
   } catch (error) {
     console.error("Error updating credits:", error);
     return { data: null, error };
   }
 };
 
-// Add credits to user
 export const addCredits = async (userId, amount) => {
   try {
     // Get current credits
@@ -105,28 +102,28 @@ export const addCredits = async (userId, amount) => {
       .from("profiles")
       .select("time_credits")
       .eq("id", userId)
-      .single();
+      
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      throw fetchError;
+    }
 
-    if (fetchError) throw fetchError;
-
-    const newCredits = (profile.time_credits || 0) + amount;
+    const currentProfile = Array.isArray(profile) ? profile[0] : profile;
+    const newCredits = (currentProfile?.time_credits || 0) + amount;
 
     const { data, error } = await supabase
       .from("profiles")
       .update({ time_credits: newCredits, updated_at: new Date() })
       .eq("id", userId)
-      .select("time_credits")
-      .single();
+      .select("time_credits");
 
     if (error) throw error;
-    return { data: data?.time_credits, error: null };
+    return { data: data?.[0]?.time_credits, error: null };
   } catch (error) {
     console.error("Error adding credits:", error);
     return { data: null, error };
   }
 };
 
-// Subtract credits from user
 export const subtractCredits = async (userId, amount) => {
   try {
     // Get current credits
@@ -134,11 +131,13 @@ export const subtractCredits = async (userId, amount) => {
       .from("profiles")
       .select("time_credits")
       .eq("id", userId)
-      .single();
+      
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      throw fetchError;
+    }
 
-    if (fetchError) throw fetchError;
-
-    const currentCredits = profile.time_credits || 0;
+    const currentProfile = Array.isArray(profile) ? profile[0] : profile;
+    const currentCredits = currentProfile?.time_credits || 0;
     if (currentCredits < amount) {
       throw new Error("Insufficient credits");
     }
@@ -149,28 +148,23 @@ export const subtractCredits = async (userId, amount) => {
       .from("profiles")
       .update({ time_credits: newCredits, updated_at: new Date() })
       .eq("id", userId)
-      .select("time_credits")
-      .single();
+      .select("time_credits");
 
     if (error) throw error;
-    return { data: data?.time_credits, error: null };
+    return { data: data?.[0]?.time_credits, error: null };
   } catch (error) {
     console.error("Error subtracting credits:", error);
     return { data: null, error };
   }
 };
 
-// Transfer credits from one user to another
 export const transferCredits = async (fromUserId, toUserId, amount) => {
   try {
-    // Subtract from sender
     const subtractResult = await subtractCredits(fromUserId, amount);
     if (subtractResult.error) throw subtractResult.error;
 
-    // Add to receiver
     const addResult = await addCredits(toUserId, amount);
     if (addResult.error) {
-      // Rollback: add back to sender
       await addCredits(fromUserId, amount);
       throw addResult.error;
     }
@@ -181,10 +175,6 @@ export const transferCredits = async (fromUserId, toUserId, amount) => {
     return { success: false, error };
   }
 };
-
-// ============ SKILLS FUNCTIONS ============
-
-// Get all available skills
 export const getAllSkills = async () => {
   try {
     const { data, error } = await supabase
@@ -200,7 +190,6 @@ export const getAllSkills = async () => {
   }
 };
 
-// Get user skills
 export const getUserSkills = async (userId = null) => {
   try {
     let targetUserId = userId;
@@ -235,7 +224,6 @@ export const getUserSkills = async (userId = null) => {
   }
 };
 
-// Add skill to user
 export const addUserSkill = async (skillId, proficiencyLevel = "beginner") => {
   try {
     const {
@@ -252,17 +240,15 @@ export const addUserSkill = async (skillId, proficiencyLevel = "beginner") => {
           proficiency_level: proficiencyLevel,
         },
       ])
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error("Error adding skill:", error);
     return { data: null, error };
   }
 };
-// TEST FUNCTION - Add this temporarily
 export const testCreditUpdate = async (userId, newCredits) => {
   try {
     console.log(`🧪 TEST: Updating user ${userId} to ${newCredits} credits`);
@@ -272,7 +258,6 @@ export const testCreditUpdate = async (userId, newCredits) => {
       .update({ time_credits: newCredits, updated_at: new Date() })
       .eq('id', userId)
       .select()
-      .single();
 
     if (error) {
       console.error('❌ TEST FAILED:', error);
@@ -280,14 +265,13 @@ export const testCreditUpdate = async (userId, newCredits) => {
     }
 
     console.log('✅ TEST SUCCESS:', data);
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('❌ TEST ERROR:', error);
     return { data: null, error };
   }
 };
 
-// Remove skill from user
 export const removeUserSkill = async (userSkillId) => {
   try {
     const { error } = await supabase

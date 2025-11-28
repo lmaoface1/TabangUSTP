@@ -6,7 +6,6 @@ import {
   createNotification,
 } from "./notificationService";
 
-// Get user's transactions
 export const getTransactions = async (status = null) => {
   try {
     const {
@@ -56,21 +55,22 @@ export const getTransactions = async (status = null) => {
   }
 };
 
-// Validate if user has enough credits
 export const validateCredits = async (userId, requiredCredits) => {
   try {
     const { data, error } = await supabase
       .from("profiles")
       .select("time_credits")
-      .eq("id", userId)
-      .single();
+      .eq("id", userId);
 
-    if (error) throw error;
+    if (error && error.code !== 'PGRST116') {
+      throw error;
+    }
 
-    const hasEnough = data.time_credits >= requiredCredits;
+    const profile = Array.isArray(data) ? data[0] : data;
+    const hasEnough = (profile?.time_credits || 0) >= requiredCredits;
     return {
       hasEnough,
-      currentCredits: data.time_credits,
+      currentCredits: profile?.time_credits || 0,
       error: null,
     };
   } catch (error) {
@@ -79,8 +79,6 @@ export const validateCredits = async (userId, requiredCredits) => {
   }
 };
 
-// Create a new transaction (when user initiates from browse/details)
-// This creates a PENDING transaction that the PROVIDER must accept
 export const createTransaction = async (transactionData) => {
   try {
     const {
@@ -88,7 +86,6 @@ export const createTransaction = async (transactionData) => {
     } = await supabase.auth.getUser();
     if (!user) throw new Error("No user logged in");
 
-    // Validate requester has enough credits
     const { hasEnough, currentCredits } = await validateCredits(
       transactionData.requester_id,
       transactionData.credits
@@ -104,24 +101,19 @@ export const createTransaction = async (transactionData) => {
       };
     }
 
-    // Create transaction with PENDING status
-    // The PROVIDER must accept before it moves to in_progress
     const { data, error } = await supabase
       .from("transactions")
       .insert([
         {
           ...transactionData,
-          status: "pending", // ✅ STARTS AS PENDING
+          status: "pending",
           progress: 0,
         },
       ])
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
 
-    // ✅ NOTIFICATION: Notify PROVIDER about new request
-    // Provider will see "New Request" with Accept button
     await notifyTransactionCreated(data.provider_id, data.title, data.id);
 
     return { data, error: null };
@@ -131,23 +123,23 @@ export const createTransaction = async (transactionData) => {
   }
 };
 
-// Accept a transaction (move to in_progress) - NO CREDIT TRANSFER YET
-// Only the PROVIDER can call this function
 export const acceptTransaction = async (transactionId) => {
   try {
-    // Get transaction details first
     const { data: transaction, error: txError } = await supabase
       .from("transactions")
       .select("requester_id, provider_id, credits, title")
-      .eq("id", transactionId)
-      .single();
+      .eq("id", transactionId);
 
     if (txError) throw txError;
 
-    // Verify requester still has enough credits
+    if (!transaction || transaction.length === 0) {
+      throw new Error("Transaction not found");
+    }
+    const tx = transaction[0];
+
     const { hasEnough, currentCredits } = await validateCredits(
-      transaction.requester_id,
-      transaction.credits
+      tx.requester_id,
+      tx.credits
     );
 
     if (!hasEnough) {
@@ -160,36 +152,32 @@ export const acceptTransaction = async (transactionId) => {
       };
     }
 
-    // Update status to IN_PROGRESS (credits still not transferred)
     const { data, error } = await supabase
       .from("transactions")
       .update({
-        status: "in_progress", // ✅ MOVES TO IN_PROGRESS
+        status: "in_progress",
         started_at: new Date(),
         updated_at: new Date(),
       })
       .eq("id", transactionId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
 
-    // ✅ NOTIFICATION: Notify REQUESTER that provider accepted
     await notifyTransactionUpdate(
-      transaction.requester_id,
-      transaction.title,
+      tx.requester_id,
+      tx.title,
       "in_progress",
       transactionId
     );
 
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error("Error accepting transaction:", error);
     return { data: null, error };
   }
 };
 
-// Update transaction progress
 export const updateProgress = async (transactionId, progress) => {
   try {
     const { data, error } = await supabase
@@ -199,54 +187,52 @@ export const updateProgress = async (transactionId, progress) => {
         updated_at: new Date(),
       })
       .eq("id", transactionId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error("Error updating progress:", error);
     return { data: null, error };
   }
 };
 
-// Complete a transaction - THIS IS WHERE CREDITS TRANSFER
-// Only the PROVIDER can mark as complete
 export const completeTransaction = async (transactionId) => {
   try {
     console.log(`\n\n🏁 ========== COMPLETE TRANSACTION CALLED ==========`);
     console.log(`🕐 Timestamp: ${new Date().toISOString()}`);
     console.log(`🆔 Transaction ID: ${transactionId}`);
 
-    // Get transaction details
     const { data: transaction, error: txError } = await supabase
       .from("transactions")
       .select("requester_id, provider_id, credits, status, title")
-      .eq("id", transactionId)
-      .single();
+      .eq("id", transactionId);
 
     if (txError) {
       console.error("❌ Error fetching transaction:", txError);
       throw txError;
     }
 
-    console.log(`📋 Transaction Details:`, JSON.stringify(transaction, null, 2));
+    if (!transaction || transaction.length === 0) {
+      throw new Error("Transaction not found");
+    }
+    const tx = transaction[0];
 
-    // Check if already completed
-    if (transaction.status === "completed") {
+    console.log(`📋 Transaction Details:`, JSON.stringify(tx, null, 2));
+
+    if (tx.status === "completed") {
       console.log("⚠️ Transaction already completed, STOPPING");
       return { data: transaction, error: null };
     }
 
     console.log(`💸 Calling transfer_credits...`);
 
-    // ✅ Call the database function to transfer credits
     const { data: transferResult, error: transferError } = await supabase.rpc(
       "transfer_credits",
       {
-        from_user_id: transaction.requester_id,
-        to_user_id: transaction.provider_id,
-        amount: transaction.credits, // ✅ Use 'amount' as per your DB function
+        from_user_id: tx.requester_id,
+        to_user_id: tx.provider_id,
+        amount: tx.credits,
       }
     );
 
@@ -259,7 +245,6 @@ export const completeTransaction = async (transactionId) => {
 
     console.log(`✅ Transfer successful, updating transaction status...`);
 
-    // Update transaction status to COMPLETED
     const { data, error } = await supabase
       .from("transactions")
       .update({
@@ -269,41 +254,36 @@ export const completeTransaction = async (transactionId) => {
         updated_at: new Date(),
       })
       .eq("id", transactionId)
-      .select()
-      .single();
+      .select();
 
     if (error) {
       console.error("❌ Error updating transaction:", error);
       throw error;
     }
 
-    // ✅ NOTIFICATION 1: Notify REQUESTER that service is completed
     await notifyTransactionUpdate(
-      transaction.requester_id,
-      transaction.title,
+      tx.requester_id,
+      tx.title,
       "completed",
       transactionId
     );
 
-    // ✅ NOTIFICATION 2: Notify PROVIDER they earned credits
     await notifyCreditsEarned(
-      transaction.provider_id,
-      transaction.credits,
-      `Completed: ${transaction.title}`
+      tx.provider_id,
+      tx.credits,
+      `Completed: ${tx.title}`
     );
 
     console.log(`✅ Transaction completed with notifications sent`);
     console.log(`🏁 ========== COMPLETE TRANSACTION FINISHED ==========\n\n`);
 
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error("❌ CRITICAL ERROR in completeTransaction:", error);
     return { data: null, error };
   }
 };
 
-// Cancel a transaction - NO CREDIT TRANSFER (nothing was deducted yet)
-// Can be called by either REQUESTER or PROVIDER
 export const cancelTransaction = async (transactionId) => {
   try {
     const {
@@ -311,12 +291,10 @@ export const cancelTransaction = async (transactionId) => {
     } = await supabase.auth.getUser();
     if (!user) throw new Error("No user logged in");
 
-    // Get transaction to notify the other user
     const { data: tx, error: fetchError } = await supabase
       .from("transactions")
       .select("requester_id, provider_id, title")
-      .eq("id", transactionId)
-      .single();
+      .eq("id", transactionId);
 
     if (fetchError) {
       console.error(
@@ -332,15 +310,14 @@ export const cancelTransaction = async (transactionId) => {
         updated_at: new Date(),
       })
       .eq("id", transactionId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
 
-    // ✅ NOTIFICATION: Notify the other user about cancellation
     if (tx) {
+      const transaction = tx[0];
       const otherUserId =
-        user.id === tx.requester_id ? tx.provider_id : tx.requester_id;
+        user.id === transaction.requester_id ? transaction.provider_id : transaction.requester_id;
       await createNotification(
         otherUserId,
         "Transaction Cancelled ❌",
@@ -350,15 +327,13 @@ export const cancelTransaction = async (transactionId) => {
       );
     }
 
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error("Error cancelling transaction:", error);
     return { data: null, error };
   }
 };
 
-// Rate a transaction
-// Only the REQUESTER can rate the PROVIDER
 export const rateTransaction = async (
   transactionId,
   ratedUserId,
@@ -382,15 +357,12 @@ export const rateTransaction = async (
           review,
         },
       ])
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
 
-    // Update provider's average rating
     await updateUserRating(ratedUserId);
 
-    // ✅ NOTIFICATION: Notify user they received a rating
     await createNotification(
       ratedUserId,
       `You received a ${rating}-star rating! ⭐`,
@@ -399,17 +371,15 @@ export const rateTransaction = async (
       transactionId
     );
 
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error("Error rating transaction:", error);
     return { data: null, error };
   }
 };
 
-// Update user's average rating
 const updateUserRating = async (userId) => {
   try {
-    // Get all ratings for this user
     const { data: ratings, error } = await supabase
       .from("transaction_ratings")
       .select("rating")
@@ -438,24 +408,26 @@ const updateUserRating = async (userId) => {
   }
 };
 
-// Get user's average rating
 export const getUserRating = async (userId) => {
   try {
     const { data, error } = await supabase
       .from("profiles")
       .select("rating, total_ratings")
-      .eq("id", userId)
-      .single();
+      .eq("id", userId);
 
-    if (error) throw error;
-    return { data, error: null };
+    if (error && error.code !== 'PGRST116') {
+      throw error;
+    }
+
+    const profile = Array.isArray(data) ? data[0] : data;
+
+    return { data: profile, error: null };
   } catch (error) {
     console.error("Error fetching user rating:", error);
     return { data: null, error };
   }
 };
 
-// Calculate progress based on time duration
 export const calculateProgress = (startedAt, timeDuration) => {
   if (!startedAt) return 0;
 

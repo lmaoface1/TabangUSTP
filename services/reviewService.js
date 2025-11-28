@@ -32,10 +32,11 @@ export const getUserProfileWithReviews = async (userId) => {
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("*")
-      .eq("id", userId)
-      .single();
+      .eq("id", userId);
 
-    if (profileError) throw profileError;
+    if (profileError && profileError.code !== 'PGRST116') {
+      throw profileError;
+    }
 
     // Get skills
     const { data: skills, error: skillsError } = await supabase
@@ -81,7 +82,7 @@ export const getUserProfileWithReviews = async (userId) => {
 
     return {
       data: {
-        profile,
+        profile: profile?.[0] || null,
         skills: skills || [],
         featuredWorks: works || [],
         reviews: reviews || [],

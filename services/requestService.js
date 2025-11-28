@@ -1,6 +1,4 @@
 import { supabase } from '../lib/supabase';
-
-// Get all requests with user profile info (excluding those with active transactions)
 export const getRequests = async () => {
   try {
     const { data, error } = await supabase
@@ -19,18 +17,15 @@ export const getRequests = async () => {
 
     if (error) throw error;
 
-    // Filter out requests that already have pending or in_progress transactions
     const availableRequests = [];
     
     for (const request of data || []) {
-      // Check if this request has any active transactions
       const { data: transactions } = await supabase
         .from('transactions')
         .select('id, status')
         .eq('request_id', request.id)
         .in('status', ['pending', 'in_progress']);
 
-      // Only show requests without active transactions
       if (!transactions || transactions.length === 0) {
         availableRequests.push(request);
       }
@@ -43,7 +38,6 @@ export const getRequests = async () => {
   }
 };
 
-// Create a new request
 export const createRequest = async (requestData) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -62,23 +56,19 @@ export const createRequest = async (requestData) => {
           status: 'active'
         }
       ])
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
 
-    // ✅ REMOVED: Database function call that doesn't exist
-    // Notifications will be handled when someone accepts the request
-    console.log('✅ Request created successfully:', data.id);
+    console.log('✅ Request created successfully:', data?.[0]?.id);
 
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('Error creating request:', error);
     return { data: null, error };
   }
 };
 
-// Get user's own requests
 export const getUserRequests = async () => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -98,59 +88,55 @@ export const getUserRequests = async () => {
   }
 };
 
-// Update request status
 export const updateRequestStatus = async (requestId, status) => {
   try {
     const { data, error } = await supabase
       .from('requests')
       .update({ status, updated_at: new Date() })
       .eq('id', requestId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('Error updating request status:', error);
     return { data: null, error };
   }
 };
 
-// Update request
 export const updateRequest = async (requestId, updates) => {
   try {
     const { data, error } = await supabase
       .from('requests')
       .update({ ...updates, updated_at: new Date() })
       .eq('id', requestId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('Error updating request:', error);
     return { data: null, error };
   }
 };
 
-// Delete request with ownership verification
 export const deleteRequest = async (requestId, userId) => {
   try {
-    // First verify ownership
     const { data: request, error: fetchError } = await supabase
       .from('requests')
       .select('user_id')
-      .eq('id', requestId)
-      .single();
+      .eq('id', requestId);
 
     if (fetchError) throw fetchError;
+
+    if (!request || request.length === 0) {
+      throw new Error('Request not found');
+    }
     
-    if (request.user_id !== userId) {
+    if (request[0].user_id !== userId) {
       throw new Error('You can only delete your own requests');
     }
 
-    // Check if there are any active transactions
     const { data: transactions } = await supabase
       .from('transactions')
       .select('id, status')
@@ -161,7 +147,6 @@ export const deleteRequest = async (requestId, userId) => {
       throw new Error('Cannot delete request with active transactions');
     }
 
-    // Delete the request
     const { error } = await supabase
       .from('requests')
       .delete()
@@ -175,7 +160,6 @@ export const deleteRequest = async (requestId, userId) => {
   }
 };
 
-// Helper function to calculate credits
 function calculateCredits(timeNeeded) {
   const timeMap = {
     '1 hour': 1,

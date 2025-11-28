@@ -1,6 +1,4 @@
 import { supabase } from '../lib/supabase';
-
-// Get all offers with user profile info (excluding those with active transactions)
 export const getOffers = async () => {
   try {
     const { data, error } = await supabase
@@ -19,18 +17,15 @@ export const getOffers = async () => {
 
     if (error) throw error;
 
-    // Filter out offers that already have pending or in_progress transactions
     const availableOffers = [];
     
     for (const offer of data || []) {
-      // Check if this offer has any active transactions
       const { data: transactions } = await supabase
         .from('transactions')
         .select('id, status')
         .eq('offer_id', offer.id)
         .in('status', ['pending', 'in_progress']);
 
-      // Only show offers without active transactions
       if (!transactions || transactions.length === 0) {
         availableOffers.push(offer);
       }
@@ -43,7 +38,6 @@ export const getOffers = async () => {
   }
 };
 
-// Create a new offer
 export const createOffer = async (offerData) => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -62,18 +56,16 @@ export const createOffer = async (offerData) => {
           status: 'active'
         }
       ])
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('Error creating offer:', error);
     return { data: null, error };
   }
 };
 
-// Get user's own offers
 export const getUserOffers = async () => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -93,59 +85,55 @@ export const getUserOffers = async () => {
   }
 };
 
-// Update offer status
 export const updateOfferStatus = async (offerId, status) => {
   try {
     const { data, error } = await supabase
       .from('offers')
       .update({ status, updated_at: new Date() })
       .eq('id', offerId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('Error updating offer status:', error);
     return { data: null, error };
   }
 };
 
-// Update offer
 export const updateOffer = async (offerId, updates) => {
   try {
     const { data, error } = await supabase
       .from('offers')
       .update({ ...updates, updated_at: new Date() })
       .eq('id', offerId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return { data, error: null };
+    return { data: data?.[0], error: null };
   } catch (error) {
     console.error('Error updating offer:', error);
     return { data: null, error };
   }
 };
 
-// Delete offer with ownership verification
 export const deleteOffer = async (offerId, userId) => {
   try {
-    // First verify ownership
     const { data: offer, error: fetchError } = await supabase
       .from('offers')
       .select('user_id')
-      .eq('id', offerId)
-      .single();
+      .eq('id', offerId);
 
     if (fetchError) throw fetchError;
+
+    if (!offer || offer.length === 0) {
+      throw new Error('Offer not found');
+    }
     
-    if (offer.user_id !== userId) {
+    if (offer[0].user_id !== userId) {
       throw new Error('You can only delete your own offers');
     }
 
-    // Check if there are any active transactions
     const { data: transactions } = await supabase
       .from('transactions')
       .select('id, status')
@@ -156,7 +144,6 @@ export const deleteOffer = async (offerId, userId) => {
       throw new Error('Cannot delete offer with active transactions');
     }
 
-    // Delete the offer
     const { error } = await supabase
       .from('offers')
       .delete()
@@ -170,7 +157,6 @@ export const deleteOffer = async (offerId, userId) => {
   }
 };
 
-// Helper function to calculate credits
 function calculateCredits(timeAvailable) {
   const timeMap = {
     '1 hour': 1,
