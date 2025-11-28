@@ -1,8 +1,10 @@
 import { StyleSheet } from "react-native";
 
+// Color Palettes
 const DARK_PALETTE = {
   background: "#19191D",
   card: "#1F1F23",
+  cardAlt: "#2A2A2E",
   headerText: "#F5E6C8",
   muted: "#9aa4b2",
   accent: "#FFB400",
@@ -36,8 +38,13 @@ export function getColors(scheme) {
 
 export function createTransactStyles(colors) {
   return StyleSheet.create({
-    container: { flex: 1, backgroundColor: colors.background },
+    // ===== CONTAINER =====
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
 
+    // ===== HEADER WRAPPER =====
     headerWrapper: {
       backgroundColor: "#1F1F23",
       borderBottomLeftRadius: 18,
@@ -50,6 +57,7 @@ export function createTransactStyles(colors) {
       shadowRadius: 8,
     },
 
+    // ===== HEADER =====
     header: {
       flexDirection: "row",
       justifyContent: "space-between",
@@ -58,9 +66,26 @@ export function createTransactStyles(colors) {
       paddingVertical: 16,
       backgroundColor: "transparent",
     },
+    headerTitle: {
+      fontSize: 32,
+      fontWeight: "700",
+      color: "#ffffff",
+    },
+    creditsDisplay: {
+      backgroundColor: colors.cardAlt || "#2A2A2E",
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: "#FFC107",
+    },
+    creditsDisplayText: {
+      color: "#FFC107",
+      fontSize: 14,
+      fontWeight: "600",
+    },
 
-    headerTitle: { fontSize: 32, fontWeight: "700", color: "#ffffff" },
-
+    // ===== SEARCH BAR =====
     searchContainer: {
       flexDirection: "row",
       alignItems: "center",
@@ -101,6 +126,8 @@ export function createTransactStyles(colors) {
       width: 15,
       tintColor: "#FFC107",
     },
+
+    // ===== TABS =====
     tabContainer: {
       flexDirection: "row",
       paddingHorizontal: 24,
@@ -120,10 +147,19 @@ export function createTransactStyles(colors) {
       borderWidth: 1,
       borderColor: "#FFC107",
     },
-    activeTab: { backgroundColor: colors.accent },
-    tabText: { fontSize: 14, color: "#FFC107", fontWeight: "600" },
-    activeTabText: { color: "#000000ff" },
+    activeTab: {
+      backgroundColor: colors.accent,
+    },
+    tabText: {
+      fontSize: 14,
+      color: "#FFC107",
+      fontWeight: "600",
+    },
+    activeTabText: {
+      color: "#000000ff",
+    },
 
+    // ===== CARDS CONTAINER =====
     cardsContainer: {
       paddingHorizontal: 20,
       paddingTop: 12,
@@ -131,6 +167,7 @@ export function createTransactStyles(colors) {
       backgroundColor: colors.background,
     },
 
+    // ===== CARD =====
     card: {
       backgroundColor: colors.card,
       borderRadius: 12,
@@ -143,6 +180,30 @@ export function createTransactStyles(colors) {
       shadowRadius: 8,
       elevation: 3,
     },
+
+    // Role Badge
+    roleBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 6,
+      borderWidth: 1.5,
+      marginBottom: 12,
+      alignSelf: "flex-start",
+    },
+    roleBadgeIcon: {
+      fontSize: 16,
+      marginRight: 6,
+    },
+    roleBadgeText: {
+      fontSize: 11,
+      fontWeight: "700",
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+    },
+
+    // Card Header
     cardHeader: {
       flexDirection: "row",
       justifyContent: "space-between",
@@ -155,24 +216,87 @@ export function createTransactStyles(colors) {
       flex: 1,
       gap: 10,
     },
-    icon: { fontSize: 24, color: colors.headerText },
-    icon2: {
-      height: 20,
-      width: 20,
-      tintColor: "#FFC107",
+    icon: {
+      fontSize: 24,
+      color: colors.headerText,
     },
-    cardTitle: { fontSize: 16, fontWeight: "700", color: colors.headerText },
-    provider: { fontSize: 13, color: colors.muted, marginTop: 2 },
+    cardTitle: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.headerText,
+    },
+    provider: {
+      fontSize: 13,
+      color: colors.muted,
+      marginTop: 2,
+    },
     statusBadge: {
       paddingHorizontal: 10,
       paddingVertical: 6,
       borderRadius: 14,
     },
-    statusText: { fontSize: 12, color: "#fff", fontWeight: "700" },
+    statusText: {
+      fontSize: 12,
+      color: "#fff",
+      fontWeight: "700",
+    },
 
-    description: { fontSize: 13, color: colors.muted, marginBottom: 12 },
-    buttonContainer: { flexDirection: "row", gap: 10, marginTop: 15 },
+    // Card Content
+    description: {
+      fontSize: 13,
+      color: colors.muted,
+      marginBottom: 12,
+    },
+    creditsInfo: {
+      fontSize: 13,
+      color: colors.accent,
+      marginBottom: 8,
+      fontWeight: "600",
+    },
+    creditsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 12,
+    },
+    creditsLabel: {
+      fontSize: 14,
+      color: colors.muted,
+      marginRight: 8,
+    },
+    creditsValue: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.accent,
+    },
 
+    // Waiting Banner (for requester in pending status)
+    waitingBanner: {
+      backgroundColor: "#2A2A2E",
+      padding: 16,
+      borderRadius: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 16,
+      borderLeftWidth: 4,
+      borderLeftColor: "#FFC107",
+    },
+    waitingIcon: {
+      fontSize: 24,
+      marginRight: 12,
+    },
+    waitingText: {
+      flex: 1,
+      color: "#E5E5EA",
+      fontSize: 14,
+      lineHeight: 20,
+    },
+
+    // ===== BUTTONS =====
+    buttonContainer: {
+      flexDirection: "row",
+      gap: 10,
+      marginTop: 15,
+    },
     acceptButton: {
       flex: 1,
       paddingVertical: 10,
@@ -201,7 +325,6 @@ export function createTransactStyles(colors) {
       fontWeight: "bold",
       fontSize: 13,
     },
-
     cancelButton: {
       flex: 1,
       paddingVertical: 10,
@@ -216,7 +339,35 @@ export function createTransactStyles(colors) {
       fontWeight: "700",
       fontSize: 13,
     },
+    completeButton: {
+      flex: 1.5,
+      paddingVertical: 10,
+      borderRadius: 12,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.success,
+      justifyContent: "center",
+    },
+    completeButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "700",
+      fontSize: 13,
+    },
+    rateButton: {
+      backgroundColor: colors.accent,
+      paddingVertical: 12,
+      paddingHorizontal: 20,
+      borderRadius: 12,
+      alignItems: "center",
+      marginTop: 12,
+    },
+    rateButtonText: {
+      color: "#19191D",
+      fontSize: 14,
+      fontWeight: "700",
+    },
 
+    // ===== PROGRESS =====
     progressLabel: {
       fontSize: 13,
       color: colors.muted,
@@ -235,28 +386,30 @@ export function createTransactStyles(colors) {
       backgroundColor: colors.accent,
       borderRadius: 6,
     },
-    progressText: { fontSize: 12, color: colors.muted, marginBottom: 12 },
-
-    completeButton: {
-      flex: 1.5,
-      paddingVertical: 10,
-      borderRadius: 12,
-      alignItems: "center",
-      borderWidth: 1,
-      borderColor: colors.success,
-      justifyContent: "center",
+    progressText: {
+      fontSize: 12,
+      color: colors.muted,
+      marginBottom: 12,
     },
-    completeButtonText: {
-      color: "#FFFFFF",
-      fontWeight: "700",
+
+    // ===== COMPLETED STATUS =====
+    completedInfo: {
       fontSize: 13,
+      color: colors.muted,
+      marginBottom: 8,
     },
-    completedInfo: { fontSize: 13, color: colors.muted, marginBottom: 8 },
-    ratingLabel: { fontSize: 13, color: colors.muted, marginBottom: 8 },
-
-    starsContainer: { flexDirection: "row", gap: 6 },
-    star: { fontSize: 16 },
-
+    ratingLabel: {
+      fontSize: 13,
+      color: colors.muted,
+      marginBottom: 8,
+    },
+    starsContainer: {
+      flexDirection: "row",
+      gap: 6,
+    },
+    star: {
+      fontSize: 16,
+    },
     reviewContainer: {
       marginTop: 10,
       padding: 10,
@@ -275,11 +428,22 @@ export function createTransactStyles(colors) {
       fontSize: 14,
       color: colors.headerText,
     },
+    ratedText: {
+      color: colors.success,
+      fontSize: 13,
+      fontWeight: "600",
+      marginTop: 12,
+      textAlign: "center",
+    },
+    waitingRatingText: {
+      color: colors.muted,
+      fontSize: 13,
+      fontStyle: "italic",
+      marginTop: 12,
+      textAlign: "center",
+    },
 
-    // DEPRECATED STYLES
-    buttonText: { color: "#fff", fontSize: 14, fontWeight: "700" },
-    primaryButton: {},
-
+    // ===== RATING MODAL =====
     ratingOverlay: {
       position: "absolute",
       top: 0,
@@ -309,6 +473,24 @@ export function createTransactStyles(colors) {
       marginBottom: 12,
       color: colors.headerText,
     },
+    ratingStarsRow: {
+      flexDirection: "row",
+      justifyContent: "center",
+      marginBottom: 16,
+    },
+    starTouch: {
+      padding: 6,
+    },
+    starBig: {
+      fontSize: 32,
+      marginHorizontal: 6,
+    },
+    starActive: {
+      color: colors.accent,
+    },
+    starInactive: {
+      color: colors.muted,
+    },
     reviewInput: {
       width: "100%",
       minHeight: 80,
@@ -320,15 +502,6 @@ export function createTransactStyles(colors) {
       color: colors.headerText,
       textAlignVertical: "top",
     },
-    ratingStarsRow: {
-      flexDirection: "row",
-      justifyContent: "center",
-      marginBottom: 16,
-    },
-    starBig: { fontSize: 32, marginHorizontal: 6 },
-    starActive: { color: colors.accent },
-    starInactive: { color: colors.muted },
-    starTouch: { padding: 6 },
     ratingButtons: {
       flexDirection: "row",
       width: "100%",
@@ -343,7 +516,10 @@ export function createTransactStyles(colors) {
       alignItems: "center",
       backgroundColor: colors.border,
     },
-    cancelRatingText: { color: colors.headerText, fontWeight: "600" },
+    cancelRatingText: {
+      color: colors.headerText,
+      fontWeight: "600",
+    },
     submitRatingBtn: {
       flex: 1,
       marginLeft: 8,
@@ -352,8 +528,12 @@ export function createTransactStyles(colors) {
       alignItems: "center",
       backgroundColor: colors.accent,
     },
-    submitRatingText: { color: "#fff", fontWeight: "700" },
-    // Add these inside createTransactStyles function
+    submitRatingText: {
+      color: "#fff",
+      fontWeight: "700",
+    },
+
+    // ===== EMPTY STATE =====
     emptyContainer: {
       flex: 1,
       justifyContent: "center",
@@ -377,98 +557,26 @@ export function createTransactStyles(colors) {
       color: colors.muted,
       textAlign: "center",
     },
-    creditsInfo: {
-      fontSize: 13,
-      color: colors.accent,
-      marginBottom: 8,
-      fontWeight: "600",
-    },
-    roleBadge: {
-      alignSelf: "flex-start",
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 12,
-      borderWidth: 1,
-      marginBottom: 10,
-    },
-    roleBadgeText: {
-      fontSize: 11,
-      fontWeight: "700",
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-    },
-    creditsRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginBottom: 12,
-    },
-    creditsLabel: {
-      fontSize: 14,
-      color: colors.muted,
-      marginRight: 8,
-    },
-    creditsValue: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.accent,
-    },
-    rateButton: {
-      backgroundColor: colors.accent,
-      paddingVertical: 12,
-      paddingHorizontal: 20,
-      borderRadius: 12,
-      alignItems: "center",
-      marginTop: 12,
-    },
-    rateButtonText: {
-      color: "#19191D",
-      fontSize: 14,
-      fontWeight: "700",
-    },
-    ratedText: {
-      color: colors.success,
-      fontSize: 13,
-      fontWeight: "600",
-      marginTop: 12,
-      textAlign: "center",
-    },
-    waitingRatingText: {
-      color: colors.muted,
-      fontSize: 13,
-      fontStyle: "italic",
-      marginTop: 12,
-      textAlign: "center",
-    },
-    header: {
-      flexDirection: "row", // ✅ Changed from default to support credits display
-      justifyContent: "space-between", // ✅ NEW
-      alignItems: "center", // ✅ NEW
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-    },
-
-    // ✅ NEW: Credits display in header
-    creditsDisplay: {
-      backgroundColor: colors.cardAlt || "#2A2A2E",
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.accent || "#FFC107",
-    },
-
-    creditsDisplayText: {
-      color: colors.accent || "#FFC107",
-      fontSize: 14,
-      fontWeight: "600",
+    iconImage: {
+      width: 24,
+      height: 24,
+      tintColor: "#FFC107", 
     },
   });
 }
 
+// Status Badge Color Helper
 export function getStatusBadgeColor(status, colors) {
-  if (status === "Pending")
-    return { backgroundColor: colors.pending || "#FF9800" }; // Corrected property name
-  if (status === "In progress") return { backgroundColor: colors.accent };
-  if (status === "Completed") return { backgroundColor: colors.success };
-  return { backgroundColor: "#999" };
+  switch (status) {
+    case "pending":
+      return { backgroundColor: colors.pending || "#FF9800" };
+    case "in_progress":
+      return { backgroundColor: colors.accent };
+    case "completed":
+      return { backgroundColor: colors.success };
+    case "cancelled":
+      return { backgroundColor: colors.danger };
+    default:
+      return { backgroundColor: "#999" };
+  }
 }

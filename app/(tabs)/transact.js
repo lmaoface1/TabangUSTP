@@ -455,8 +455,44 @@ export default function Transact() {
 
   const renderCard = (transaction) => {
     const { isRequester, isProvider } = transaction;
-    const roleLabel = isProvider ? "You're providing" : "You requested";
-    const roleColor = isProvider ? "#10B981" : "#FFC107";
+
+    // Role labels and colors
+    let roleLabel, roleColor, roleIcon;
+
+    if (transaction.status === "pending") {
+      if (isRequester) {
+        // User who CREATED the request - waiting for provider to accept
+        roleLabel = "You Requested";
+        roleColor = "#FFC107"; // Yellow - waiting
+        roleIcon = "⏳";
+      } else if (isProvider) {
+        // User who will PROVIDE the service - can accept
+        roleLabel = "New Request";
+        roleColor = "#10B981"; // Green - can accept
+        roleIcon = "📬";
+      }
+    } else if (transaction.status === "in_progress") {
+      if (isProvider) {
+        roleLabel = "You're Providing";
+        roleColor = "#10B981";
+        roleIcon = "🔧";
+      } else {
+        roleLabel = "Service in Progress";
+        roleColor = "#3B82F6"; // Blue
+        roleIcon = "⏱️";
+      }
+    } else if (transaction.status === "completed") {
+      if (isProvider) {
+        roleLabel = "You Provided";
+        roleColor = "#10B981";
+        roleIcon = "✅";
+      } else {
+        roleLabel = "Service Received";
+        roleColor = "#8B5CF6"; // Purple
+        roleIcon = "🎉";
+      }
+    }
+
     const isProcessing =
       completingTx === transaction.id ||
       acceptingTx === transaction.id ||
@@ -464,12 +500,14 @@ export default function Transact() {
 
     return (
       <View key={transaction.id} style={styles.card}>
+        {/* Role Badge */}
         <View
           style={[
             styles.roleBadge,
             { backgroundColor: roleColor + "20", borderColor: roleColor },
           ]}
         >
+          <Text style={styles.roleBadgeIcon}>{roleIcon}</Text>
           <Text style={[styles.roleBadgeText, { color: roleColor }]}>
             {roleLabel}
           </Text>
@@ -477,12 +515,12 @@ export default function Transact() {
 
         <View style={styles.cardHeader}>
           <View style={styles.titleSection}>
-            <Image source={transaction.icon} style={styles.icon2} />
+            <Image source={transaction.icon} style={styles.iconImage} />
             <View style={{ flex: 1 }}>
               <Text style={styles.cardTitle}>{transaction.title}</Text>
               <Text style={styles.provider}>
                 {isProvider
-                  ? `Requested by ${transaction.otherUserName}`
+                  ? `Requested by: ${transaction.otherUserName}`
                   : `Provider: ${transaction.otherUserName}`}
               </Text>
             </View>
@@ -502,6 +540,7 @@ export default function Transact() {
           </View>
         </View>
 
+        {/* PENDING STATUS */}
         {transaction.status === "pending" && (
           <>
             <Text style={styles.description}>{transaction.description}</Text>
@@ -510,6 +549,7 @@ export default function Transact() {
               <Text style={styles.creditsValue}>{transaction.credits}</Text>
             </View>
 
+            {/* PROVIDER VIEW - Can Accept/Decline */}
             {isProvider && (
               <View style={styles.buttonContainer}>
                 <TouchableOpacity
@@ -521,14 +561,16 @@ export default function Transact() {
                   disabled={isProcessing}
                 >
                   <Text style={styles.acceptButtonText}>
-                    {acceptingTx === transaction.id ? "Accepting..." : "Accept"}
+                    {acceptingTx === transaction.id
+                      ? "Accepting..."
+                      : "✓ Accept"}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.messageButton}
                   onPress={() => handleMessage(transaction)}
                 >
-                  <Text style={styles.messageButtonText}>Message</Text>
+                  <Text style={styles.messageButtonText}>💬 Message</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
@@ -541,39 +583,50 @@ export default function Transact() {
                   <Text style={styles.cancelButtonText}>
                     {cancellingTx === transaction.id
                       ? "Declining..."
-                      : "Decline"}
+                      : "✕ Decline"}
                   </Text>
                 </TouchableOpacity>
               </View>
             )}
 
+            {/* REQUESTER VIEW - Waiting for provider to accept */}
             {isRequester && (
-              <View style={styles.buttonContainer}>
-                <TouchableOpacity
-                  style={styles.messageButton}
-                  onPress={() => handleMessage(transaction)}
-                >
-                  <Text style={styles.messageButtonText}>Message</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.cancelButton,
-                    isProcessing && { opacity: 0.5 },
-                  ]}
-                  onPress={() => handleCancel(transaction.id)}
-                  disabled={isProcessing}
-                >
-                  <Text style={styles.cancelButtonText}>
-                    {cancellingTx === transaction.id
-                      ? "Cancelling..."
-                      : "Cancel Request"}
+              <>
+                <View style={styles.waitingBanner}>
+                  <Text style={styles.waitingIcon}>⏳</Text>
+                  <Text style={styles.waitingText}>
+                    Waiting for {transaction.otherUserName} to accept your
+                    request
                   </Text>
-                </TouchableOpacity>
-              </View>
+                </View>
+                <View style={styles.buttonContainer}>
+                  <TouchableOpacity
+                    style={styles.messageButton}
+                    onPress={() => handleMessage(transaction)}
+                  >
+                    <Text style={styles.messageButtonText}>💬 Message</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.cancelButton,
+                      isProcessing && { opacity: 0.5 },
+                    ]}
+                    onPress={() => handleCancel(transaction.id)}
+                    disabled={isProcessing}
+                  >
+                    <Text style={styles.cancelButtonText}>
+                      {cancellingTx === transaction.id
+                        ? "Cancelling..."
+                        : "✕ Cancel Request"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
             )}
           </>
         )}
 
+        {/* IN PROGRESS STATUS */}
         {transaction.status === "in_progress" && (
           <>
             <Text style={styles.progressLabel}>Progress</Text>
@@ -586,7 +639,7 @@ export default function Transact() {
                   style={styles.messageButton}
                   onPress={() => handleMessage(transaction)}
                 >
-                  <Text style={styles.messageButtonText}>Message</Text>
+                  <Text style={styles.messageButtonText}>💬 Message</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
@@ -612,7 +665,7 @@ export default function Transact() {
                   onPress={() => handleMessage(transaction)}
                 >
                   <Text style={styles.messageButtonText}>
-                    Message {transaction.otherUserName}
+                    💬 Message {transaction.otherUserName}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -620,6 +673,7 @@ export default function Transact() {
           </>
         )}
 
+        {/* COMPLETED STATUS */}
         {transaction.status === "completed" && (
           <>
             <Text style={styles.completedInfo}>

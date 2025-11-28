@@ -9,25 +9,44 @@ import {
   StatusBar,
   Alert,
   ActivityIndicator,
+  Modal,
+  StyleSheet,
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import { useRouter } from "expo-router";
 import offerStyles from "../../styles/offerStyles";
 import { createOffer } from "../../services/offerService";
-import { getUserCredits } from "../../services/profileService";
+import { getUserCredits, getUserSkills, getAllSkills } from "../../services/profileService";
 
 export default function Offer() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [userCredits, setUserCredits] = useState(0);
   const [skillTitle, setSkillTitle] = useState("");
   const [description, setDescription] = useState("");
   const [timeAvailable, setTimeAvailable] = useState("1 hour");
-  const [category, setCategory] = useState("Creative");
+  const [category, setCategory] = useState("");
+  
+  // Skills data
+  const [userSkills, setUserSkills] = useState([]);
+  const [allSkills, setAllSkills] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [showSkillPicker, setShowSkillPicker] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    loadUserCredits();
+    loadInitialData();
   }, []);
+
+  const loadInitialData = async () => {
+    setInitialLoading(true);
+    await Promise.all([
+      loadUserCredits(),
+      loadSkills()
+    ]);
+    setInitialLoading(false);
+  };
 
   const loadUserCredits = async () => {
     const { data, error } = await getUserCredits();
@@ -35,6 +54,34 @@ export default function Offer() {
       setUserCredits(data);
     } else {
       setUserCredits(0);
+    }
+  };
+
+  const loadSkills = async () => {
+    const [userSkillsRes, allSkillsRes] = await Promise.all([
+      getUserSkills(),
+      getAllSkills()
+    ]);
+
+    if (userSkillsRes.data) {
+      console.log('✅ User skills loaded:', userSkillsRes.data.length);
+      setUserSkills(userSkillsRes.data);
+    }
+
+    if (allSkillsRes.data) {
+      console.log('✅ All skills loaded:', allSkillsRes.data.length);
+      setAllSkills(allSkillsRes.data);
+      
+      // Extract unique categories
+      const uniqueCategories = [...new Set(allSkillsRes.data.map(skill => skill.category))].sort();
+      setCategories(uniqueCategories);
+      
+      // Set first category as default
+      if (uniqueCategories.length > 0 && !category) {
+        setCategory(uniqueCategories[0]);
+      }
+    } else {
+      console.log('❌ No skills loaded');
     }
   };
 
@@ -49,13 +96,28 @@ export default function Offer() {
     return timeMap[time] || 2;
   };
 
-  const potentialEarnings = calculateCredits(timeAvailable);
+  const handleOpenModal = () => {
+    if (allSkills.length === 0) {
+      Alert.alert('No Skills', 'Please wait for skills to load or add skills in Manage Skills.');
+      return;
+    }
+    setShowSkillPicker(true);
+  };
+
+  const handleSelectSkill = (skill) => {
+    setSkillTitle(skill.name);
+    setCategory(skill.category);
+    setShowSkillPicker(false);
+    setSearchQuery("");
+  };
 
   const handleSubmit = async () => {
-    if (!skillTitle.trim() || !description.trim()) {
+    if (!skillTitle.trim() || !description.trim() || !category) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
+
+    const potentialEarnings = calculateCredits(timeAvailable);
 
     Alert.alert(
       'Confirm Offer',
@@ -89,7 +151,6 @@ export default function Offer() {
                       setSkillTitle('');
                       setDescription('');
                       setTimeAvailable('1 hour');
-                      setCategory('Creative');
                       router.push('/(tabs)/browse');
                     }
                   }
@@ -101,6 +162,37 @@ export default function Offer() {
       ]
     );
   };
+
+  const potentialEarnings = calculateCredits(timeAvailable);
+
+  // Filter skills based on search
+  const filteredSkills = searchQuery.trim()
+    ? allSkills.filter(skill => 
+        skill.name.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : allSkills;
+
+  // Group skills by whether user has them
+  const mySkills = userSkills
+    .map(us => us.skills)
+    .filter(skill => skill && skill.id);
+  
+  const mySkillIds = mySkills.map(s => s.id);
+  
+  const otherSkills = filteredSkills.filter(skill => 
+    !mySkillIds.includes(skill.id)
+  );
+
+  if (initialLoading) {
+    return (
+      <SafeAreaView style={offerStyles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color="#FFC107" />
+          <Text style={{ color: '#A9A9A9', marginTop: 10 }}>Loading...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={offerStyles.container}>
@@ -122,17 +214,36 @@ export default function Offer() {
             </View>
           </View>
 
-          {/* Skill Title */}
+          {/* Skill Title - Now with Picker */}
           <View style={offerStyles.inputGroup}>
             <Text style={offerStyles.label}>Skill Title</Text>
-            <TextInput
-              style={offerStyles.input}
-              placeholder="e.g., Graphic Design"
-              placeholderTextColor="#A9A9A9"
-              value={skillTitle}
-              onChangeText={setSkillTitle}
-              editable={!loading}
-            />
+            <TouchableOpacity
+              style={[offerStyles.input, { justifyContent: 'center' }]}
+              onPress={handleOpenModal}
+              disabled={loading || initialLoading}
+            >
+              <Text style={{ color: skillTitle ? '#FFFFFF' : '#A9A9A9', fontSize: 15 }}>
+                {skillTitle || 'Select a skill...'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Category - Now Dynamic */}
+          <View style={offerStyles.inputGroup}>
+            <Text style={offerStyles.label}>Category</Text>
+            <View style={offerStyles.pickerContainer}>
+              <Picker
+                selectedValue={category}
+                onValueChange={(value) => setCategory(value)}
+                style={offerStyles.picker}
+                dropdownIconColor="#FFFFFF"
+                enabled={!loading && categories.length > 0}
+              >
+                {categories.map((cat) => (
+                  <Picker.Item key={cat} label={cat} value={cat} />
+                ))}
+              </Picker>
+            </View>
           </View>
 
           {/* Description */}
@@ -171,35 +282,15 @@ export default function Offer() {
             </View>
           </View>
 
-          {/* Category */}
-          <View style={offerStyles.inputGroup}>
-            <Text style={offerStyles.label}>Category</Text>
-            <View style={offerStyles.pickerContainer}>
-              <Picker
-                selectedValue={category}
-                onValueChange={(value) => setCategory(value)}
-                style={offerStyles.picker}
-                dropdownIconColor="#FFFFFF"
-                enabled={!loading}
-              >
-                <Picker.Item label="Creative" value="Creative" />
-                <Picker.Item label="Academic" value="Academic" />
-                <Picker.Item label="Technical" value="Technical" />
-                <Picker.Item label="Professional" value="Professional" />
-                <Picker.Item label="Personal" value="Personal" />
-              </Picker>
-            </View>
-          </View>
-
           {/* Preview */}
           <View style={offerStyles.previewContainer}>
             <Text style={offerStyles.previewLabel}>Preview</Text>
             <View style={offerStyles.previewCard}>
               <Text style={offerStyles.previewTitle}>
-                {skillTitle || "Graphic Design"}
+                {skillTitle || "Select a skill"}
               </Text>
               <Text style={offerStyles.previewSubtitle}>
-                {category} • {timeAvailable} • {potentialEarnings} U-Points
+                {category || "Category"} • {timeAvailable} • {potentialEarnings} U-Points
               </Text>
             </View>
           </View>
@@ -226,6 +317,163 @@ export default function Offer() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Skill Picker Modal */}
+      <Modal
+        visible={showSkillPicker}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowSkillPicker(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Select Your Skill</Text>
+              <TouchableOpacity onPress={() => setShowSkillPicker(false)}>
+                <Text style={styles.modalClose}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search skills..."
+              placeholderTextColor="#A9A9A9"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+
+            <ScrollView style={styles.skillsList} showsVerticalScrollIndicator={false}>
+              {mySkills.length > 0 && (
+                <View>
+                  <Text style={styles.sectionTitle}>Your Skills ({mySkills.length})</Text>
+                  {mySkills.map((skill) => (
+                    <TouchableOpacity
+                      key={`my-${skill.id}`}
+                      style={styles.skillOption}
+                      onPress={() => handleSelectSkill(skill)}
+                    >
+                      <View>
+                        <Text style={styles.skillName}>{skill.name}</Text>
+                        <Text style={styles.skillCategory}>{skill.category}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+
+              {otherSkills.length > 0 && (
+                <View style={{ marginTop: mySkills.length > 0 ? 16 : 0 }}>
+                  <Text style={styles.sectionTitle}>
+                    {mySkills.length > 0 ? `Other Skills (${otherSkills.length})` : `All Skills (${otherSkills.length})`}
+                  </Text>
+                  {otherSkills.map((skill) => (
+                    <TouchableOpacity
+                      key={`other-${skill.id}`}
+                      style={styles.skillOption}
+                      onPress={() => handleSelectSkill(skill)}
+                    >
+                      <View>
+                        <Text style={styles.skillName}>{skill.name}</Text>
+                        <Text style={styles.skillCategory}>{skill.category}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+
+              {filteredSkills.length === 0 && allSkills.length > 0 && (
+                <Text style={styles.emptyText}>No skills match your search</Text>
+              )}
+
+              {allSkills.length === 0 && (
+                <Text style={styles.emptyText}>No skills available.</Text>
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#2A2A2E',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    height: '85%',
+    paddingBottom: 40,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#3a3a3a',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FFC107',
+  },
+  modalClose: {
+    fontSize: 24,
+    color: '#A9A9A9',
+  },
+  searchInput: {
+    backgroundColor: '#1c1c1e',
+    borderRadius: 12,
+    padding: 16,
+    marginHorizontal: 20,
+    marginVertical: 16,
+    color: '#FFFFFF',
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+  },
+  skillsList: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    minHeight: 300,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFC107',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginTop: 16,
+    marginBottom: 12,
+  },
+  skillOption: {
+    backgroundColor: '#1c1c1e',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+  },
+  skillName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  skillCategory: {
+    fontSize: 13,
+    color: '#A9A9A9',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#A9A9A9',
+    fontSize: 14,
+    marginTop: 20,
+  },
+});

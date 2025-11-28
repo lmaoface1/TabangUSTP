@@ -41,25 +41,70 @@ const ManageSkills = () => {
     setLoading(false);
   };
 
-  const userSkillIds = userSkills.map((us) => us.skill_id);
+  // ✅ FIXED: Extract skill IDs from nested structure
+  const userSkillIds = userSkills.map((us) => us.skills?.id || us.skill_id);
 
+  // ✅ FIXED: Complete handleToggleSkill function
   const handleToggleSkill = async (skill) => {
-    const hasSkill = userSkillIds.includes(skill.id);
-
+    // Extract the correct skill ID
+    let skillId;
+    
+    if (skill.skills) {
+      // This is from userSkills (has nested skills object)
+      skillId = skill.skills.id;
+    } else if (skill.skill_id) {
+      // This is from userSkills (has skill_id property)
+      skillId = skill.skill_id;
+    } else {
+      // This is from allSkills (has id property)
+      skillId = skill.id;
+    }
+    
+    console.log('🔍 Skill ID:', skillId);
+    console.log('📋 User has these skill IDs:', userSkillIds);
+    
+    const hasSkill = userSkillIds.includes(skillId);
+    console.log('✅ User has this skill?', hasSkill);
+    
     if (hasSkill) {
-      const userSkill = userSkills.find((us) => us.skill_id === skill.id);
+      // REMOVING SKILL
+      const userSkill = userSkills.find(us => {
+        const usSkillId = us.skills?.id || us.skill_id;
+        return usSkillId === skillId;
+      });
+      
+      if (!userSkill) {
+        Alert.alert("Error", "Could not find skill to remove");
+        return;
+      }
+      
+      console.log('🗑️ Removing user_skill record ID:', userSkill.id);
       const { error } = await removeUserSkill(userSkill.id);
+      
       if (error) {
+        console.error('❌ Remove error:', error);
         Alert.alert("Error", "Failed to remove skill");
       } else {
-        loadSkills();
+        console.log('✅ Skill removed successfully');
+        loadSkills(); // Refresh the list
       }
     } else {
-      const { error } = await addUserSkill(skill.id);
+      // ADDING SKILL
+      console.log('➕ Adding skill ID:', skillId);
+      const { error } = await addUserSkill(skillId);
+      
       if (error) {
-        Alert.alert("Error", "Failed to add skill");
+        console.error('❌ Add error:', error);
+        
+        // Check for duplicate error
+        if (error.code === '23505') {
+          Alert.alert("Already Added", "You already have this skill!");
+        } else {
+          Alert.alert("Error", `Failed to add skill: ${error.message}`);
+        }
       } else {
-        loadSkills();
+        console.log('✅ Skill added successfully');
+        loadSkills(); // Refresh the list
       }
     }
   };
@@ -113,10 +158,7 @@ const ManageSkills = () => {
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <Image
-              source={require("../../assets/left-arrow.png")}
-              style={styles.backIcon}
-            />
+            <Text style={styles.backIcon}>←</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Manage Skills</Text>
           <View style={{ width: 40 }} />
@@ -133,7 +175,7 @@ const ManageSkills = () => {
                 <TouchableOpacity
                   key={us.id}
                   style={styles.skillBadgeActive}
-                  onPress={() => handleToggleSkill(us.skills)}
+                  onPress={() => handleToggleSkill(us)}
                 >
                   <Text style={styles.skillTextActive}>{us.skills.name}</Text>
                   <Text style={styles.removeIcon}>✕</Text>

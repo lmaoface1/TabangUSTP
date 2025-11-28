@@ -66,6 +66,7 @@ const ServiceDetailScreen = () => {
 
   const handleDelete = () => {
     const postType = item.type === "request" ? "request" : "offer";
+
     Alert.alert(
       "Delete Post",
       `Are you sure you want to delete this ${postType}?`,
@@ -84,9 +85,18 @@ const ServiceDetailScreen = () => {
                 result = await deleteOffer(item.id, user.id);
               }
               if (result.success) {
-                Alert.alert("Success", "Deleted successfully", [
-                  { text: "OK", onPress: () => router.back() },
-                ]);
+                Alert.alert(
+                  "Success",
+                  `${
+                    postType.charAt(0).toUpperCase() + postType.slice(1)
+                  } deleted successfully`,
+                  [
+                    {
+                      text: "OK",
+                      onPress: () => router.back(),
+                    },
+                  ]
+                );
               } else {
                 Alert.alert("Error", result.error || "Failed to delete");
                 setDeleting(false);
