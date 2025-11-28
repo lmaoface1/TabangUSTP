@@ -10,10 +10,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  StyleSheet,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
+import { supabase } from "../../lib/supabase";
 import authStyles from "../../styles/login-signupStyles";
 
 export default function SignUp() {
@@ -31,19 +33,78 @@ export default function SignUp() {
     confirmPassword: "",
   });
 
-  // SHOW/HIDE PASSWORD STATES
+  const [errors, setErrors] = useState({
+    schoolId: "",
+    firstName: "",
+    lastName: "",
+    password: "",
+    confirmPassword: "",
+  });
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleInputChange = (field, value) => {
+    let newErrors = { ...errors };
+
+    //School ID Validator
+    if (field === "schoolId") {
+      if (/[^0-9]/.test(value)) {
+        newErrors.schoolId = "School ID must contain only numbers";
+      } else {
+        newErrors.schoolId = "";
+      }
+    }
+
+    //Name Validator
+    if (field === "firstName" || field === "lastName") {
+      if (/[^a-zA-Z\s]/.test(value)) {
+        newErrors[field] = "Name should only contain letters";
+      } else {
+        newErrors[field] = "";
+      }
+    }
+
+    //Password Validator
+    if (field === "password") {
+      if (value.length > 0 && value.length < 6) {
+        newErrors.password = "Password is too short";
+      } else {
+        newErrors.password = "";
+      }
+    }
+
+    //Confirm Password Match
+    if (field === "confirmPassword") {
+      if (value !== formData.password) {
+        newErrors.confirmPassword = "Passwords do not match";
+      } else {
+        newErrors.confirmPassword = "";
+      }
+    }
+
+    setErrors(newErrors);
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleNext = () => {
     const { schoolId, firstName, lastName } = formData;
 
+    // Check for empty fields
     if (!schoolId || !firstName || !lastName) {
       Alert.alert("Error", "Please fill in all fields");
+      return;
+    }
+
+    // Check for existing errors
+    if (errors.schoolId || errors.firstName || errors.lastName) {
+      Alert.alert("Error", "Please fix the errors highlighted in red.");
+      return;
+    }
+
+    // Length checks
+    if (schoolId.length < 10 || schoolId.length > 10) {
+      Alert.alert("Error", "School ID should be exactly 10 digits");
       return;
     }
     if (firstName.trim().length < 2) {
@@ -77,22 +138,28 @@ export default function SignUp() {
     const authEmail = `${formData.schoolId}@ustp.edu.ph`;
     setLoading(true);
 
-    const { error } = await signUp(authEmail, formData.password, {
-      first_name: formData.firstName.trim(),
-      last_name: formData.lastName.trim(),
-      school_id: formData.schoolId,
-    });
+    try {
+      // Attempt Sign Up
+      const { data, error } = await signUp(authEmail, formData.password, {
+        first_name: formData.firstName.trim(),
+        last_name: formData.lastName.trim(),
+        school_id: formData.schoolId,
+      });
 
-    setLoading(false);
+      setLoading(false);
 
-    if (error) {
-      Alert.alert("Sign Up Error", error.message);
-    } else {
-      Alert.alert(
-        "Success",
-        "Account created successfully! You can now log in.",
-        [{ text: "OK", onPress: () => router.replace("/(auth)/login") }]
-      );
+      if (error) {
+        Alert.alert("Sign Up Error", error.message);
+      } else {
+        Alert.alert(
+          "Success",
+          "Account created successfully! You can now log in.",
+          [{ text: "OK", onPress: () => router.replace("/(auth)/login") }]
+        );
+      }
+    } catch (err) {
+      setLoading(false);
+      Alert.alert("Error", "An unexpected error occurred.");
     }
   };
 
@@ -131,17 +198,32 @@ export default function SignUp() {
               <>
                 <Text style={authStyles.inputLabel}>School ID Number</Text>
                 <TextInput
-                  style={authStyles.input}
-                  placeholder="e.g., 2021-12345"
+                  style={[
+                    authStyles.input,
+                    errors.schoolId
+                      ? { borderColor: "red", borderWidth: 1 }
+                      : {},
+                  ]}
+                  placeholder="e.g., 202112345"
                   placeholderTextColor="#A9A9A9"
                   value={formData.schoolId}
                   onChangeText={(value) => handleInputChange("schoolId", value)}
                   autoCapitalize="none"
+                  keyboardType="numeric"
                 />
+                {errors.schoolId ? (
+                  <Text style={authStyles.errorText}>{errors.schoolId}</Text>
+                ) : null}
 
+                {/* FIRST NAME */}
                 <Text style={authStyles.inputLabel}>First Name</Text>
                 <TextInput
-                  style={authStyles.input}
+                  style={[
+                    authStyles.input,
+                    errors.firstName
+                      ? { borderColor: "red", borderWidth: 1 }
+                      : {},
+                  ]}
                   placeholder="Enter your first name"
                   placeholderTextColor="#A9A9A9"
                   value={formData.firstName}
@@ -150,24 +232,33 @@ export default function SignUp() {
                   }
                   autoCapitalize="words"
                 />
+                {errors.firstName ? (
+                  <Text style={authStyles.errorText}>{errors.firstName}</Text>
+                ) : null}
 
+                {/* LAST NAME */}
                 <Text style={authStyles.inputLabel}>Last Name</Text>
                 <TextInput
-                  style={authStyles.input}
+                  style={[
+                    authStyles.input,
+                    errors.lastName
+                      ? { borderColor: "red", borderWidth: 1 }
+                      : {},
+                  ]}
                   placeholder="Enter your last name"
                   placeholderTextColor="#A9A9A9"
                   value={formData.lastName}
                   onChangeText={(value) => handleInputChange("lastName", value)}
                   autoCapitalize="words"
                 />
+                {errors.lastName ? (
+                  <Text style={authStyles.errorText}>{errors.lastName}</Text>
+                ) : null}
 
                 <TouchableOpacity
                   style={[
                     authStyles.loginButton,
-                    {
-                      marginTop: 25,
-                      flexDirection: "row",
-                    },
+                    { marginTop: 25, flexDirection: "row" },
                   ]}
                   onPress={handleNext}
                   activeOpacity={0.8}
@@ -188,7 +279,12 @@ export default function SignUp() {
                 <Text style={authStyles.inputLabel}>Password</Text>
                 <View style={{ position: "relative" }}>
                   <TextInput
-                    style={authStyles.input}
+                    style={[
+                      authStyles.input,
+                      errors.password
+                        ? { borderColor: "red", borderWidth: 1 }
+                        : {},
+                    ]}
                     placeholder="At least 6 characters"
                     placeholderTextColor="#A9A9A9"
                     secureTextEntry={!showPassword}
@@ -212,12 +308,20 @@ export default function SignUp() {
                     />
                   </TouchableOpacity>
                 </View>
+                {errors.password ? (
+                  <Text style={authStyles.errorText}>{errors.password}</Text>
+                ) : null}
 
                 {/* CONFIRM PASSWORD */}
                 <Text style={authStyles.inputLabel}>Confirm Password</Text>
                 <View style={{ position: "relative" }}>
                   <TextInput
-                    style={authStyles.input}
+                    style={[
+                      authStyles.input,
+                      errors.confirmPassword
+                        ? { borderColor: "red", borderWidth: 1 }
+                        : {},
+                    ]}
                     placeholder="Re-enter your password"
                     placeholderTextColor="#A9A9A9"
                     secureTextEntry={!showConfirmPassword}
@@ -241,6 +345,11 @@ export default function SignUp() {
                     />
                   </TouchableOpacity>
                 </View>
+                {errors.confirmPassword ? (
+                  <Text style={authStyles.errorText}>
+                    {errors.confirmPassword}
+                  </Text>
+                ) : null}
 
                 {/* Back Button */}
                 <TouchableOpacity

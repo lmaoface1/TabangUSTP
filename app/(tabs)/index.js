@@ -383,7 +383,13 @@ const Home = () => {
           <View style={styles.sectionHeader}>
             <Text style={styles.bodySublabel}>Recent Activity</Text>
             <TouchableOpacity onPress={() => router.push("/(tabs)/transact")}>
-              <Text style={styles.seeAllText}>See All →</Text>
+              <View style={styles.seeAllWrapper}>
+                <Text style={styles.seeAllText}>See All</Text>
+                <Image
+                  source={require("../../assets/right-arrow.png")}
+                  style={styles.seeAllIcon}
+                />
+              </View>
             </TouchableOpacity>
           </View>
 

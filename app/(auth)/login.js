@@ -10,6 +10,7 @@ import {
   Platform,
   ScrollView,
   Image,
+  StyleSheet,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -20,20 +21,48 @@ import authStyles from "../../styles/login-signupStyles";
 export default function Login() {
   const router = useRouter();
   const { signIn } = useAuth();
+
   const [schoolId, setSchoolId] = useState("");
   const [password, setPassword] = useState("");
+
+  const [errors, setErrors] = useState({ schoolId: "", password: "" });
+
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const validateInputs = () => {
+    let valid = true;
+    let newErrors = { schoolId: "", password: "" };
+
+    if (!schoolId) {
+      newErrors.schoolId = "School ID is required";
+      valid = false;
+    } else if (!/^\d+$/.test(schoolId)) {
+      newErrors.schoolId = "School ID must contain only numbers";
+      valid = false;
+    } else if (schoolId.length < 5) {
+      newErrors.schoolId = "School ID must be at least 5 digits";
+      valid = false;
+    }
+
+    if (!password) {
+      newErrors.password = "Password is required";
+      valid = false;
+    } else if (password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+      valid = false;
+    }
+
+    setErrors(newErrors);
+    return valid;
+  };
+
   const handleLogin = async () => {
-    if (!schoolId || !password) {
-      Alert.alert("Error", "Please fill in all fields");
+    if (!validateInputs()) {
       return;
     }
 
-    // Convert school ID to email format for Supabase
     const email = `${schoolId}@ustp.edu.ph`;
-
     setLoading(true);
 
     try {
@@ -45,7 +74,6 @@ export default function Login() {
         return;
       }
 
-      // ✅ Check if user is banned
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -58,18 +86,16 @@ export default function Login() {
           .single();
 
         if (profile?.role === "banned") {
-          // User is banned - sign them out
           await supabase.auth.signOut();
           setLoading(false);
           Alert.alert(
             "Account Banned",
-            "Your account has been banned. Please contact support at support@ustp.edu.ph for more information."
+            "Your account has been banned. Please contact support."
           );
           return;
         }
       }
 
-      // Navigate to tabs after successful login
       setLoading(false);
       router.replace("/(tabs)");
     } catch (error) {
@@ -114,31 +140,48 @@ export default function Login() {
           <View style={authStyles.formCard}>
             <Text style={authStyles.welcomeText}>Welcome back!</Text>
 
+            {/* School ID Input */}
             <Text style={authStyles.inputLabel}>School ID Number</Text>
             <TextInput
-              style={authStyles.input}
+              style={[
+                authStyles.input,
+                errors.schoolId ? { borderColor: "red", borderWidth: 1 } : {},
+              ]}
               placeholder="Enter Your School ID"
               placeholderTextColor="#A9A9A9"
-              keyboardType="default"
+              keyboardType="numeric"
               value={schoolId}
-              onChangeText={setSchoolId}
+              onChangeText={(text) => {
+                setSchoolId(text);
+                // Clear errors as user types
+                if (errors.schoolId) setErrors({ ...errors, schoolId: "" });
+              }}
               editable={!loading}
               autoCapitalize="none"
             />
+            {/* Error Message for School ID */}
+            {errors.schoolId ? (
+              <Text style={authStyles.errorText}>{errors.schoolId}</Text>
+            ) : null}
 
+            {/* Password Input */}
             <Text style={authStyles.inputLabel}>Password</Text>
-
             <View style={{ position: "relative" }}>
               <TextInput
-                style={authStyles.input}
+                style={[
+                  authStyles.input,
+                  errors.password ? { borderColor: "red", borderWidth: 1 } : {},
+                ]}
                 placeholder="Enter Your Password"
                 placeholderTextColor="#A9A9A9"
                 secureTextEntry={!showPassword}
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (errors.password) setErrors({ ...errors, password: "" });
+                }}
                 editable={!loading}
               />
-
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
                 style={{ position: "absolute", right: 12, top: 18 }}
@@ -153,6 +196,10 @@ export default function Login() {
                 />
               </TouchableOpacity>
             </View>
+            {/* Error Message for Password */}
+            {errors.password ? (
+              <Text style={authStyles.errorText}>{errors.password}</Text>
+            ) : null}
 
             <TouchableOpacity
               style={authStyles.forgotPasswordButton}

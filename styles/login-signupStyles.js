@@ -136,6 +136,13 @@ const authStyles = StyleSheet.create({
     height: 20,
     marginLeft: 10,
   },
+  errorText: {
+    color: "red",
+    fontSize: 12,
+    marginBottom: -5,
+    marginTop: 5,
+    marginLeft: 5,
+  },
 });
 
 export default authStyles;

@@ -349,6 +349,17 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontStyle: "italic",
   },
+  seeAllIcon: {
+    width: 15,
+    height: 15,
+    tintColor: "#FFC107",
+  },
+  seeAllWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 5,
+  },
 });
 
 export default styles;
