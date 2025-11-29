@@ -73,18 +73,26 @@ export function createTransactStyles(colors) {
     },
     creditsDisplay: {
       backgroundColor: colors.cardAlt || "#2A2A2E",
-      paddingHorizontal: 12,
+      paddingHorizontal: 10,
       paddingVertical: 6,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: "#FFC107",
+      flexDirection: "row",
+      gap: 6,
+      alignItems: "center",
+      justifyContent: "center",
     },
     creditsDisplayText: {
       color: "#FFC107",
       fontSize: 14,
       fontWeight: "600",
     },
-
+    creditIcon: {
+      width: 16,
+      height: 16,
+      tintColor: "#FFC107",
+    },
     // ===== SEARCH BAR =====
     searchContainer: {
       flexDirection: "row",
@@ -637,7 +645,7 @@ export function createTransactStyles(colors) {
     iconImage: {
       width: 24,
       height: 24,
-      tintColor: "#FFC107", 
+      tintColor: "#FFC107",
     },
   });
 }

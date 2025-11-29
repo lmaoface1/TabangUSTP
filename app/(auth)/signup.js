@@ -148,6 +148,8 @@ export default function SignUp() {
           },
         }
       );
+
+      //Sign Up in Auth System
       const { data, error } = await tempSupabase.auth.signUp({
         email: authEmail,
         password: formData.password,
@@ -160,9 +162,8 @@ export default function SignUp() {
         },
       });
 
-      setLoading(false);
-
       if (error) {
+        setLoading(false);
         if (error.message.includes("rate limit")) {
           Alert.alert(
             "Too Many Attempts",
@@ -176,13 +177,32 @@ export default function SignUp() {
         } else {
           Alert.alert("Sign Up Error", error.message);
         }
-      } else {
-        Alert.alert(
-          "Success",
-          "Account created successfully! You can now log in with your School ID.",
-          [{ text: "OK", onPress: () => router.replace("/(auth)/login") }]
-        );
+        return; //Stop here if signup failed
       }
+
+      // Upsert into Public Table ---
+      if (data && data.user) {
+        const { error: dbError } = await tempSupabase.from("profiles").upsert([
+          {
+            id: data.user.id,
+            school_id: formData.schoolId,
+            first_name: formData.firstName.trim(),
+            last_name: formData.lastName.trim(),
+          },
+        ]);
+
+        if (dbError) {
+          console.error("Database Insert/Update Error:", dbError);
+        }
+      }
+
+      setLoading(false);
+
+      Alert.alert(
+        "Success",
+        "Account created successfully! You can now log in with your School ID.",
+        [{ text: "OK", onPress: () => router.replace("/(auth)/login") }]
+      );
     } catch (err) {
       setLoading(false);
       console.error(err);

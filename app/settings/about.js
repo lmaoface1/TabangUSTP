@@ -58,7 +58,7 @@ export default function About() {
           <Text style={styles.sectionTitle}>Developers</Text>
           <View style={styles.optionsContainer}>
             <View style={[styles.optionItem, { borderBottomWidth: 1 }]}>
-              <Text style={styles.optionLabel}>Arabela Grace Colaster</Text>
+              <Text style={styles.optionLabel}>Arabela Grace Colaste</Text>
             </View>
             <View style={[styles.optionItem, { borderBottomWidth: 1 }]}>
               <Text style={styles.optionLabel}>Von Ivann Lagumbay</Text>

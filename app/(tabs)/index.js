@@ -307,7 +307,7 @@ const Home = () => {
             </View>
             {displayCredits === 0 && (
               <Text style={styles.lowCreditsWarning}>
-                💡 Offer services to earn credits!
+                Offer services to earn credits!
               </Text>
             )}
             <View style={styles.balanceGlow} />

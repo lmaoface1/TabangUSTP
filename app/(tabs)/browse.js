@@ -102,7 +102,8 @@ const Browse = () => {
           name: req.profiles?.full_name || "Unknown User",
           description: req.description,
           credits: req.credits,
-          avatar: req.profiles?.avatar_url || "https://i.pravatar.cc/200",
+          avatar:
+            req.profiles?.avatar_url || require("../../assets/avatar.jpg"),
           rating: req.profiles?.rating || 0,
           category: req.category,
           time_needed: req.time_needed,
@@ -120,7 +121,8 @@ const Browse = () => {
           name: offer.profiles?.full_name || "Unknown User",
           description: offer.description,
           credits: offer.credits,
-          avatar: offer.profiles?.avatar_url || "https://i.pravatar.cc/200",
+          avatar:
+            offer.profiles?.avatar_url || require("../../assets/avatar.jpg"),
           rating: offer.profiles?.rating || 0,
           category: offer.category,
           time_available: offer.time_available,
@@ -308,7 +310,11 @@ const Browse = () => {
             }}
           >
             <Image
-              source={{ uri: item.avatar }}
+              source={
+                typeof item.avatar === "string"
+                  ? { uri: item.avatar }
+                  : item.avatar
+              }
               style={browseStyles.profileImage}
             />
           </TouchableOpacity>
