@@ -22,16 +22,30 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
+<<<<<<< HEAD
       "package": "com.vanekuzo.TabangUSTP"
+=======
+      "package": "com.lmaoface.TabangUSTP"
+>>>>>>> 8a2ac3b (fix)
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
+<<<<<<< HEAD
     "plugins": ["expo-router"],
     "extra": {
       "router": {},
       "eas": {
         "projectId": "307f3719-97f4-4445-a463-def16595d7d6"
+=======
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "79803702-a025-4621-bcf9-c09b01b0238c"
+>>>>>>> 8a2ac3b (fix)
       }
     }
   }
